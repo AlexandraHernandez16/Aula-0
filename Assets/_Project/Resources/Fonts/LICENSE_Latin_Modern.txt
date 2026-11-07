@@ -1,0 +1,3 @@
+Latin Modern fonts (c) GUST e-foundry. Distributed under the GUST Font License (LPPL-compatible),
+which permits use and redistribution. https://www.gust.org.pl/projects/e-foundry/latin-modern
+Files: LM_RomanCaps.otf (lmromancaps10), LM_SansDemiCond.otf (lmsansdemicond10), LM_Sans.otf (lmsans12).

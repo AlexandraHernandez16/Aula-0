@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 060651b5b4cfebf438fd9f10ad1fce62, type: 3}
+  m_Name: Level_01
+  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Levels.LevelDefinition
+  levelIndex: 1
+  displayName: "Biblioteca / Centro de informaci\xF3n"
+  sceneName: Level_01_Library
+  mission: {fileID: 11400000, guid: dfbac76bb30016e4c919a517b69aa9be, type: 2}
+  teacherCount: 0
+  isCheckpoint: 0
+  isHub: 1
+  returnsToHub: 0
+  hasReturnPoint: 1
+  returnPoint: {x: 23.5, y: 0, z: 9.2}
+  returnYaw: 180
+  briefingIntro: "Re\xFAne tu equipo: c\xE1mara, linterna y hoja de no adeudo. Con la c\xE1mara los ver\xE1s brillar."
+  briefingTips: "\u2022  Aqu\xED no te persigue nadie: explora con calma, pero f\xEDjate bien.\n\u2022  La C\xC1MARA es lo m\xE1s dif\xEDcil de encontrar y nada la se\xF1ala. Revisa mesas, escritorios, salas, ba\xF1os y rincones. Siempre est\xE1 en un lugar distinto.\n\u2022  Con la c\xE1mara activada (C o Y en el mando) la LINTERNA y la HOJA DE NO ADEUDO brillan en verde, incluso detr\xE1s de paredes y estantes.\n\u2022  Recoge cada objeto con E (A en el mando). Sin linterna no podr\xE1s iluminar, as\xED que b\xFAscala pronto."
+  completionMessage: "Tienes la linterna y tu hoja de no adeudo. Las puertas de la biblioteca ya no llevan a donde deber\xEDan: detr\xE1s de cada una hay un lugar nuevo y un profesor que debe firmar tu hoja.\n\nAqu\xED termina esta parte de la demostraci\xF3n."

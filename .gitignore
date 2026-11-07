@@ -1,0 +1,53 @@
+# === Unity: carpetas generadas (se regeneran al abrir el proyecto) ===
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Se versionan Assets/, Packages/ y ProjectSettings/ (incluidos los .meta).
+
+# === Proyectos y soluciones generados por el IDE ===
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.DotSettings.user
+
+# === Artefactos de compilación ===
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# === Crash / diagnóstico ===
+sysinfo.txt
+crashlytics-build.properties
+
+# === Datos de bake grandes de Unity que NO deben subirse si se regeneran ===
+# (Los lightmaps de cada nivel SÍ se versionan junto a su escena; si el repo
+#  crece demasiado, valorar Git LFS para *.exr y *.asset de iluminación.)
+
+# === Sistema operativo ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Peticiones de automatización del editor (nunca se suben) ===
+Library/aula0_*.request
+
+# === Copias de seguridad locales ===
+*_backup*/
+*.bak

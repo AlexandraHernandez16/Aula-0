@@ -1,0 +1,31 @@
+# Normaliza los finales de línea (el equipo trabaja en Windows y quizá en otros sistemas).
+* text=auto
+
+# Archivos de Unity serializados como texto (Force Text): LF siempre y fusión con UnityYAMLMerge.
+# La fusión inteligente solo se activa si cada persona configura el "merge driver" (ver AGENTS.md); si no, git usa la fusión de texto normal.
+*.unity   text eol=lf merge=unityyamlmerge
+*.prefab  text eol=lf merge=unityyamlmerge
+*.asset   text eol=lf merge=unityyamlmerge
+*.mat     text eol=lf merge=unityyamlmerge
+*.anim    text eol=lf merge=unityyamlmerge
+*.controller text eol=lf merge=unityyamlmerge
+*.lighting text eol=lf merge=unityyamlmerge
+*.inputactions text eol=lf
+*.meta    text eol=lf
+*.cs      text eol=lf
+*.shader  text eol=lf
+*.asmdef  text eol=lf
+*.md      text eol=lf
+
+# Binarios: no se tocan ni se intentan fusionar.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.exr  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.otf  binary
+*.ttf  binary
+*.pdf  binary
+*.dll  binary
