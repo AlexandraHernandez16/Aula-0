@@ -32,6 +32,12 @@ Assets/_Project/
   Settings/       PostProcessing/ Rendering/
 ```
 
+## Estado de los niveles (2026-11-10)
+
+- **Nivel 1** (Biblioteca / hub) y **Nivel 2** (Docencia 1) — jugables.
+- **Nivel 10** (CDS) — en construcción con `Level10Builder` (layout basado en los croquis reales del CDS). Fija la victoria final del juego y la confrontación con el Profesor Principal.
+- **Niveles 3–9** — pendientes. Se desarrollan **en orden desde el 2** (3 Docencia 4 → 4 Cafetería → 5 CECADEC → 6 Rectoría/checkpoint → 7 Estacionamiento → 8 Salas de cómputo → 9 Auditorio).
+
 ## Flujo del juego (niveles 1 y 2 ya implementados)
 
 1. **Menú principal → Nueva partida → elegir dificultad** (`MainMenuController`). La dificultad **solo** decide con qué objetos empieza el jugador (`Difficulty.cs`):
