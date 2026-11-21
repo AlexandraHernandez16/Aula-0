@@ -13,6 +13,7 @@ namespace Aula0.EditorTools
 
         public static Material Get(string name)
         {
+            if (name == "M_Glass") name = "M_GlassClear";
             foreach (var folder in new[] { Env, Props, Chars })
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(folder + "/" + name + ".mat");
