@@ -32,13 +32,14 @@ Assets/_Project/
   Settings/       PostProcessing/ Rendering/
 ```
 
-## Flujo del juego (niveles 1 y 2 ya implementados)
+## Flujo del juego (niveles 1, 2 y 3 implementados)
 
 1. **Menú principal → Nueva partida → elegir dificultad** (`MainMenuController`). La dificultad **solo** decide con qué objetos empieza el jugador (`Difficulty.cs`):
    - **Fácil:** cámara + linterna + hoja de no adeudo · **Medio:** solo la cámara (con ella los otros dos brillan en verde) · **Difícil:** nada, hay que buscar los tres.
 2. **Nivel 1 – Biblioteca (el *hub*, `LevelDefinition.isHub`).** Se reúne el equipo que falta y se usa la cámara. Cumplida la misión, **cualquier puerta** (menos las de cristal de la entrada) es un *portal*: se abre, se cierra de golpe, fundido a negro y empieza el nivel siguiente (`LevelManager.TryUsePortal`). Se recuerda por qué puerta se entró (`SaveData.lastDoorId`).
 3. **Nivel 2 – Docencia 1** (`returnsToHub`). Hay 2 profesores hostiles, escondites, y 2 firmas repartidas al azar (pared, suelo o mesa) que **brillan con la cámara**. Al reunirlas reaparece la puerta de salida; al cruzarla se **vuelve a la biblioteca, en la zona de recepción**, mirando al mostrador y sin repetir instrucciones. El punto es dato del nivel (`LevelDefinition.hasReturnPoint/returnPoint/returnYaw`); si un hub no lo define, se usa la sala de la puerta que cruzó (`LevelManager.TryFindReturnSpot`).
-4. De vuelta en la biblioteca, cualquier puerta lleva al **nivel siguiente** (`levelsCompleted + 1`). Si esa escena no existe todavía (Nivel 3), se muestra la pantalla provisional de «fin de demostración».
+4. De vuelta en la biblioteca, cualquier puerta lleva al **nivel siguiente** (`levelsCompleted + 1`). Si esa escena no existe todavía (Nivel 4 en adelante), se muestra la pantalla provisional de «fin de demostración».
+   **Nivel 3 – Docencia 4** (`returnsToHub`). Réplica del edificio real (fuente de verdad: **fotos** del edificio, que mandan sobre el croquis del equipo; el GDD solo dice «variación del ala A»). Medidas de Docencia 1: módulo de 7 m (salones de 7×7), pasillo de 3.2 m, dos plantas; 42×17.2 m. Pasillo único con salones a los dos lados; el jugador aparece en el **vestíbulo** (fachada de vidrio al sur) y la **escalera en U** está justo enfrente, cruzando el pasillo, con barandal rojo. Abajo: 5 salas de cómputo (bancas largas), sala de internet (cubículos), auditorio (con el breaker) y baños; en el extremo oeste del pasillo hay una **«salida» falsa** (`RandomRoomDoor`) que te manda a un salón al azar. Arriba: 3 salas de cómputo con islas de mesas (CC-6, CC-7 y CC-8, 4 monitores de la misión cada una), 3 aulas, oficinas, sala de maestros y baño de docentes en los extremos del pasillo. Puertas internas entre salas contiguas dan rutas de huida. 2 profesores hostiles (uno por planta) y 1 **inofensivo** (`HarmlessTeacher`) que sube y baja la escalera. Misión en 3 objetivos: apagar los 12 monitores (arriba; `MonitorSwitch` + `InteractableCountGoal`) → bajar el breaker del auditorio (abajo; `BreakerSwitch`, no hace nada hasta cumplir el objetivo anterior) → volver por la puerta de entrada, que reaparece con señales verdes.
 5. Ser atrapado reinicia desde el Nivel 1 con el equipo inicial de la dificultad (`SaveSystem.RestartRun`), salvo checkpoint del Nivel 6.
 
 ## Arquitectura del runtime (lo que importa saber)
@@ -62,6 +63,7 @@ El Nivel 1, el menú, el kit de la biblioteca, el prefab del jugador, materiales
 | Constructor | Menú | Qué hace |
 |---|---|---|
 | `Level01Builder.BuildAll` | `Aula 0 > Construir Nivel 1 (todo)` | Regenera **todo** el proyecto base: texturas, materiales, audio, kit, jugador, profesor, menú, escena del Nivel 1, y hornea. **Riesgoso.** |
+| `Level03Builder.Build` | `Aula 0 > Construir Nivel 3 (Docencia 4)` | Carga el kit del salón que crea el constructor del Nivel 2 (**ejecútalo antes**) y escribe lo propio del Nivel 3: escena de dos plantas (el plano está como datos en `Rooms`, `Rects0/Rects1` y `BuildWalls`), prefabs `L03_Monitor`/`L03_Breaker`/`Teacher_Harmless`, misión, enemigos, notas. Ajusta el mensaje de cierre del Nivel 2. ~3-4 min por el horneado. |
 | `Level02Builder.Build` | `Aula 0 > Construir Nivel 2 (Docencia 1)` | Reutiliza el kit existente y solo escribe lo del Nivel 2 (escena, kit del salón, texturas/materiales propios, misión, firmas, notas) y 3 ajustes del Nivel 1 (hub, instrucciones breves, cámara inicial). Tarda ~3 min por el horneado. |
 
 - **No ejecutes `BuildAll` para «probar» algo.** Pisa la escena y los prefabs del Nivel 1, del menú y del jugador y vuelve a hornear. (Ya **no** pisa `LevelDefinition` existentes ni deshabilita otras escenas de Build Settings.) Un cambio a mano en un asset generado **se pierde** en la siguiente construcción: cámbialo en el código que lo genera.
@@ -75,7 +77,10 @@ Todas se lanzan desde el menú **o** creando un archivo en `Library/`, que el ed
 | Qué | Menú / archivo de petición | Resultado |
 |---|---|---|
 | Construir Nivel 2 | `Aula 0 > Construir Nivel 2` / `Library/aula0_build_l2.request` | `Logs/aula0_build_l2_report.txt` (incluye validación de NavMesh: firmas, rutas y salida alcanzables) |
-| **Prueba de flujo niveles 1-2** | `Aula 0 > Prueba de flujo Nivel 1-2 (Play)` / `Library/aula0_playtest_l2.request` con `easy`, `medium` o `hard` dentro | `Logs/aula0_playtest_l2.txt` + `Logs/shots_ui/*.png` (pantallas de UI). Entra a Play, recorre menú→biblioteca→portal→Nivel 2→firmas→regreso a la recepción→pantalla del Nivel 3, y **respalda y restaura tu partida guardada**. Inyecta la tecla **ESC real** y comprueba que el menú de pausa abre y cierra en 4 puntos del recorrido. Comprueba también que el jugador cabe junto a cada puerta de la biblioteca. |
+| **Prueba de flujo niveles 1-2** | `Aula 0 > Prueba de flujo Nivel 1-2 (Play)` / `Library/aula0_playtest_l2.request` con `easy`, `medium` o `hard` dentro | `Logs/aula0_playtest_l2.txt` + `Logs/shots_ui/*.png` (pantallas de UI). Entra a Play, recorre menú→biblioteca→portal→Nivel 2→firmas→regreso a la recepción→(carga del Nivel 3 si está construido; si no, su pantalla provisional), y **respalda y restaura tu partida guardada**. Inyecta la tecla **ESC real** y comprueba que el menú de pausa abre y cierra en 4 puntos del recorrido. Comprueba también que el jugador cabe junto a cada puerta de la biblioteca. |
+| Construir Nivel 3 | `Aula 0 > Construir Nivel 3` / `Library/aula0_build_l3.request` | `Logs/aula0_build_l3_report.txt` (valida NavMesh: monitores, breaker, salida y rutas alcanzables, incluido el cruce de plantas) |
+| **Prueba de flujo Nivel 3** | `Aula 0 > Prueba de flujo Nivel 3 (Play)` / `Library/aula0_playtest_l3.request` | `Logs/aula0_playtest_l3.txt` + `Logs/shots_ui_l3/*.png`. Va biblioteca → Nivel 3, comprueba profesores (2+1), que el breaker no funciona antes de tiempo, **sube la escalera en U caminando con el CharacterController**, apaga los 12 monitores, baja el breaker, sale y verifica el regreso a la biblioteca. Respalda y restaura tu partida. |
+| Capturas del Nivel 3 | `Aula 0 > Capturas del Nivel 3` / `Library/aula0_shots_l3.request` | `Logs/shots_l3/*.png` |
 | Capturas del Nivel 2 | `Aula 0 > Capturas del Nivel 2` / `Library/aula0_shots_l2.request` | `Logs/shots_l2/*.png` (espera a que termine el horneado) |
 | Capturas del Nivel 1 | `Aula 0 > Capturas del Nivel 1` | `Logs/shots/*.png` |
 | Prueba de humo (Nivel 1) | `Aula 0 > Prueba de humo (Play)` | **Desactualizada**: asume el flujo anterior del Nivel 1 (terminar la misión mostraba la pantalla final). Úsala solo como referencia o actualízala. |
@@ -137,7 +142,7 @@ Detalle en el PRD §9. **Resuelto:** inventario entre niveles, `DataAssetBuilder
 3. `LevelDefinition.sceneName` es un string; `teacherCount` e `isCheckpoint` no los lee ningún código de runtime (la cantidad de profesores la decide cada constructor).
 4. `ExitTurnstile` sigue pidiendo `"gafete"` (objeto que ya no existe); `ItemSpawner` y `MissionItemGoal` llevan los objetos del Nivel 1 en campos fijos.
 5. **La prueba de humo del Nivel 1 está desactualizada** (flujo anterior); `Level02PlayTest` es la prueba vigente.
-6. Profesor **inofensivo**, Profesor Principal (jefe), «contener la respiración», splash y créditos: pendientes (PRD).
+6. Profesor **inofensivo** ya existe (`HarmlessTeacher`, solo en el Nivel 3; el Nivel 2 aún usa 2 hostiles). Profesor Principal (jefe), «contener la respiración», splash y créditos: pendientes (PRD).
 7. Arte y materiales compartidos en carpetas únicas (`Art/Materials/Environment`): riesgo de colisión de nombres entre niveles.
 8. Sin `.asmdef`: un error de compilación de una persona bloquea a todas.
 

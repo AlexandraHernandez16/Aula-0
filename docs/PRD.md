@@ -68,8 +68,8 @@
 | RF-22 | Navegación con NavMesh y rutas por waypoints con variación aleatoria | MVP | ✅ (`LevelNavMesh`, `PatrolRoute`). Cada escena necesita su NavMesh horneado |
 | RF-23 | Si el jugador se esconde a tiempo, el profesor pierde el rastro y vuelve a patrullar | MVP | ✅ |
 | RF-24 | Parámetros de IA ajustables **por nivel** sin tocar código (velocidad, radio de detección, sensibilidad al ruido) | MVP | ✅ (`EnemyDefinition` como ScriptableObject; hoy solo existe `Enemy_ProfesorHostil_Nivel1`) |
-| RF-25 | Profesor **inofensivo**: patrulla/permanece en ruta, ignora al jugador por completo, animación de rutina opcional; visualmente casi idéntico al hostil | MVP | ⬜ (no hay ningún componente ni prefab) |
-| RF-26 | Diferencia visual sutil pero aprendible entre hostil e inofensivo (postura, ritmo de paso o un detalle de vestuario); sin indicador en HUD | MVP | ⬜ |
+| RF-25 | Profesor **inofensivo**: patrulla/permanece en ruta, ignora al jugador por completo, animación de rutina opcional; visualmente casi idéntico al hostil | MVP | 🟡 `HarmlessTeacher` + `Teacher_Harmless.prefab`, usado en el Nivel 3 (sin verificar en editor); falta en el Nivel 2 |
+| RF-26 | Diferencia visual sutil pero aprendible entre hostil e inofensivo (postura, ritmo de paso o un detalle de vestuario); sin indicador en HUD | MVP | 🟡 movimiento más calmado, sin tics y suéter más claro (`TeacherVisual` parametrizable) |
 | RF-27 | Profesor Principal (jefe): más grande y distorsionado, conoce la posición aproximada del jugador, secuencia de sigilo guiado, solo en el Nivel 10 | MVP | ⬜ |
 | RF-28 | Pasos de profesores distorsionados y direccionales (hostil) vs regulares (inofensivo) | MVP | 🟡 (existe `step_teacher_*`; falta la variante regular) |
 
@@ -145,7 +145,7 @@ Tabla consolidada del GDD §7, §9 y §20, contrastada con `DataAssetBuilder`. L
 |---|---|---|---|---|---|---|
 | 1 | Biblioteca / Centro de información | Estanterías con libros de materias inexistentes; pasillos angostos | 1 hostil, patrullaje lento | **0** (Δ GDD) | 1 | ✅ jugable (hub) |
 | 2 | Docencia 1 | Salones numerados sin lógica (205→340), fluorescentes parpadeantes | 2 (+1 inofensivo) | 2 (**ambos hostiles**: el inofensivo aún no existe, Δ GDD) | 1 | ✅ jugable |
-| 3 | Docencia 4 | Variación del ala A; primer nivel con inofensivo + hostil | 3 | 3 | 1 | ⬜ |
+| 3 | Docencia 4 | Réplica del edificio real (2 plantas, pasillo único, escalera en U, salas de cómputo, auditorio, sala de internet, baños, «salida» falsa al oeste); misión: apagar 12 monitores → breaker → salida | 3 (2 hostiles + 1 inofensivo) | 3 | 1 | 🟡 construido por código, pendiente de verificar en Unity |
 | 4 | Cafetería | Mesas y sillas casi normales; cocina industrial con sonidos intermitentes | 4 | 4 | 2 | ⬜ |
 | 5 | CECADEC | Máquinas y computadoras que se encienden solas; monitores con código ajeno | 5 | 5 | 2 | ⬜ |
 | 6 | Rectoría (**checkpoint**) | Oficinas silenciosas; documentos y fotos que cambian al no mirarlos | 5 | 5 | 2 | ⬜ |

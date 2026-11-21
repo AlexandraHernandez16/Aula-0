@@ -394,6 +394,14 @@ namespace Aula0.EditorTools
 
                 case "end_screen":
                 {
+                    if (Application.CanStreamedLevelBeLoaded("Level_03_Docencia4"))
+                    {
+                        // Con el Nivel 3 construido, la puerta de la biblioteca ya no lleva a la pantalla provisional.
+                        if (Scene != "Level_03_Docencia4" || LevelManager.Instance == null || Player == null || InState < 2.5) return;
+                        Check(true, "Una puerta de la biblioteca lleva al Nivel 3 (Docencia 4), que ya existe");
+                        Finish();
+                        return;
+                    }
                     if (!LevelManager.Instance.LevelFinished) return;
                     var screen = GameObject.Find("TransitionScreen");
                     if (screen == null || !screen.activeInHierarchy) return;

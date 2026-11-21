@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf28399cc40ec974195b4e189db06019, type: 3}
+  m_Name: Mission_Level03
+  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Missions.MissionDefinition
+  id: m03_docencia4
+  title: Apaga el laboratorio, baja el breaker y sal.
+  summary: "Alguien dej\xF3 encendidos los monitores de las salas de c\xF3mputo de arriba. Ap\xE1galos, baja el breaker del auditorio y regresa por donde entraste."
+  objectives:
+  - id: shutdown_monitors
+    description: "Apaga los 12 MONITORES de las salas de c\xF3mputo de la planta alta."
+    hint: "La escalera est\xE1 enfrente de la entrada, cruzando el pasillo. Arriba hay tres salas de c\xF3mputo con 4 monitores cada una: CC-6, CC-7 y CC-8."
+    targetLabel: 
+    completedByItemId: 
+  - id: pull_breaker
+    description: Baja el BREAKER del auditorio.
+    hint: "El auditorio est\xE1 en la planta baja, al norte del pasillo. El tablero est\xE1 en la pared este, junto al escenario."
+    targetLabel: 
+    completedByItemId: 
+  - id: return_library
+    description: "Regresa al sal\xF3n por donde entraste."
+    hint: "Sigue las se\xF1ales verdes de SALIDA hasta la entrada del edificio (vest\xEDbulo, planta baja): all\xED ha vuelto a aparecer la puerta."
+    targetLabel: 
+    completedByItemId: 

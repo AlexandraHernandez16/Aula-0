@@ -15,9 +15,14 @@ MonoBehaviour:
   levelIndex: 3
   displayName: Docencia 4
   sceneName: Level_03_Docencia4
-  mission: {fileID: 0}
+  mission: {fileID: 11400000, guid: b331990b89258411496343372fd74a47, type: 2}
   teacherCount: 3
   isCheckpoint: 0
-  briefingIntro: 
+  isHub: 0
+  returnsToHub: 1
+  hasReturnPoint: 0
+  returnPoint: {x: 0, y: 0, z: 0}
+  returnYaw: 0
+  briefingIntro: "Apaga los monitores de las salas de c\xF3mputo de arriba. Uno de los profesores no te har\xE1 nada: no corras a ciegas."
   briefingTips: 
-  completionMessage: 
+  completionMessage: "Todo est\xE1 apagado. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 4, que todav\xEDa no est\xE1 disponible.\n\nAqu\xED termina esta parte de la demostraci\xF3n."
