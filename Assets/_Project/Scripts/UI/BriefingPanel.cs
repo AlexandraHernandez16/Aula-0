@@ -21,6 +21,7 @@ namespace Aula0.UI
         readonly Text[] keyNames = new Text[KeyCount];
         Button startButton;
         bool pausedByBriefing;
+        bool lastGamepad;
 
         public bool IsOpen { get; private set; }
 
@@ -87,13 +88,7 @@ namespace Aula0.UI
                       : mission != null ? mission.title
                       : "Sobrevive y encuentra la salida.";
 
-            bool pad = PlayerInput.UsingGamepad;
-            SetKey(0, pad ? "Stick" : "W A S D", "Moverte");
-            SetKey(1, pad ? "L3" : "Shift", "Correr");
-            SetKey(2, PlayerInput.InteractLabel, "Interactuar");
-            SetKey(3, PlayerInput.CameraLabel, "Cámara");
-            SetKey(4, PlayerInput.FlashlightLabel, "Linterna");
-            startHint.text = "Presiona " + PlayerInput.ConfirmLabel;
+            ApplyInputLabels();
 
             panel.SetActive(true);
             IsOpen = true;
@@ -102,6 +97,29 @@ namespace Aula0.UI
             GameState.ApplyCursor();
             UiFactory.SelectFirst(panel.transform);
             StartCoroutine(FadeIn());
+        }
+
+        /// <summary>
+        /// El briefing puede abrirse al cargar un nivel desde un botón del menú pulsado con mouse: en ese momento
+        /// <see cref="PlayerInput.UsingGamepad"/> es false aunque el jugador tenga un control conectado. Mientras la
+        /// pantalla está abierta, refrescamos las etiquetas si el usuario toca el mando (o vuelve al teclado).
+        /// </summary>
+        void Update()
+        {
+            if (!IsOpen) return;
+            if (PlayerInput.UsingGamepad != lastGamepad) ApplyInputLabels();
+        }
+
+        void ApplyInputLabels()
+        {
+            bool pad = PlayerInput.UsingGamepad;
+            lastGamepad = pad;
+            SetKey(0, pad ? "Stick" : "W A S D", "Moverte");
+            SetKey(1, pad ? "L3" : "Shift", "Correr");
+            SetKey(2, PlayerInput.InteractLabel, "Interactuar");
+            SetKey(3, PlayerInput.CameraLabel, "Cámara");
+            SetKey(4, PlayerInput.FlashlightLabel, "Linterna");
+            startHint.text = "Presiona " + PlayerInput.ConfirmLabel;
         }
 
         void SetKey(int i, string key, string caption)
