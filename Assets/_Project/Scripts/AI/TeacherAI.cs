@@ -44,7 +44,7 @@ namespace Aula0.AI
         float awareness, unseenTimer, stateTimer, waitTimer, searchTimer, lightCooldown, noiseCooldown, repathTimer, stepDistance, stuckTimer;
         float noiseSeed;
         int waypointIndex;
-        bool waiting, arrivedAtStimulus;
+        bool waiting, arrivedAtStimulus, rushInvestigate;
         Vector3 lastKnown;
 
         void OnEnable() => All.Add(this);
@@ -175,11 +175,29 @@ namespace Aula0.AI
             return true;
         }
 
-        void Stimulus(Vector3 position)
+        void Stimulus(Vector3 position, bool rush = false)
         {
             if (State == TeacherState.Chase || State == TeacherState.Capture) return;
             lastKnown = position;
-            EnterInvestigate(position);
+            EnterInvestigate(position, rush);
+        }
+
+        /// <summary>
+        /// Notifica un ruido fuerte puntual (p. ej. chispazo eléctrico al fallar el minijuego de cortacircuitos en CECADEC)
+        /// para que los profesores hostiles dentro del radio acudan a investigar esa posición.
+        /// Si <paramref name="rush"/> es true, corren rápido hasta la fuente del ruido y vuelven a caminar tras revisar.
+        /// </summary>
+        public static void NotifyLoudNoise(Vector3 position, float maxDistance = 24f, bool rush = false)
+        {
+            foreach (var t in All)
+            {
+                if (t == null) continue;
+                float d = Vector3.Distance(t.transform.position, position);
+                if (d <= maxDistance * (t.definition != null ? t.definition.hearingMultiplier : 1f))
+                {
+                    t.Stimulus(position, rush);
+                }
+            }
         }
 
         // ---------- Estados ----------
@@ -224,11 +242,12 @@ namespace Aula0.AI
             }
         }
 
-        void EnterInvestigate(Vector3 position)
+        void EnterInvestigate(Vector3 position, bool rush = false)
         {
             State = TeacherState.Investigate;
+            rushInvestigate = rush;
             agent.isStopped = false;
-            agent.speed = definition.investigateSpeed;
+            agent.speed = rushInvestigate ? definition.chaseSpeed : definition.investigateSpeed;
             arrivedAtStimulus = false;
             stateTimer = definition.investigateLookSeconds;
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
@@ -237,10 +256,11 @@ namespace Aula0.AI
 
         void UpdateInvestigate(float dt)
         {
-            agent.speed = definition.investigateSpeed * Stutter(0.85f, 1.2f);
+            float spd = rushInvestigate ? definition.chaseSpeed : definition.investigateSpeed;
+            agent.speed = spd * Stutter(0.85f, 1.2f);
             if (!arrivedAtStimulus)
             {
-                if (HasArrived()) { arrivedAtStimulus = true; agent.isStopped = true; }
+                if (HasArrived()) { arrivedAtStimulus = true; rushInvestigate = false; agent.isStopped = true; }
                 return;
             }
             transform.Rotate(0f, 70f * dt, 0f);
@@ -376,7 +396,7 @@ namespace Aula0.AI
             float speed = agent.velocity.magnitude;
             if (speed < 0.2f) return;
             stepDistance += speed * dt;
-            float stride = State == TeacherState.Chase ? 1.5f : 1.0f;
+            float stride = (State == TeacherState.Chase || (State == TeacherState.Investigate && rushInvestigate)) ? 1.5f : 1.0f;
             if (stepDistance < stride) return;
             stepDistance = 0f;
             var lib = AudioService.Lib;

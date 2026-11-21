@@ -50,6 +50,14 @@ namespace Aula0.Levels
             AudioListener.pause = false;
             GameSettings.ApplyAtStartup();
             if (level != null && level.isHub) HubResolved = SaveSystem.Data.levelsCompleted >= level.levelIndex;
+            if (level != null && !level.isHub && level.levelIndex > 1)
+            {
+                // Garantiza que al probar directamente un nivel avanzado (como Nivel 5 CECADEC),
+                // el jugador cuente con su equipo base (cámara, linterna y hoja de no adeudo).
+                SaveSystem.AddItem("camera");
+                SaveSystem.AddItem("flashlight");
+                SaveSystem.AddItem("no_adeudo");
+            }
         }
 
         void Start()
@@ -115,11 +123,26 @@ namespace Aula0.Levels
             yield return GoToLevel(target, completed);
         }
 
-        /// <summary>Carga el nivel pedido o, si todavía no existe, muestra la pantalla provisional.</summary>
+        /// <summary>Carga el nivel pedido o, si todavía no existe, busca el siguiente nivel construido en el catálogo.</summary>
         IEnumerator GoToLevel(int targetIndex, int completedIndex)
         {
             var catalog = LevelCatalog.Instance;
             var next = catalog != null ? catalog.Get(targetIndex) : null;
+            if (next == null || string.IsNullOrEmpty(next.sceneName) || !Application.CanStreamedLevelBeLoaded(next.sceneName))
+            {
+                if (catalog != null && catalog.levels != null)
+                {
+                    for (int idx = targetIndex + 1; idx <= catalog.levels.Length; idx++)
+                    {
+                        var candidate = catalog.Get(idx);
+                        if (candidate != null && !string.IsNullOrEmpty(candidate.sceneName) && Application.CanStreamedLevelBeLoaded(candidate.sceneName))
+                        {
+                            next = candidate;
+                            break;
+                        }
+                    }
+                }
+            }
             if (next != null && !string.IsNullOrEmpty(next.sceneName) && Application.CanStreamedLevelBeLoaded(next.sceneName))
             {
                 ScreenFade.RequestFadeIn();

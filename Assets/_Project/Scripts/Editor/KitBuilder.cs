@@ -98,7 +98,7 @@ namespace Aula0.EditorTools
             return go;
         }
 
-        static GameObject Prim(Transform parent, string name, PrimitiveType type, Vector3 scale, string material, Vector3 localPos, Vector3? euler = null)
+        public static GameObject Prim(Transform parent, string name, PrimitiveType type, Vector3 scale, string material, Vector3 localPos, Vector3? euler = null)
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
