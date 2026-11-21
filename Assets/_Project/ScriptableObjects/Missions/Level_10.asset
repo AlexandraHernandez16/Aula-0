@@ -15,9 +15,20 @@ MonoBehaviour:
   levelIndex: 10
   displayName: CDS
   sceneName: Level_10_CDS
-  mission: {fileID: 0}
-  teacherCount: 10
+  mission: {fileID: 11400000, guid: 0d89b575a8dcc43e9b04a4b95cb28566, type: 2}
+  teacherCount: 1
   isCheckpoint: 0
-  briefingIntro: 
+  isHub: 0
+  returnsToHub: 0
+  hasReturnPoint: 0
+  returnPoint: {x: 0, y: 0, z: 0}
+  returnYaw: 0
+  briefingIntro: "Encuentra la salida real del CDS. Re\xFAne las 5 firmas y cruza la puerta oculta."
   briefingTips: 
-  completionMessage: 
+  completionMessage: 'Cruzaste la puerta real del CDS.
+
+
+    El campus respira tranquilo otra vez. Volviste a casa.
+
+
+    Fin de Aula 0.'
