@@ -32,14 +32,22 @@ Assets/_Project/
   Settings/       PostProcessing/ Rendering/
 ```
 
+## Estado de los niveles (2026-11-21)
+
+- **Nivel 1** (Biblioteca / hub) y **Nivel 2** (Docencia 1) — jugables.
+- **Nivel 3** (Docencia 4) — construido con `Level03Builder`; prueba de flujo en verde.
+- **Nivel 5** (CECADEC) — `Level05Builder`, edificio real de 2 pisos con minijuego de terminales (`AnomalousTerminal` + `TerminalBreakerPanel`).
+- **Nivel 10** (CDS) — en construcción con `Level10Builder` (layout basado en los croquis reales del CDS). Fija la victoria final del juego y la confrontación con el Profesor Principal.
+- **Niveles 4, 6–9** — pendientes (4 Cafetería → 6 Rectoría/checkpoint → 7 Estacionamiento → 8 Salas de cómputo → 9 Auditorio).
+
 ## Flujo del juego (niveles 1, 2 y 3 implementados)
 
 1. **Menú principal → Nueva partida → elegir dificultad** (`MainMenuController`). La dificultad **solo** decide con qué objetos empieza el jugador (`Difficulty.cs`):
    - **Fácil:** cámara + linterna + hoja de no adeudo · **Medio:** solo la cámara (con ella los otros dos brillan en verde) · **Difícil:** nada, hay que buscar los tres.
 2. **Nivel 1 – Biblioteca (el *hub*, `LevelDefinition.isHub`).** Se reúne el equipo que falta y se usa la cámara. Cumplida la misión, **cualquier puerta** (menos las de cristal de la entrada) es un *portal*: se abre, se cierra de golpe, fundido a negro y empieza el nivel siguiente (`LevelManager.TryUsePortal`). Se recuerda por qué puerta se entró (`SaveData.lastDoorId`).
 3. **Nivel 2 – Docencia 1** (`returnsToHub`). Hay 2 profesores hostiles, escondites, y 2 firmas repartidas al azar (pared, suelo o mesa) que **brillan con la cámara**. Al reunirlas reaparece la puerta de salida; al cruzarla se **vuelve a la biblioteca, en la zona de recepción**, mirando al mostrador y sin repetir instrucciones. El punto es dato del nivel (`LevelDefinition.hasReturnPoint/returnPoint/returnYaw`); si un hub no lo define, se usa la sala de la puerta que cruzó (`LevelManager.TryFindReturnSpot`).
-4. De vuelta en la biblioteca, cualquier puerta lleva al **nivel siguiente** (`levelsCompleted + 1`). Si esa escena no existe todavía (Nivel 4 en adelante), se muestra la pantalla provisional de «fin de demostración».
-   **Nivel 3 – Docencia 4** (`returnsToHub`). Réplica del edificio real (fuente de verdad: **fotos** del edificio, que mandan sobre el croquis del equipo; el GDD solo dice «variación del ala A»). Medidas de Docencia 1: módulo de 7 m (salones de 7×7), pasillo de 3.2 m, dos plantas; 42×17.2 m. Pasillo único con salones a los dos lados; el jugador aparece en el **vestíbulo** (fachada de vidrio al sur) y la **escalera en U** está justo enfrente, cruzando el pasillo, con barandal rojo. Abajo: 5 salas de cómputo (bancas largas), sala de internet (cubículos), auditorio (con el breaker) y baños; en el extremo oeste del pasillo hay una **«salida» falsa** (`RandomRoomDoor`) que te manda a un salón al azar. Arriba: 3 salas de cómputo con islas de mesas (CC-6, CC-7 y CC-8, 4 monitores de la misión cada una), 3 aulas, oficinas, sala de maestros y baño de docentes en los extremos del pasillo. Puertas internas entre salas contiguas dan rutas de huida. 2 profesores hostiles (uno por planta) y 1 **inofensivo** (`HarmlessTeacher`) que sube y baja la escalera. Misión en 3 objetivos: apagar los 12 monitores (arriba; `MonitorSwitch` + `InteractableCountGoal`) → bajar el breaker del auditorio (abajo; `BreakerSwitch`, no hace nada hasta cumplir el objetivo anterior) → volver por la puerta de entrada, que reaparece con señales verdes.
+4. De vuelta en la biblioteca, cualquier puerta lleva al **nivel siguiente** (`levelsCompleted + 1`). Si esa escena no existe todavía, `LevelManager.GoToLevel` salta al **siguiente nivel construido** del catálogo (p. ej. 3 → 5); solo si no queda ninguno muestra la pantalla provisional de «fin de demostración».
+   **Nivel 3 – Docencia 4** (`returnsToHub`). Réplica del edificio real (fuente de verdad: **fotos** del edificio, que mandan sobre el croquis del equipo; el GDD solo dice «variación del ala A»). Medidas de Docencia 1: módulo de 7 m (salones de 7×7), pasillo de 3.2 m, dos plantas; 42×17.2 m. Pasillo único con salones a los dos lados; el jugador aparece en el **vestíbulo** (fachada de vidrio al sur) y la **escalera en U** está justo enfrente, cruzando el pasillo, con barandal rojo. Abajo: 5 salas de cómputo (bancas largas), sala de internet (cubículos), auditorio (con el breaker) y baños; en el extremo oeste del pasillo hay una **«salida» falsa** (`RandomRoomDoor`) que te manda a un salón al azar. Arriba: 3 salas de cómputo con islas de mesas (CC-6, CC-7 y CC-8, 4 monitores de la misión cada una), 3 aulas, oficinas, sala de maestros y baño de docentes en los extremos del pasillo. Puertas internas entre salas contiguas dan rutas de huida. 2 profesores hostiles (uno por planta) y 1 **inofensivo** (`HarmlessTeacherAI`, prefab compartido `Teacher_Harmless`) que sube y baja la escalera. Misión en 3 objetivos: apagar los 12 monitores (arriba; `MonitorSwitch` + `InteractableCountGoal`) → bajar el breaker del auditorio (abajo; `BreakerSwitch`, no hace nada hasta cumplir el objetivo anterior) → volver por la puerta de entrada, que reaparece con señales verdes.
 5. Ser atrapado reinicia desde el Nivel 1 con el equipo inicial de la dificultad (`SaveSystem.RestartRun`), salvo checkpoint del Nivel 6.
 
 ## Arquitectura del runtime (lo que importa saber)
@@ -142,7 +150,7 @@ Detalle en el PRD §9. **Resuelto:** inventario entre niveles, `DataAssetBuilder
 3. `LevelDefinition.sceneName` es un string; `teacherCount` e `isCheckpoint` no los lee ningún código de runtime (la cantidad de profesores la decide cada constructor).
 4. `ExitTurnstile` sigue pidiendo `"gafete"` (objeto que ya no existe); `ItemSpawner` y `MissionItemGoal` llevan los objetos del Nivel 1 en campos fijos.
 5. **La prueba de humo del Nivel 1 está desactualizada** (flujo anterior); `Level02PlayTest` es la prueba vigente.
-6. Profesor **inofensivo** ya existe (`HarmlessTeacher`, solo en el Nivel 3; el Nivel 2 aún usa 2 hostiles). Profesor Principal (jefe), «contener la respiración», splash y créditos: pendientes (PRD).
+6. Profesor **inofensivo** ya existe (`HarmlessTeacherAI` + `Teacher_Harmless.prefab`, compartido por los niveles 3 y 5; el Nivel 2 aún usa 2 hostiles). Profesor Principal (jefe), «contener la respiración», splash y créditos: pendientes (PRD).
 7. Arte y materiales compartidos en carpetas únicas (`Art/Materials/Environment`): riesgo de colisión de nombres entre niveles.
 8. Sin `.asmdef`: un error de compilación de una persona bloquea a todas.
 

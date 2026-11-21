@@ -152,9 +152,22 @@ Tabla consolidada del GDD §7, §9 y §20, contrastada con `DataAssetBuilder`. L
 | 7 | Estacionamiento infinito | Espacio abierto, autos ajenos, niebla baja; profesores más rápidos | 6 | 6 | 3 | ⬜ |
 | 8 | Salas de cómputo | Monitores con código ajeno; ruido eléctrico; profesores reaccionan a ruido leve | 7 | 7 | 3 | ⬜ |
 | 9 | Auditorio | El profesor principal «da clase» a butacas vacías; rutas alternativas | 8 | 8 | 3 | ⬜ |
-| 10 | CDS | Estaciones de desarrollo con código que se modifica solo; confrontación final | 9–10 (incluye jefe) | 10 | 4 | ⬜ |
+| 10 | CDS | Estaciones de desarrollo con código que se modifica solo; confrontación final | 9–10 (incluye jefe) | **1** (Δ GDD §7, decisión del equipo 2026-11-12: con 10 docentes era injugable) | 4 | 🟡 jugable (`Level10Builder`, layout basado en croquis reales del CDS; ver §5.1) |
 
 > El Nivel 1 en código es un **espacio seguro / punto de encuentro**: su misión es reunir la cámara, la linterna y la hoja de no adeudo antes de abrir ninguna puerta. Es una decisión del equipo que reemplaza el «1 profesor hostil» del GDD.
+
+### 5.1 Orden de desarrollo (noviembre 2026)
+
+Los niveles **se desarrollan en orden desde el Nivel 2**. El Nivel 10 (CDS) es la **excepción**: se construye antes que los niveles 3–9 porque se partió de los croquis reales del CDS (vista general 3D, planta cenital, vista aérea de oficinas, oficinas de Narváez y Mireles, pasillo entre islas, frente de oficinas, vista desde la entrada) y porque fija la victoria final y la confrontación con el Profesor Principal (GDD §13 Fase 4).
+
+Estado al 2026-11-10:
+
+- **Nivel 1** (Biblioteca / hub) — ✅ jugable.
+- **Nivel 2** (Docencia 1) — ✅ jugable.
+- **Niveles 3–9** — ⬜ pendientes, **a desarrollar en orden** (3 Docencia 4 → 4 Cafetería → 5 CECADEC → 6 Rectoría/checkpoint → 7 Estacionamiento → 8 Salas de cómputo → 9 Auditorio). Cada uno copia el patrón de `Level02Builder` (nunca extender `Level01Builder`).
+- **Nivel 10** (CDS) — 🟡 en desarrollo: `Level10Builder` reutiliza el kit existente y el `ClassroomKit`, añade props propios del CDS (islas de 4 pupitres, oficinas con vidrio esmerilado, estantería de figurines + platos sucios en la oficina de Mireles, pila de hojas en la de Narváez, pared de cumpleaños con guirnalda que cambia, panel de recordatorios). 9 profesores hostiles reutilizan `Enemy_ProfesorHostil_Nivel2` y 1 `Enemy_ProfesorPrincipal_Nivel10` (jefe) patrulla el pasillo central. Victoria final al cruzar la puerta oculta tras la pared de cumpleaños.
+
+Mientras falten los niveles 3–9, el bucle de la biblioteca sigue mostrando la pantalla provisional de «fin de la demostración» al intentar entrar a esos niveles (no se altera `LevelManager`).
 
 ### Definición de «nivel terminado» (aplica a cada uno de los 10)
 
@@ -226,7 +239,7 @@ Estas inconsistencias están **en el GDD**, no en el código. Conviene resolverl
 | # | Tema | Qué dice el GDD | Sugerencia |
 |---|---|---|---|
 | 1 | **Cuántos niveles son MVP** | §25: «4 niveles jugables completos (Aulas, Laboratorios, Estacionamiento, CDS)». §10 y §30: «los 10 niveles del MVP». §28 propone priorizar 1, 6 y 10. §17: «Nivel 1 → 2 → 3 → 4» | Definir un **MVP de corte** (p. ej. 1, 6 y 10 + los que alcancen) y tratar el resto como completar la experiencia. Los 4 nombres de §25 no coinciden con la tabla de §9 |
-| 2 | **Nivel final** | §9: Nivel 9 Auditorio es «nivel final con la confrontación y la salida real»; Nivel 10 es CDS. §13: «llegar a la salida del Auditorio» pero el jefe está en el Nivel 10. §6/§30: salida real en el CDS | Confirmar que la confrontación y la salida real ocurren en el Nivel 10 (CDS) |
+| 2 | **Nivel final** | §9: Nivel 9 Auditorio es «nivel final con la confrontación y la salida real»; Nivel 10 es CDS. §13: «llegar a la salida del Auditorio» pero el jefe está en el Nivel 10. §6/§30: salida real en el CDS | **Decidido (2026-11-10):** la confrontación con el Profesor Principal y la salida real del juego ocurren en el **Nivel 10 (CDS)**. El Nivel 9 (Auditorio) es antesala sin jefe. Reflejar en GDD §9 y §13 |
 | 3 | **Nombre de áreas en la tabla de profesores** | §7, Nivel 4 dice «espacios más abiertos (estacionamiento)» pero el Nivel 4 es Cafetería y el estacionamiento es el 7 | Corregir la nota del Nivel 4 en §7 |
 | 4 | **Ruido de máquinas** | §20 dice que el Nivel 4 introduce ruido de máquinas; en §9 las máquinas están en CECADEC (5) y las salas de cómputo (8) | Decidir en cuál nivel entra |
 | 5 | **Checkpoints** | §6, §7, §10: el **único** checkpoint real es el Nivel 6. §26: «un checkpoint al inicio de cada nivel y 1–2 intermedios por nivel» | Aclarar: ¿checkpoint de *guardado* (progreso) vs checkpoint de *reinicio tras captura*? El código implementa solo el segundo |

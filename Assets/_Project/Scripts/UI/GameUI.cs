@@ -16,6 +16,7 @@ namespace Aula0.UI
         HudController hud;
         ReadingPanel reading;
         NotesPanel notes;
+        TerminalBreakerPanel breaker;
         PauseMenu pause;
         EndScreens end;
         BriefingPanel briefing;
@@ -33,6 +34,7 @@ namespace Aula0.UI
             hud = gameObject.AddComponent<HudController>();
             reading = gameObject.AddComponent<ReadingPanel>();
             notes = gameObject.AddComponent<NotesPanel>();
+            breaker = gameObject.AddComponent<TerminalBreakerPanel>();
             pause = gameObject.AddComponent<PauseMenu>();
             briefing = gameObject.AddComponent<BriefingPanel>();
             end = gameObject.AddComponent<EndScreens>();
@@ -41,6 +43,7 @@ namespace Aula0.UI
             hud.Build(canvas.transform);
             reading.Build(canvas.transform);
             notes.Build(canvas.transform);
+            breaker.Build(canvas.transform);
             pause.Build(canvas.transform);
             briefing.Build(canvas.transform);
             end.Build(canvas.transform);
@@ -78,13 +81,15 @@ namespace Aula0.UI
 
             if (PlayerInput.PausePressed)
             {
-                if (reading.IsOpen) reading.Close();
+                if (breaker != null && breaker.IsOpen) breaker.Close();
+                else if (reading.IsOpen) reading.Close();
                 else if (notes.IsOpen) notes.Close();
                 else pause.Toggle();
             }
-            else if (PlayerInput.CancelPressed && (reading.IsOpen || notes.IsOpen || pause.IsOpen))
+            else if (PlayerInput.CancelPressed && ((breaker != null && breaker.IsOpen) || reading.IsOpen || notes.IsOpen || pause.IsOpen))
             {
-                if (reading.IsOpen) reading.Close();
+                if (breaker != null && breaker.IsOpen) breaker.Close();
+                else if (reading.IsOpen) reading.Close();
                 else if (notes.IsOpen) notes.Close();
                 else pause.HandleEscape();
             }

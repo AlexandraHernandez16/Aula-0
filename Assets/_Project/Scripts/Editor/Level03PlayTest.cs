@@ -213,10 +213,10 @@ namespace Aula0.EditorTools
                     Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight") && Player.Inventory.HasItem("no_adeudo"), "El equipo pasó al Nivel 3");
                     Check(LevelManager.Instance.Level != null && LevelManager.Instance.Level.returnsToHub, "El Nivel 3 devuelve a la biblioteca al terminar");
                     Check(TeacherAI.All.Count == 2, $"Hay 2 profesores hostiles (hay {TeacherAI.All.Count})");
-                    int harmless = UnityEngine.Object.FindObjectsByType<HarmlessTeacher>().Length;
+                    int harmless = UnityEngine.Object.FindObjectsByType<HarmlessTeacherAI>().Length;
                     Check(harmless == 1, $"Hay 1 profesor inofensivo (hay {harmless}) y no cuenta como hostil");
                     var hostile = TeacherAI.All.Count > 0 ? TeacherAI.All[0] : null;
-                    Check(hostile != null && UnityEngine.Object.FindAnyObjectByType<HarmlessTeacher>() != null && hostile.gameObject != UnityEngine.Object.FindAnyObjectByType<HarmlessTeacher>().gameObject, "El inofensivo no lleva TeacherAI");
+                    Check(hostile != null && UnityEngine.Object.FindAnyObjectByType<HarmlessTeacherAI>() != null && hostile.gameObject != UnityEngine.Object.FindAnyObjectByType<HarmlessTeacherAI>().gameObject, "El inofensivo no lleva TeacherAI");
                     var monitors = UnityEngine.Object.FindObjectsByType<MonitorSwitch>();
                     Check(monitors.Length == 12, $"Hay 12 monitores apagables (hay {monitors.Length})");
                     Check(GameUI.Instance.BriefingOpen, "El Nivel 3 muestra sus instrucciones");

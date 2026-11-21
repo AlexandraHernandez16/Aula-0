@@ -15,9 +15,14 @@ MonoBehaviour:
   levelIndex: 5
   displayName: CECADEC
   sceneName: Level_05_CECADEC
-  mission: {fileID: 0}
+  mission: {fileID: 11400000, guid: 50505050a4a833c40b88a6ae41547e05, type: 2}
   teacherCount: 5
   isCheckpoint: 0
-  briefingIntro: 
+  isHub: 0
+  returnsToHub: 1
+  hasReturnPoint: 0
+  returnPoint: {x: 0, y: 0, z: 0}
+  returnYaw: 0
+  briefingIntro: "Las computadoras en los 2 pisos de CECADEC se encienden solas con c\xF3digo ajeno. Apaga las 4 terminales maestras (2 en Planta Baja y 2 en Planta Alta)."
   briefingTips: 
-  completionMessage: 
+  completionMessage: "Apagaste las terminales de Planta Baja y Planta Alta de CECADEC.\n\nDe vuelta en la biblioteca, el campus sigue distorsion\xE1ndose."

@@ -152,7 +152,7 @@ namespace Aula0.EditorTools
         static readonly List<Vector3> MonitorPoints = new List<Vector3>();
         static LevelDefinition level3;
         static MissionDefinition mission3;
-        static EnemyDefinition enemyHostile3, enemyHarmless;
+        static EnemyDefinition enemyHostile3;
         static NoteDefinition noteA, noteB;
         static VolumeProfile profile, vhsProfile;
         static AudioLibrary lib;
@@ -224,6 +224,8 @@ namespace Aula0.EditorTools
             K.computer = L(LibraryKitFolder + "/Computer.prefab"); K.seat = L(LibraryKitFolder + "/Seat_Auditorium.prefab");
             K.lockerHide = L(InteractFolder + "/Locker_Hide.prefab"); K.note = L(InteractFolder + "/Note_Paper.prefab");
             K.player = L(EdUtil.Root + "/Prefabs/Player/Player.prefab"); K.teacher = L(EnemyPrefabFolder + "/Teacher_Hostile.prefab");
+            // Profesor inofensivo compartido (lo genera Level05Builder y está versionado): no se regenera aquí.
+            K.teacherHarmless = L(EnemyPrefabFolder + "/Teacher_Harmless.prefab");
 
             // Kit del salón: lo crea «Construir Nivel 2». Aquí solo se carga, no se regenera.
             K.desk = L(ClassroomKitFolder + "/StudentDesk.prefab"); K.doorFrameTall = L(ClassroomKitFolder + "/DoorFrame_Tall.prefab");
@@ -273,12 +275,11 @@ namespace Aula0.EditorTools
         static void BuildMaterials()
         {
             EdUtil.EnsureFolder(L03MatFolder);
-            LitMat("M_L03_TeacherSweaterAlt", L03MatFolder, new Color(0.34f, 0.30f, 0.23f), 0.2f);
             LitMat("M_L03_BreakerBox", L03MatFolder, new Color(0.38f, 0.40f, 0.38f), 0.45f);
             LitMat("M_L03_FacadeRed", L03MatFolder, new Color(0.62f, 0.2f, 0.16f), 0.15f);   // fachada (foto)
             LitMat("M_L03_Ochre", L03MatFolder, new Color(0.78f, 0.6f, 0.33f), 0.15f);       // pilastras (foto)
             AssetDatabase.SaveAssets();
-            Report.Add("Materiales del Nivel 3 listos (suéter alterno del profesor inofensivo, caja del breaker).");
+            Report.Add("Materiales del Nivel 3 listos (caja del breaker, fachada).");
         }
 
         static GameObject SavePrefab(GameObject root, string folder)
@@ -332,30 +333,9 @@ namespace Aula0.EditorTools
             EdUtil.Set(bs, "lever", pivot.transform);
             K.breaker = SavePrefab(br, L03PrefabFolder);
 
-            // Profesor inofensivo: copia del hostil sin TeacherAI, con HarmlessTeacher y movimiento más calmado.
-            var src = (GameObject)PrefabUtility.InstantiatePrefab(K.teacher);
-            PrefabUtility.UnpackPrefabInstance(src, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            src.name = "Teacher_Harmless";
-            var oldAi = src.GetComponent<TeacherAI>();
-            if (oldAi != null) UnityEngine.Object.DestroyImmediate(oldAi);
-            src.AddComponent<HarmlessTeacher>();
-            var visual = src.GetComponentInChildren<TeacherVisual>(true);
-            if (visual != null)
-            {
-                EdUtil.Set(visual, "armSwingDegrees", 14f);
-                EdUtil.Set(visual, "legSwingDegrees", 20f);
-                EdUtil.Set(visual, "ticThreshold", 1f);
-                EdUtil.Set(visual, "ticAmount", 0f);
-                EdUtil.Set(visual, "torsoLean", 2f);
-                EdUtil.Set(visual, "neckTilt", 3f);
-            }
-            else Report.Add("AVISO: Teacher_Hostile no tiene TeacherVisual; el inofensivo no tendrá movimiento calmado.");
-            var alt = AssetDatabase.LoadAssetAtPath<Material>(L03MatFolder + "/M_L03_TeacherSweaterAlt.mat");
-            if (alt != null)
-                foreach (var r in src.GetComponentsInChildren<MeshRenderer>(true))
-                    if (r.sharedMaterial != null && r.sharedMaterial.name == "M_TeacherSweater") r.sharedMaterial = alt;
-            K.teacherHarmless = SavePrefab(src, EnemyPrefabFolder);
-            Report.Add("Prefabs del Nivel 3: L03_Monitor, L03_Breaker y Teacher_Harmless.");
+            if (K.teacherHarmless == null || K.teacherHarmless.GetComponent<HarmlessTeacherAI>() == null)
+                Report.Add("ERROR: falta Prefabs/Enemies/Teacher_Harmless.prefab con HarmlessTeacherAI (viene de develop / Level05Builder).");
+            Report.Add("Prefabs del Nivel 3: L03_Monitor y L03_Breaker (el inofensivo usa el Teacher_Harmless compartido).");
         }
 
         // =====================================================================================================
@@ -381,16 +361,6 @@ namespace Aula0.EditorTools
                 enemyHostile3.patrolSpeed = 1.45f; enemyHostile3.investigateSpeed = 2.0f; enemyHostile3.chaseSpeed = 3.3f;
                 enemyHostile3.viewDistance = 13f; enemyHostile3.awarenessPerSecond = 1.05f;
                 EditorUtility.SetDirty(enemyHostile3);
-            }
-
-            string harmlessPath = DataFolder + "/Enemies/Enemy_ProfesorInofensivo.asset";
-            bool harmlessNew = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(harmlessPath) == null;
-            enemyHarmless = EdUtil.LoadOrCreate<EnemyDefinition>(harmlessPath);
-            if (harmlessNew)
-            {
-                enemyHarmless.patrolSpeed = 1.0f;
-                enemyHarmless.waypointWait = new Vector2(3f, 6f);
-                EditorUtility.SetDirty(enemyHarmless);
             }
 
             mission3 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level03.asset");
@@ -1616,9 +1586,13 @@ namespace Aula0.EditorTools
             var go = (GameObject)PrefabUtility.InstantiatePrefab(K.teacherHarmless, gEnemies);
             go.name = name;
             go.transform.position = pos;
-            var ai = go.GetComponent<HarmlessTeacher>();
-            EdUtil.Set(ai, "definition", enemyHarmless);
+            var ai = go.GetComponent<HarmlessTeacherAI>();
+            if (ai == null) { Report.Add("ERROR: " + name + " no tiene HarmlessTeacherAI."); return; }
             EdUtil.Set(ai, "route", route);
+            // Ajustes propios del Nivel 3 sobre la instancia (el prefab compartido no se toca):
+            // más lento y con pausas largas en la escalera, para que se distinga del hostil por el ritmo.
+            EdUtil.Set(ai, "walkSpeed", 1.0f);
+            EdUtil.Set(ai, "routinePauseSeconds", new Vector2(3f, 6f));
         }
 
         static bool PathOk(Vector3 a, Vector3 b)
