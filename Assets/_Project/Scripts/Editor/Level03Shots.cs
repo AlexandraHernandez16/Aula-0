@@ -45,7 +45,8 @@ namespace Aula0.EditorTools
             ("21_ventanal_bosque_desde_descanso", new Vector3(31.5f, 1.65f, 11.0f), new Vector3(31.0f, 3.4f, 20.0f)),
             ("22_ventanal_bosque_desde_arriba", new Vector3(31.0f, Up + 1.65f, 11.5f), new Vector3(31.0f, Up + 0.2f, 25.0f)),
             ("23_banos_izquierda_y_derecha_al_pie", new Vector3(31.5f, 1.65f, 8.0f), new Vector3(31.5f, 1.5f, 14.0f)),
-            ("25_soporte_mesa_izquierda", new Vector3(40.6f, 1.65f, 11.0f), new Vector3(38.8f, 0.9f, 14.6f)),
+            ("25_mesa_fuera_de_soporte", new Vector3(36.2f, 1.65f, 7.6f), new Vector3(40.0f, 1.0f, 10.4f)),
+            ("26_internet_ventanal_bosque", new Vector3(38.5f, 1.65f, 6.4f), new Vector3(38.5f, 1.6f, -6.0f)),
             ("24_cancel_entrada_zona_este", new Vector3(31.0f, 1.65f, 8.0f), new Vector3(36.0f, 1.4f, 8.8f)),
         };
 

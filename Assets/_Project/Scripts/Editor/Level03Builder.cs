@@ -714,7 +714,8 @@ namespace Aula0.EditorTools
                 // ----- Muros exteriores (el tramo del vestíbulo es la fachada de vidrio: BuildEntrance) -----
                 o = new List<Op>(); Wins(o, 0, 7, 0); Wins(o, 7, 14, 0); Wins(o, 14, 21, 0); Wins(o, 21, 28, 0);
                 W(0, 0, 28, 0, o);
-                o = new List<Op>(); Wins(o, 35, 42, 35); W(35, 0, 42, 0, o);
+                Ventanal("Internet_Ventanal", 35f, 42f, 0f, H, 0.9f, 0.25f, new float[0]); // sala de internet: da al bosque del sur
+                Post(35f, 0f); Post(42f, 0f);
                 o = new List<Op>(); Wins(o, 0, 7, 0); Wins(o, 21, 28, 0);
                 W(0, ZN, StairX0, ZN, o);                                        // norte (el tramo de la escalera es un muro alto)
                 o = new List<Op>(); Wins(o, 35, 42, StairTopX); W(StairTopX, ZN, 42, ZN, o);
@@ -848,7 +849,7 @@ namespace Aula0.EditorTools
             {
                 foreach (float x in new[] { 7f, 14f, 21f }) Inst(K.pillar, gWalls, x, 0f, ZC0 + 0.27f);
                 foreach (float x in new[] { 7f, 21f }) Inst(K.pillar, gWalls, x, 0f, ZC1 - 0.27f);
-                foreach (var (a, b) in new[] { (0f, 7f), (7f, 14f), (14f, 21f), (21f, 28f), (35f, 42f) }) ExtCols(a, b, 0f, true, 1f);
+                foreach (var (a, b) in new[] { (0f, 7f), (7f, 14f), (14f, 21f), (21f, 28f) }) ExtCols(a, b, 0f, true, 1f); // 35..42: ventanal de internet
                 foreach (var (a, b) in new[] { (0f, 7f), (21f, 28f), (35f, 42f) }) ExtCols(a, b, ZN, true, -1f);
                 ExtCols(0f, ZC1, 42f, false, -1f);
             }
@@ -874,7 +875,7 @@ namespace Aula0.EditorTools
             string tag = $"{r.number}_P{r.floor}";
 
             // Pizarrón en la pared del fondo (no en el auditorio ni en los baños).
-            if (r.kind != "aud" && r.kind != "bath" && r.kind != "staff")
+            if (r.kind != "aud" && r.kind != "bath" && r.kind != "staff" && r.kind != "internet") // internet: en los muros laterales
             {
                 var bp = r.Local(0f, 0.12f);
                 var board = Inst(K.whiteboard, gFurn, bp.x, 0f, bp.z, r.DoorYaw);
@@ -959,10 +960,10 @@ namespace Aula0.EditorTools
                 Inst(K.tableRect, gFurn, t.x, 0f, t.z, r.AlongX ? 0f : 90f);
                 Inst(K.computer, gFurn, t.x, 0.75f, t.z, r.FaceYaw + 180f);
             }
-            // Mesa del lado izquierdo (oeste, viendo desde el pasillo), entre el mostrador y las mesas del fondo, con su equipo y silla.
-            Inst(K.tableRect, gFurn, SupportX + 0.5f, 0f, 14.3f, 90f).name = "Mesa_Soporte_Izquierda";
-            Inst(K.computer, gFurn, SupportX + 0.45f, 0.75f, 14.3f, 90f);
-            Inst(K.chair, gFurn, SupportX + 1.25f, 0f, 14.3f, 270f);
+            // Mesa por fuera de Soporte técnico: en la zona este del pasillo, contra el muro ciego de los baños (a la izquierda
+            // del cancel de Soporte visto desde la entrada), con su equipo mirando al pasillo. Sin silla para no estrechar el paso.
+            Inst(K.tableRect, gFurn, 37.0f, 0f, ZC1 - WallT * 0.5f - 0.42f, 0f).name = "Mesa_Soporte_Exterior";
+            Inst(K.computer, gFurn, 37.0f, 0.75f, ZC1 - WallT * 0.5f - 0.3f, 180f);
             var c = r.Local(1.2f, 3.4f);
             Inst(K.chair, gFurn, c.x, 0f, c.z, r.FaceYaw + (float)(rng.NextDouble() * 40.0 - 20.0));
         }
@@ -1154,6 +1155,14 @@ namespace Aula0.EditorTools
                 }
             }
             TeacherDesk(r, 0f);
+            // Pizarrones en los muros izquierdo y derecho vistos desde la puerta (oeste y este); al fondo está el ventanal.
+            float zc = (r.z0 + r.z1) * 0.5f;
+            foreach (var (x, yaw, msg) in new[] { (r.x0 + 0.12f, 90f, "NO HAY RED"), (r.x1 - 0.12f, 270f, r.board) })
+            {
+                var board = Inst(K.whiteboard, gFurn, x, 0f, zc, yaw);
+                board.name = "Whiteboard_Internet";
+                KitBuilder.Text(board.transform, msg, 0.2f, new Color(0.04f, 0.07f, 0.22f), new Vector3(0f, 1.58f, 0.045f)).alignment = TextAlignment.Center;
+            }
         }
 
         static void FillStaffRoom(Rm r)
@@ -1372,25 +1381,33 @@ namespace Aula0.EditorTools
         /// </summary>
         static void BuildStairWindow(float tall)
         {
-            var g = new GameObject("Escalera_Ventanal").transform;
+            Ventanal("Escalera_Ventanal", StairX0, StairTopX, ZN, tall, 0.9f, 0.5f, new[] { UpperY * 0.5f + 1.1f, UpperY + 1.0f });
+            Box(gWalls, "Losa_Canto", new Vector3(StairTopX - StairX0 - 0.6f, 0.25f, 0.1f), "M_WallWhite", new Vector3((StairX0 + StairTopX) * 0.5f, UpperY - 0.2f, ZN), false, new Vector2(1f, 1f));
+        }
+
+        /// <summary>
+        /// Ventanal en un muro a lo largo de x (z fijo), del piso (yb) a <paramref name="tall"/>: antepecho, jambas, dintel,
+        /// parteluces y travesaños. El vidrio solo es collider: con el material transparente el interior iluminado se reflejaba y
+        /// lavaba la vista del exterior (comprobado con capturas); los marcos bastan para leerlo como ventanal.
+        /// </summary>
+        static void Ventanal(string name, float x0, float x1, float z, float tall, float sill, float head, float[] transoms)
+        {
+            var g = new GameObject(name).transform;
             g.SetParent(gWalls, false);
-            const float side = 0.3f, sill = 0.9f, head = 0.5f;
-            float gx0 = StairX0 + side, gx1 = StairTopX - side, cx = (StairX0 + StairTopX) * 0.5f, w = StairTopX - StairX0;
-            Box(g, "Antepecho", new Vector3(w, sill, WallT), "M_WallWhite", new Vector3(cx, 0f, ZN), true, new Vector2(2f, 1f));
-            Box(g, "Dintel", new Vector3(w, head, WallT), "M_WallWhite", new Vector3(cx, tall - head, ZN), true, new Vector2(2f, 1f));
-            Box(g, "Jamba_Oeste", new Vector3(side, tall, WallT), "M_WallWhite", new Vector3(StairX0 + side * 0.5f, 0f, ZN), true, new Vector2(1f, 2f));
-            Box(g, "Jamba_Este", new Vector3(side, tall, WallT), "M_WallWhite", new Vector3(StairTopX - side * 0.5f, 0f, ZN), true, new Vector2(1f, 2f));
+            const float side = 0.3f;
+            float gx0 = x0 + side, gx1 = x1 - side, cx = (x0 + x1) * 0.5f, w = x1 - x0;
+            Box(g, "Antepecho", new Vector3(w, sill, WallT), "M_WallWhite", new Vector3(cx, 0f, z), true, new Vector2(2f, 1f));
+            Box(g, "Dintel", new Vector3(w, head, WallT), "M_WallWhite", new Vector3(cx, tall - head, z), true, new Vector2(2f, 1f));
+            Box(g, "Jamba_Oeste", new Vector3(side, tall, WallT), "M_WallWhite", new Vector3(x0 + side * 0.5f, 0f, z), true, new Vector2(1f, 2f));
+            Box(g, "Jamba_Este", new Vector3(side, tall, WallT), "M_WallWhite", new Vector3(x1 - side * 0.5f, 0f, z), true, new Vector2(1f, 2f));
             float gh = tall - head - sill;
-            // El vidrio solo es collider: con el material transparente el interior iluminado se reflejaba y lavaba la vista del
-            // bosque (comprobado con capturas). Los parteluces y travesaños bastan para leerlo como un ventanal.
-            var glass = Box(g, "Vidrio", new Vector3(gx1 - gx0, gh, 0.03f), "M_GlassClear", new Vector3(cx, sill, ZN), true, new Vector2(1f, 1f));
+            var glass = Box(g, "Vidrio", new Vector3(gx1 - gx0, gh, 0.03f), "M_GlassClear", new Vector3(cx, sill, z), true, new Vector2(1f, 1f));
             glass.GetComponent<MeshRenderer>().enabled = false;
             int n = Mathf.Max(2, Mathf.RoundToInt((gx1 - gx0) / 1.2f));
             for (int i = 1; i < n; i++)
-                Box(g, "Parteluz", new Vector3(0.06f, gh, 0.08f), "M_MetalCream", new Vector3(gx0 + (gx1 - gx0) * i / n, sill, ZN), false, new Vector2(1f, 1f));
-            foreach (float y in new[] { UpperY * 0.5f + 1.1f, UpperY + 1.0f })
-                Box(g, "Travesaño", new Vector3(gx1 - gx0, 0.06f, 0.08f), "M_MetalCream", new Vector3(cx, y, ZN), false, new Vector2(1f, 1f));
-            Box(g, "Losa_Canto", new Vector3(gx1 - gx0, 0.25f, 0.1f), "M_WallWhite", new Vector3(cx, UpperY - 0.2f, ZN), false, new Vector2(1f, 1f));
+                Box(g, "Parteluz", new Vector3(0.06f, gh, 0.08f), "M_MetalCream", new Vector3(gx0 + (gx1 - gx0) * i / n, sill, z), false, new Vector2(1f, 1f));
+            foreach (float y in transoms)
+                Box(g, "Travesaño", new Vector3(gx1 - gx0, 0.06f, 0.08f), "M_MetalCream", new Vector3(cx, y, z), false, new Vector2(1f, 1f));
         }
 
         /// <summary>
@@ -1419,14 +1436,19 @@ namespace Aula0.EditorTools
 
             var ground = BoxMat(g, "Terreno", new Vector3(90f, 0.1f, 40f), soil, new Vector3(21f, -0.1f, ZN + 20f), false);
             Unstatic(ground);
+            Unstatic(BoxMat(g, "Terreno_Sur", new Vector3(90f, 0.1f, 40f), soil, new Vector3(21f, -0.12f, -20f), false));
 
-            int trees = 0;
-            for (int i = 0; i < 400 && trees < 85; i++)
+            int trees = 0, north = 0;
+            for (int i = 0; i < 900 && trees < 150; i++)
             {
-                float x = -12f + (float)r.NextDouble() * 66f;
-                // Entre 10 y 24 m del muro y no muy altos: así el cielo se ve por encima de las copas desde el ventanal.
-                float z = ZN + 10f + (float)(r.NextDouble() * r.NextDouble()) * 14f;
+                // Primero el bosque del norte (tras la escalera) y luego el del sur (frente al ventanal de internet y la entrada).
+                bool south = north >= 85;
+                float x = south ? 12f + (float)r.NextDouble() * 50f : -12f + (float)r.NextDouble() * 66f;
+                // Entre 10 y 24 m del muro y no muy altos: así el cielo se ve por encima de las copas desde los ventanales.
+                float dz = 10f + (float)(r.NextDouble() * r.NextDouble()) * 14f;
+                float z = south ? -dz + 2f : ZN + dz; // al sur, desde 8 m: deja libre la explanada de la entrada
                 float h = 4.5f + (float)r.NextDouble() * 5f;
+                if (!south) north++;
                 var t = new GameObject("Pino").transform;
                 t.SetParent(g, false);
                 t.position = new Vector3(x, 0f, z);
@@ -1461,7 +1483,8 @@ namespace Aula0.EditorTools
             var moon = AssetDatabase.LoadAssetAtPath<Material>(EdUtil.Root + "/Art/Materials/Environment/M_Moon.mat");
             Unstatic(BoxMat(g, "Cielo", new Vector3(120f, 40f, 0.1f), sky, new Vector3(21f, -2f, ZN + 36f), false));
             if (moon != null) Unstatic(BoxMat(g, "Luna", new Vector3(1.6f, 1.6f, 0.05f), moon, new Vector3(37f, 13f, ZN + 35.8f), false));
-            Report.Add($"Bosque: {trees} pinos detrás del edificio y telón de cielo nocturno.");
+            Unstatic(BoxMat(g, "Cielo_Sur", new Vector3(120f, 40f, 0.1f), sky, new Vector3(21f, -2f, -36f), false));
+            Report.Add($"Bosque: {north} pinos al norte (tras la escalera) y {trees - north} al sur (ventanal de internet y entrada), con telón de cielo nocturno.");
         }
 
         /// <summary>Exterior decorativo: sin GI ni ocultación (no entra al lightmap), pero sí batching.</summary>
