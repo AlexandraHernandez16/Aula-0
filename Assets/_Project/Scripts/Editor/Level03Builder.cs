@@ -743,8 +743,7 @@ namespace Aula0.EditorTools
                 o = new List<Op>(); o.Add(Dc(11.8f, ZC1)); W(35, ZC1, 35, ZN, o); // baños del este: puerta al descanso
                 W(SupportX, ZC1, SupportX, ZN);                                  // baños / Soporte técnico
                 // Cancel de vidrio a la entrada de la zona este (internet y Soporte técnico), atravesando el pasillo.
-                GlassPartition("Cancel_ZonaEste", new Vector2(35f, ZC0 + 0.1f), new Vector2(35f, ZC1 - 0.1f), (ZC1 - ZC0) * 0.5f - 0.1f,
-                    "INTERNET · SOPORTE", 1f);
+                GlassPartition("Cancel_ZonaEste", new Vector2(35f, ZC0 + 0.1f), new Vector2(35f, ZC1 - 0.1f), (ZC1 - ZC0) * 0.5f - 0.1f);
             }
             else
             {
@@ -960,6 +959,10 @@ namespace Aula0.EditorTools
                 Inst(K.tableRect, gFurn, t.x, 0f, t.z, r.AlongX ? 0f : 90f);
                 Inst(K.computer, gFurn, t.x, 0.75f, t.z, r.FaceYaw + 180f);
             }
+            // Mesa del lado izquierdo (oeste, viendo desde el pasillo), entre el mostrador y las mesas del fondo, con su equipo y silla.
+            Inst(K.tableRect, gFurn, SupportX + 0.5f, 0f, 14.3f, 90f).name = "Mesa_Soporte_Izquierda";
+            Inst(K.computer, gFurn, SupportX + 0.45f, 0.75f, 14.3f, 90f);
+            Inst(K.chair, gFurn, SupportX + 1.25f, 0f, 14.3f, 270f);
             var c = r.Local(1.2f, 3.4f);
             Inst(K.chair, gFurn, c.x, 0f, c.z, r.FaceYaw + (float)(rng.NextDouble() * 40.0 - 20.0));
         }
