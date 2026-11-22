@@ -131,8 +131,10 @@ namespace Aula0.EditorTools
             // Planta baja, norte (puerta al pasillo, al sur)
             R(0, "CC-5",      "lab",       "FIRMAS HASTA\nLAS 25:00",   0, 10.2f, 7, 17.2f, 'S', 3.5f),
             R(0, "AUDITORIO", "aud",       "",                          7, 10.2f, 21, 17.2f, 'S', 14f),
-            R(0, "BAÑOS",     "bath",      "",                          21, 10.2f, 28, 17.2f, 'S', 24.5f),
-            R(0, "BAÑOS",     "bath",      "",                          35, 10.2f, SupportX, 17.2f, 'S', 36.2f),
+            // Baños a los dos lados del pie de la escalera: viendo la escalera, uno a la izquierda (puerta en el muro oeste del
+            // descanso) y otro a la derecha (muro este).
+            R(0, "BAÑOS",     "bath",      "",                          21, 10.2f, 28, 17.2f, 'E', 11.8f),
+            R(0, "BAÑOS",     "bath",      "",                          35, 10.2f, SupportX, 17.2f, 'W', 11.8f),
             R(0, "SOPORTE",   "support",   "",                          SupportX, 10.2f, 42, 17.2f, 'S', SupportDoorX),
             // Planta alta, sur
             R(1, "CC-6",      "mission",   "APAGA TODO\nAL SALIR",      0, 0, 14, 7, 'N', 10.5f),
@@ -731,14 +733,18 @@ namespace Aula0.EditorTools
                 foreach (float x in new[] { 7f, 14f, 21f }) { o = new List<Op>(); o.Add(Dc(3.5f, 0)); W(x, 0, x, ZC0, o); }
 
                 // ----- Pasillo, lado norte: CC-5, auditorio (puerta doble) y baños; el descanso de la escalera se abre al pasillo -----
-                o = new List<Op>(); Front(o, 3.5f, 0, true); o.Add(DoorOp(12.9f)); o.Add(DoorOp(14.0f)); o.Add(Dc(24.5f, 0));
+                o = new List<Op>(); Front(o, 3.5f, 0, true); o.Add(DoorOp(12.9f)); o.Add(DoorOp(14.0f));
                 W(0, ZC1, StairX0, ZC1, o);
-                W(7, ZC1, 7, ZN); W(21, ZC1, 21, ZN); W(StairX0, ZC1, StairX0, StairZ0);
+                W(7, ZC1, 7, ZN); W(21, ZC1, 21, ZN);
+                o = new List<Op>(); o.Add(Dc(11.8f, ZC1)); W(StairX0, ZC1, StairX0, StairZ0, o); // baños del oeste: puerta al descanso
                 // Pasillo nuevo, lado norte: fila de baños (entrada al pie de la escalera) y Soporte técnico con cancel de vidrio.
-                o = new List<Op>(); o.Add(Dc(36.2f, 35f)); W(35, ZC1, SupportX, ZC1, o);
+                W(35, ZC1, SupportX, ZC1);                                       // baños del este: ciego hacia el pasillo
                 W(SupportX, ZC1, 42, ZC1, new List<Op> { GapOp(0.1f, 42f - SupportX - 0.2f) }); // el hueco lo llena el cancel
-                W(35, ZC1, 35, ZN);                                              // baños / escalera
+                o = new List<Op>(); o.Add(Dc(11.8f, ZC1)); W(35, ZC1, 35, ZN, o); // baños del este: puerta al descanso
                 W(SupportX, ZC1, SupportX, ZN);                                  // baños / Soporte técnico
+                // Cancel de vidrio a la entrada de la zona este (internet y Soporte técnico), atravesando el pasillo.
+                GlassPartition("Cancel_ZonaEste", new Vector2(35f, ZC0 + 0.1f), new Vector2(35f, ZC1 - 0.1f), (ZC1 - ZC0) * 0.5f - 0.1f,
+                    "INTERNET · SOPORTE", 1f);
             }
             else
             {
@@ -942,27 +948,8 @@ namespace Aula0.EditorTools
         /// </summary>
         static void FillSupport(Rm r)
         {
-            float z = ZC1, x0 = SupportX + 0.1f, x1 = 42f - 0.1f;
-            const float glassTop = 2.6f;
-            var g = new GameObject("Cancel_SoporteTecnico").transform;
-            g.SetParent(gWalls, false);
-            float d0 = SupportDoorX - 0.55f, d1 = SupportDoorX + 0.55f;
-            // Zoclo y vidrio a ambos lados del vano; perfiles de aluminio oscuro.
-            foreach (var (a, b) in new[] { (x0, d0), (d1, x1) })
-            {
-                if (b - a < 0.05f) continue;
-                float cx = (a + b) * 0.5f, w = b - a;
-                Box(g, "Zoclo", new Vector3(w, 0.12f, 0.08f), "M_Dark", new Vector3(cx, 0f, z), true, new Vector2(1f, 1f));
-                Box(g, "Vidrio", new Vector3(w, glassTop - 0.12f, 0.03f), "M_GlassClear", new Vector3(cx, 0.12f, z), true, new Vector2(1f, 1f));
-                for (float x = a; x <= b + 0.01f; x += Mathf.Max(0.6f, w / Mathf.Max(1, Mathf.RoundToInt(w / 1.1f))))
-                    Box(g, "Perfil", new Vector3(0.05f, glassTop, 0.07f), "M_Dark", new Vector3(Mathf.Clamp(x, a + 0.025f, b - 0.025f), 0f, z), false, new Vector2(1f, 1f));
-            }
-            // Marco del vano y cabezal macizo del vidrio al techo.
-            foreach (float x in new[] { d0, d1 }) Box(g, "Jamba", new Vector3(0.06f, glassTop, 0.1f), "M_Dark", new Vector3(x, 0f, z), true, new Vector2(1f, 1f));
-            Box(g, "Travesaño", new Vector3(x1 - x0, 0.06f, 0.1f), "M_Dark", new Vector3((x0 + x1) * 0.5f, glassTop - 0.03f, z), false, new Vector2(1f, 1f));
-            Box(g, "Cabezal", new Vector3(x1 - x0, H - glassTop, WallT), "M_WallWhite", new Vector3((x0 + x1) * 0.5f, glassTop, z), true, new Vector2(1f, 1f));
-            var sign = Box(g, "Letrero_Soporte", new Vector3(1.9f, 0.24f, 0.03f), "M_Dark", new Vector3((x0 + d0) * 0.5f, glassTop + 0.25f, z - WallT * 0.5f - 0.02f), false);
-            KitBuilder.Text(sign.transform, "SOPORTE TÉCNICO", 0.06f, Color.white, new Vector3(0f, 0.12f, -0.02f)).transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+            GlassPartition("Cancel_SoporteTecnico", new Vector2(SupportX + 0.1f, ZC1), new Vector2(42f - 0.1f, ZC1), SupportDoorX - SupportX - 0.1f,
+                "SOPORTE TÉCNICO", -1f);
 
             // Mostrador detrás del vidrio, mesas con equipo abierto y un archivero.
             // Mostrador pegado al muro de los baños (oeste), visible a través del vidrio y lejos del vano.
@@ -975,6 +962,45 @@ namespace Aula0.EditorTools
             }
             var c = r.Local(1.2f, 3.4f);
             Inst(K.chair, gFurn, c.x, 0f, c.z, r.FaceYaw + (float)(rng.NextDouble() * 40.0 - 20.0));
+        }
+
+        /// <summary>
+        /// Cancel de vidrio de <paramref name="a"/> a <paramref name="b"/> (planta baja): zoclo, vidrio con perfiles oscuros, un
+        /// vano de puerta sin hoja centrado a <paramref name="doorAlong"/> m de <paramref name="a"/> (cabezal a 2.6 m: pasan los
+        /// profesores) y un cabezal macizo hasta el techo. <paramref name="labelSide"/>: -1 = letrero hacia el -z local del tramo
+        /// (para un tramo a lo largo de +x, el sur), +1 = el lado contrario.
+        /// </summary>
+        static void GlassPartition(string name, Vector2 a, Vector2 b, float doorAlong, string label = null, float labelSide = -1f)
+        {
+            const float glassTop = 2.6f;
+            var g = new GameObject(name).transform;
+            g.SetParent(gWalls, false);
+            float len = Vector2.Distance(a, b);
+            var dir = (b - a) / len;
+            float yaw = -Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            Vector3 At(float along, float y) { var p = a + dir * along; return new Vector3(p.x, y, p.y); }
+            var rot = Quaternion.Euler(0f, yaw, 0f);
+            float d0 = doorAlong - 0.55f, d1 = doorAlong + 0.55f;
+            foreach (var (s0, s1) in new[] { (0f, d0), (d1, len) })
+            {
+                if (s1 - s0 < 0.05f) continue;
+                float w = s1 - s0, c = (s0 + s1) * 0.5f;
+                Box(g, "Zoclo", new Vector3(w, 0.12f, 0.08f), "M_Dark", At(c, 0f), true, new Vector2(1f, 1f), yaw);
+                Box(g, "Vidrio", new Vector3(w, glassTop - 0.12f, 0.03f), "M_GlassClear", At(c, 0.12f), true, new Vector2(1f, 1f), yaw);
+                int n = Mathf.Max(1, Mathf.RoundToInt(w / 1.1f));
+                for (int i = 0; i <= n; i++)
+                    Box(g, "Perfil", new Vector3(0.05f, glassTop, 0.07f), "M_Dark", At(Mathf.Clamp(s0 + w * i / n, s0 + 0.025f, s1 - 0.025f), 0f), false, new Vector2(1f, 1f), yaw);
+            }
+            foreach (float d in new[] { d0, d1 }) Box(g, "Jamba", new Vector3(0.06f, glassTop, 0.1f), "M_Dark", At(d, 0f), true, new Vector2(1f, 1f), yaw);
+            Box(g, "Travesaño", new Vector3(len, 0.06f, 0.1f), "M_Dark", At(len * 0.5f, glassTop - 0.03f), false, new Vector2(1f, 1f), yaw);
+            Box(g, "Cabezal", new Vector3(len, H - glassTop, WallT), "M_WallWhite", At(len * 0.5f, glassTop), true, new Vector2(1f, 1f), yaw);
+            if (string.IsNullOrEmpty(label)) return;
+            // Letrero sobre el tramo de vidrio más largo, del lado indicado.
+            float lc = d0 > len - d1 ? d0 * 0.5f : (d1 + len) * 0.5f;
+            var sign = Box(g, "Letrero", new Vector3(Mathf.Min(1.9f, Mathf.Max(d0, len - d1) - 0.1f), 0.24f, 0.03f), "M_Dark",
+                At(lc, glassTop + 0.25f) + rot * new Vector3(0f, 0f, labelSide * (WallT * 0.5f + 0.02f)), false, null, yaw);
+            var text = KitBuilder.Text(sign.transform, label, 0.055f, Color.white, new Vector3(0f, 0.12f, labelSide * 0.02f));
+            text.transform.localRotation = labelSide < 0f ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
         }
 
         /// <summary>Baños: mamparas perpendiculares a la pared del fondo que forman cubículos; el resto queda libre.</summary>
