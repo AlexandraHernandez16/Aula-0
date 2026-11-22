@@ -27,7 +27,7 @@ MonoBehaviour:
     targetLabel: 
     completedByItemId: 
   - id: return_library
-    description: "Regresa al sal\xF3n por donde entraste."
-    hint: "Sigue las se\xF1ales verdes de SALIDA hasta la entrada del edificio (vest\xEDbulo, planta baja): all\xED ha vuelto a aparecer la puerta."
+    description: Sal por la puerta de entrada.
+    hint: "Sigue las se\xF1ales verdes de SALIDA hasta la entrada del edificio (vest\xEDbulo, planta baja): con la corriente cortada, la puerta ya no est\xE1 trabada."
     targetLabel: 
     completedByItemId: 

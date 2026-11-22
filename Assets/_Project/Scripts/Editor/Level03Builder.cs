@@ -28,9 +28,11 @@ namespace Aula0.EditorTools
     /// (las fotos mandan sobre el croquis). Las medidas son las de Docencia 1: módulo de 7 m (salones de 7 x 7 m), pasillo de
     /// 3.2 m, muros de 3.5 m y la planta alta a 3.8 m. El edificio mide 42 x 17.2 m = 6 módulos de ancho (columnas c0..c5).
     ///  - Planta baja. Sur (z 0..7): 4 salas de cómputo (c0..c3), el vestíbulo de entrada (c4, fachada de vidrio con escalones
-    ///    y barandal rojo por fuera) y la sala de internet (c5, z 0..10.2: ocupa también el tramo del pasillo). Pasillo z 7..10.2
-    ///    (x 0..35) con una «salida» falsa en el extremo oeste. Norte (z 10.2..17.2): sala de cómputo (c0), auditorio (c1..c2,
-    ///    con el breaker), baños (c3), escalera (c4, justo enfrente de la entrada) y baños (c5).
+    ///    y barandal rojo por fuera) y la sala de internet (c5). Pasillo z 7..10.2 de punta a punta (x 0..42) con una «salida»
+    ///    falsa en el extremo oeste; pasada la escalera sigue entre la sala de internet (sur) y, al norte, una fila de baños
+    ///    (entrada desde el pasillo, al pie de la escalera) y detrás Soporte técnico, con cancel de vidrio hacia el pasillo.
+    ///    Norte (z 10.2..17.2): sala de cómputo (c0), auditorio (c1..c2, con el breaker), baños (c3), escalera (c4, justo
+    ///    enfrente de la entrada, con un ventanal de piso a techo al norte que da al bosque) y baños + Soporte (c5).
     ///  - Escalera en U en c4: un descanso abierto al pasillo (z 10.2..13.4) y dos tramos contra el muro norte (z 13.4..17.2).
     ///    Se sube por el extremo este: tramo 1 hacia el oeste, descanso, tramo 2 hacia el este, y una franja de piso arriba
     ///    (x 33.4..35) lleva al descanso de la planta alta.
@@ -57,12 +59,15 @@ namespace Aula0.EditorTools
         const string DataFolder = EdUtil.Root + "/ScriptableObjects";
 
         const float H = KitBuilder.WallHeight;
+        const float WallT = KitBuilder.WallThickness;
         const float UpperY = 3.8f;                 // cara superior del piso de la planta alta (igual que Docencia 1: el techo mide 3.5 m)
         const float ZC0 = 7f, ZC1 = 10.2f, ZN = 17.2f;   // pasillo (z 7..10.2) y fondo del edificio
         const float StairX0 = 28f, StairX1 = 35f;  // módulo de la escalera (c4)
         const float StairZ0 = 13.4f;               // los tramos van de z 13.4 a 17.2; delante queda el descanso
         const float StairTopX = 33.4f;             // los tramos llegan hasta aquí; de 33.4 a 35 hay una franja de piso arriba
         const float LaneS = 14.35f, LaneN = 16.25f, LaneW = 1.7f;  // carriles de los dos tramos
+        const float SupportX = 38.5f;              // planta baja, este: baños (x 35..38.5) y detrás Soporte técnico (38.5..42)
+        const float SupportDoorX = 41.0f;          // vano del cancel de vidrio de Soporte técnico
 
         static readonly Vector3 PlayerSpawn = new Vector3(31.5f, 0f, 2.0f);     // en el vestíbulo, recién entrado, mirando a la escalera
         static readonly Vector3 ExitDoorPos = new Vector3(31.5f, 0f, 0f);       // la puerta de entrada (reaparece al final)
@@ -76,7 +81,7 @@ namespace Aula0.EditorTools
             public GameObject wall1, wall2, wall4, pillar, doorFrame, window2, window4, fixtureFlicker, signPlate, tableRect, chair, plant, locker, lockerHide, note, computer, seat, player, teacher;
             public GameObject desk, whiteboard, extinguisher, fixtureLit, fixtureDead, doorFrameTall;
             // Propios del Nivel 3
-            public GameObject monitor, breaker, teacherHarmless;
+            public GameObject monitor, breaker, teacherHarmless, ghost;
         }
 
         class Rm
@@ -122,12 +127,13 @@ namespace Aula0.EditorTools
             R(0, "CC-2",      "lab",       "SIN SEÑAL",                 7, 0, 14, 7, 'N', 10.5f),
             R(0, "CC-3",      "lab",       "NO APAGUES\nLA COMPU",      14, 0, 21, 7, 'N', 17.5f),
             R(0, "CC-4",      "lab",       "RESPALDA TU\nPROYECTO",     21, 0, 28, 7, 'N', 24.5f),
-            R(0, "INTERNET",  "internet",  "SIN SEÑAL",                 35, 0, 42, 10.2f, 'W', 3.5f),
+            R(0, "INTERNET",  "internet",  "SIN SEÑAL",                 35, 0, 42, 7, 'N', 38.5f),
             // Planta baja, norte (puerta al pasillo, al sur)
             R(0, "CC-5",      "lab",       "FIRMAS HASTA\nLAS 25:00",   0, 10.2f, 7, 17.2f, 'S', 3.5f),
             R(0, "AUDITORIO", "aud",       "",                          7, 10.2f, 21, 17.2f, 'S', 14f),
             R(0, "BAÑOS",     "bath",      "",                          21, 10.2f, 28, 17.2f, 'S', 24.5f),
-            R(0, "BAÑOS",     "bath",      "",                          35, 10.2f, 42, 17.2f, 'W', 11.8f),
+            R(0, "BAÑOS",     "bath",      "",                          35, 10.2f, SupportX, 17.2f, 'S', 36.2f),
+            R(0, "SOPORTE",   "support",   "",                          SupportX, 10.2f, 42, 17.2f, 'S', SupportDoorX),
             // Planta alta, sur
             R(1, "CC-6",      "mission",   "APAGA TODO\nAL SALIR",      0, 0, 14, 7, 'N', 10.5f),
             R(1, "412",       "normal",    "412 = 205",                 14, 0, 21, 7, 'N', 17.5f),
@@ -158,6 +164,13 @@ namespace Aula0.EditorTools
         static AudioLibrary lib;
         static Volume vhsVolume;
         static int litCount, deadCount, flickerCount;
+        // Apagón (mejora 2) y sustos (mejora 4)
+        static readonly List<Renderer> LitPanels = new List<Renderer>();
+        static readonly List<FlickerLight> Flickers = new List<FlickerLight>();
+        static readonly List<Light> BlackoutLights = new List<Light>();
+        static GameObject breakerGo, blackoutGhost;
+        static VolumeProfile blackoutProfile;
+        const string BlackoutProfilePath = EdUtil.Root + "/Settings/PostProcessing/Aula0_Blackout_L03.asset";
 
         static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_build_l3_report.txt");
 
@@ -171,6 +184,8 @@ namespace Aula0.EditorTools
             Report.Clear();
             Monitors.Clear();
             MonitorPoints.Clear();
+            LitPanels.Clear(); Flickers.Clear(); BlackoutLights.Clear();
+            breakerGo = blackoutGhost = null;
             litCount = deadCount = flickerCount = 0;
             yb = 0f;
             try
@@ -189,6 +204,7 @@ namespace Aula0.EditorTools
                 if (!LoadKit()) { Finish(); return; }
 
                 BuildMaterials();
+                BuildBlackoutProfile();
                 BuildLevelPrefabs();
                 BuildData();
                 AssetDatabase.SaveAssets();
@@ -223,6 +239,7 @@ namespace Aula0.EditorTools
             K.plant = L(LibraryKitFolder + "/Plant.prefab"); K.locker = L(LibraryKitFolder + "/Locker.prefab");
             K.computer = L(LibraryKitFolder + "/Computer.prefab"); K.seat = L(LibraryKitFolder + "/Seat_Auditorium.prefab");
             K.lockerHide = L(InteractFolder + "/Locker_Hide.prefab"); K.note = L(InteractFolder + "/Note_Paper.prefab");
+            K.ghost = L(LibraryKitFolder + "/GhostPaper.prefab");
             K.player = L(EdUtil.Root + "/Prefabs/Player/Player.prefab"); K.teacher = L(EnemyPrefabFolder + "/Teacher_Hostile.prefab");
             // Profesor inofensivo compartido (lo genera Level05Builder y está versionado): no se regenera aquí.
             K.teacherHarmless = L(EnemyPrefabFolder + "/Teacher_Harmless.prefab");
@@ -282,6 +299,31 @@ namespace Aula0.EditorTools
             Report.Add("Materiales del Nivel 3 listos (caja del breaker, fachada).");
         }
 
+        /// <summary>Perfil del apagón: oscurece y desatura (la luz horneada no se puede apagar en ejecución).</summary>
+        static void BuildBlackoutProfile()
+        {
+            blackoutProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(BlackoutProfilePath);
+            if (blackoutProfile == null)
+            {
+                blackoutProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(blackoutProfile, BlackoutProfilePath);
+            }
+            if (!blackoutProfile.TryGet(out ColorAdjustments color)) color = blackoutProfile.Add<ColorAdjustments>(true);
+            color.active = true;
+            color.postExposure.Override(-2.3f);
+            color.saturation.Override(-35f);
+            if (!blackoutProfile.TryGet(out Vignette vignette)) vignette = blackoutProfile.Add<Vignette>(true);
+            vignette.active = true;
+            vignette.intensity.Override(0.45f);
+            vignette.smoothness.Override(0.5f);
+            // Los componentes viven como sub-assets del perfil.
+            foreach (var c in blackoutProfile.components)
+                if (c != null && !AssetDatabase.Contains(c)) AssetDatabase.AddObjectToAsset(c, blackoutProfile);
+            EditorUtility.SetDirty(blackoutProfile);
+            AssetDatabase.SaveAssets();
+            Report.Add("Perfil de apagón: " + BlackoutProfilePath + " (exposición −2.3, saturación −35, viñeta 0.45).");
+        }
+
         static GameObject SavePrefab(GameObject root, string folder)
         {
             EdUtil.EnsureFolder(folder);
@@ -309,6 +351,12 @@ namespace Aula0.EditorTools
             EdUtil.Set(ms, "offMaterial", MaterialFactory.Get("M_ScreenOff"));
             EdUtil.Set(ms, "prompt", "Apagar monitor");
             EdUtil.Set(ms, "singleUse", true);
+            // Mejora 1: los monitores de la misión brillan con la cámara. Empieza deshabilitado; MonitorMissionPicker lo activa.
+            var reveal = mon.AddComponent<CameraRevealable>();
+            EdUtil.Set(reveal, "auraMaterial", MaterialFactory.Get("M_CameraAura"));
+            EdUtil.Set(reveal, "auraOffset", new Vector3(0f, 0.3f, 0f));
+            EdUtil.Set(reveal, "auraSize", 0.5f);
+            reveal.enabled = false;
             K.monitor = SavePrefab(mon, L03PrefabFolder);
 
             // Breaker: caja metálica con una palanca.
@@ -373,8 +421,8 @@ namespace Aula0.EditorTools
                     hint = "La escalera está enfrente de la entrada, cruzando el pasillo. Arriba hay tres salas de cómputo con 4 monitores cada una: CC-6, CC-7 y CC-8.", targetLabel = "" },
                 new ObjectiveDefinition { id = "pull_breaker", description = "Baja el BREAKER del auditorio.",
                     hint = "El auditorio está en la planta baja, al norte del pasillo. El tablero está en la pared este, junto al escenario.", targetLabel = "" },
-                new ObjectiveDefinition { id = "return_library", description = "Regresa al salón por donde entraste.",
-                    hint = "Sigue las señales verdes de SALIDA hasta la entrada del edificio (vestíbulo, planta baja): allí ha vuelto a aparecer la puerta.", targetLabel = "" },
+                new ObjectiveDefinition { id = "return_library", description = "Sal por la puerta de entrada.",
+                    hint = "Sigue las señales verdes de SALIDA hasta la entrada del edificio (vestíbulo, planta baja): con la corriente cortada, la puerta ya no está trabada.", targetLabel = "" },
             };
             EditorUtility.SetDirty(mission3);
 
@@ -388,8 +436,8 @@ namespace Aula0.EditorTools
             level3.teacherCount = 3;
             level3.returnsToHub = true;
             level3.isHub = false;
-            level3.briefingIntro = "Apaga los monitores de las salas de cómputo de arriba. Uno de los profesores no te hará nada: no corras a ciegas.";
-            level3.completionMessage = "Todo está apagado. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 4, que todavía no está disponible.\n\nAquí termina esta parte de la demostración.";
+            level3.briefingIntro = "Apaga los monitores de las salas de cómputo de arriba; la cámara te dice cuáles. Uno de los profesores no te hará nada: no corras a ciegas.";
+            level3.completionMessage = "Todo está apagado. La biblioteca te espera: cualquier puerta te lleva al siguiente edificio.";
             EditorUtility.SetDirty(level3);
 
             // El Nivel 2 ya no es el final de la demostración: su mensaje se actualiza.
@@ -401,7 +449,7 @@ namespace Aula0.EditorTools
             }
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Report.Add("Datos: Nivel 3 (misión de 3 objetivos, 2 notas, enemigos hostil e inofensivo) y mensaje de cierre del Nivel 2.");
+            Report.Add("Datos: Nivel 3 (misión de 3 objetivos, 2 notas, enemigo hostil; el inofensivo usa el prefab compartido) y mensaje de cierre del Nivel 2.");
         }
 
         // =====================================================================================================
@@ -459,7 +507,9 @@ namespace Aula0.EditorTools
             yb = 0f;
             BuildStairs();
             BuildEntrance();
+            BuildForest();
             BuildAuditorium();
+            BuildScares();
             BuildExitDoor();
             BuildRandomExitDoor();
             BuildSystems();
@@ -469,7 +519,8 @@ namespace Aula0.EditorTools
             BuildNavMeshAndTeachers();
 
             Report.Add($"Luminarias: {litCount} encendidas, {deadCount} apagadas, {flickerCount} parpadeantes.");
-            Report.Add($"Monitores apagables: {Monitors.Count}.");
+            Report.Add($"Monitores candidatos: {Monitors.Count}; la misión elige 4 por sala al azar en cada partida.");
+            Report.Add($"Apagón: {LitPanels.Count} paneles, {Flickers.Count} parpadeantes y {BlackoutLights.Count} luces de tiempo real se apagan.");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Report.Add("Escena guardada: " + ScenePath);
@@ -487,17 +538,26 @@ namespace Aula0.EditorTools
             Box(gCeil, name, new Vector3(x1 - x0, 0.1f, z1 - z0), "M_Ceiling", new Vector3((x0 + x1) * 0.5f, H, (z0 + z1) * 0.5f), false, new Vector2(2f, 2f));
         }
 
-        static void Fixture(float x, float z, bool alongX, float litChance)
+        static void Fixture(float x, float z, bool alongX, float litChance, bool forceFlicker = false)
         {
             float yaw = alongX ? 0f : 90f;
-            if (rng.NextDouble() < 0.05)
+            // El sorteo se hace siempre, para no cambiar la secuencia aleatoria (y así el resto del nivel) al forzar un parpadeo.
+            bool randomFlicker = rng.NextDouble() < 0.05;
+            if (randomFlicker || forceFlicker)
             {
-                Inst(K.fixtureFlicker, gLights, x, 0f, z, yaw);
+                if (!randomFlicker) rng.NextDouble(); // consume el sorteo de «encendida» que se habría hecho
+                var fl = Inst(K.fixtureFlicker, gLights, x, 0f, z, yaw);
+                var fc = fl.GetComponent<FlickerLight>();
+                if (fc != null) Flickers.Add(fc);
                 flickerCount++;
                 return;
             }
             bool lit = rng.NextDouble() < litChance;
             var go = Inst(lit ? K.fixtureLit : K.fixtureDead, gCeil, x, 0f, z, yaw);
+            if (lit)
+            {
+                foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true)) if (r.name == "Panel") LitPanels.Add(r);
+            }
             if (lit) litCount++;
             else
             {
@@ -525,9 +585,10 @@ namespace Aula0.EditorTools
         {
             new Rc("Pasillo", 0, ZC0, 35, ZC1), new Rc("Vestibulo", 28, 0, 35, ZC0),
             new Rc("CC1", 0, 0, 7, 7), new Rc("CC2", 7, 0, 14, 7), new Rc("CC3", 14, 0, 21, 7), new Rc("CC4", 21, 0, 28, 7),
-            new Rc("Internet", 35, 0, 42, ZC1),
+            new Rc("Internet", 35, 0, 42, ZC0), new Rc("PasilloEste", 35, ZC0, 42, ZC1),
             new Rc("CC5", 0, ZC1, 7, ZN), new Rc("Auditorio", 7, ZC1, 21, ZN), new Rc("BanosO", 21, ZC1, 28, ZN),
-            new Rc("Descanso", 28, ZC1, 35, StairZ0), new Rc("Escalera", 28, StairZ0, 35, ZN), new Rc("BanosE", 35, ZC1, 42, ZN),
+            new Rc("Descanso", 28, ZC1, 35, StairZ0), new Rc("Escalera", 28, StairZ0, 35, ZN), new Rc("BanosE", 35, ZC1, SupportX, ZN),
+            new Rc("Soporte", SupportX, ZC1, 42, ZN),
         };
 
         static readonly Rc[] Rects1 =
@@ -547,17 +608,20 @@ namespace Aula0.EditorTools
                 Floor("Floor_" + c.n + f, c.x0, c.z0, c.x1, c.z1);
                 if (c.n != "Escalera") Ceiling("Ceiling_" + c.n + f, c.x0, c.z0, c.x1, c.z1); // abajo no hay techo sobre la escalera
                 if (c.n == "Escalera" || c.n == "Franja") continue;
-                if (c.n == "Pasillo")
+                if (c.n.StartsWith("Pasillo"))
                 {
                     float zc = (c.z0 + c.z1) * 0.5f;
-                    for (float x = c.x0 + 2f; x <= c.x1 - 1f; x += 4f) Fixture(x, zc, true, 0.8f);
+                    // Mejora 4: arriba, dos fluorescentes del pasillo parpadean siempre.
+                    for (float x = c.x0 + 2f; x <= c.x1 - 1f; x += 4f)
+                        Fixture(x, zc, true, 0.8f, floor == 1 && (Mathf.Approximately(x, 13f) || Mathf.Approximately(x, 25f)));
                 }
                 else
                 {
                     int nx = Mathf.Max(1, Mathf.RoundToInt((c.x1 - c.x0) / 3.5f)), nz = Mathf.Max(1, Mathf.RoundToInt((c.z1 - c.z0) / 3.5f));
                     for (int i = 0; i < nx; i++)
                         for (int j = 0; j < nz; j++)
-                            Fixture(c.x0 + (i + 0.5f) * (c.x1 - c.x0) / nx, c.z0 + (j + 0.5f) * (c.z1 - c.z0) / nz, true, (c.n == "Vestibulo" || c.n == "Descanso") ? 0.95f : 0.6f);
+                            Fixture(c.x0 + (i + 0.5f) * (c.x1 - c.x0) / nx, c.z0 + (j + 0.5f) * (c.z1 - c.z0) / nz, true, (c.n == "Vestibulo" || c.n == "Descanso") ? 0.95f : 0.6f,
+                                floor == 1 && c.n == "Descanso" && i == 0 && j == 0); // el descanso de arriba: parpadeo fijo
                 }
             }
             if (floor == 1) Ceiling("Ceiling_Escalera_P1", StairX0, StairZ0, StairTopX, ZN); // el hueco de la escalera: sin piso, con techo
@@ -661,7 +725,8 @@ namespace Aula0.EditorTools
                 o = new List<Op>(); Front(o, 3.5f, 0, true); Front(o, 10.5f, 0, true); Front(o, 17.5f, 0, true); Front(o, 24.5f, 0, true);
                 W(0, ZC0, StairX0, ZC0, o);
                 W(StairX0, 0, StairX0, ZC0);                                     // oeste del vestíbulo
-                o = new List<Op>(); o.Add(Dc(3.5f, 0)); W(35, 0, 35, ZC1, o);    // este del vestíbulo y fin del pasillo: puerta de internet
+                W(35, 0, 35, ZC0);                                               // este del vestíbulo (el pasillo sigue hacia el este)
+                o = new List<Op>(); Front(o, 38.5f, 35f, true); W(35, ZC0, 42, ZC0, o); // sala de internet: frente al pasillo nuevo
                 // Puertas internas entre salas de cómputo (rutas de huida)
                 foreach (float x in new[] { 7f, 14f, 21f }) { o = new List<Op>(); o.Add(Dc(3.5f, 0)); W(x, 0, x, ZC0, o); }
 
@@ -669,8 +734,11 @@ namespace Aula0.EditorTools
                 o = new List<Op>(); Front(o, 3.5f, 0, true); o.Add(DoorOp(12.9f)); o.Add(DoorOp(14.0f)); o.Add(Dc(24.5f, 0));
                 W(0, ZC1, StairX0, ZC1, o);
                 W(7, ZC1, 7, ZN); W(21, ZC1, 21, ZN); W(StairX0, ZC1, StairX0, StairZ0);
-                W(35, ZC1, 42, ZC1);                                             // internet / baños del este
-                o = new List<Op>(); o.Add(Dc(11.8f, ZC1)); W(35, ZC1, 35, ZN, o); // baños del este: puerta al descanso
+                // Pasillo nuevo, lado norte: fila de baños (entrada al pie de la escalera) y Soporte técnico con cancel de vidrio.
+                o = new List<Op>(); o.Add(Dc(36.2f, 35f)); W(35, ZC1, SupportX, ZC1, o);
+                W(SupportX, ZC1, 42, ZC1, new List<Op> { GapOp(0.1f, 42f - SupportX - 0.2f) }); // el hueco lo llena el cancel
+                W(35, ZC1, 35, ZN);                                              // baños / escalera
+                W(SupportX, ZC1, SupportX, ZN);                                  // baños / Soporte técnico
             }
             else
             {
@@ -858,11 +926,55 @@ namespace Aula0.EditorTools
                 case "bath":
                     FillBath(r);
                     break;
+                case "support":
+                    FillSupport(r);
+                    break;
                 case "aud":
                     break; // se llena en BuildAuditorium
             }
 
             if (r.kind == "lab" && r.number == "CC-1") PlaceNote(noteA, r.Local(0.55f, 1.2f), 20f);
+        }
+
+        /// <summary>
+        /// Soporte técnico (planta baja, detrás de los baños): cancel de vidrio hacia el pasillo, con un vano de puerta
+        /// (sin hoja, para que los profesores puedan pasar), un mostrador detrás del vidrio y mesas con equipo en reparación.
+        /// </summary>
+        static void FillSupport(Rm r)
+        {
+            float z = ZC1, x0 = SupportX + 0.1f, x1 = 42f - 0.1f;
+            const float glassTop = 2.6f;
+            var g = new GameObject("Cancel_SoporteTecnico").transform;
+            g.SetParent(gWalls, false);
+            float d0 = SupportDoorX - 0.55f, d1 = SupportDoorX + 0.55f;
+            // Zoclo y vidrio a ambos lados del vano; perfiles de aluminio oscuro.
+            foreach (var (a, b) in new[] { (x0, d0), (d1, x1) })
+            {
+                if (b - a < 0.05f) continue;
+                float cx = (a + b) * 0.5f, w = b - a;
+                Box(g, "Zoclo", new Vector3(w, 0.12f, 0.08f), "M_Dark", new Vector3(cx, 0f, z), true, new Vector2(1f, 1f));
+                Box(g, "Vidrio", new Vector3(w, glassTop - 0.12f, 0.03f), "M_GlassClear", new Vector3(cx, 0.12f, z), true, new Vector2(1f, 1f));
+                for (float x = a; x <= b + 0.01f; x += Mathf.Max(0.6f, w / Mathf.Max(1, Mathf.RoundToInt(w / 1.1f))))
+                    Box(g, "Perfil", new Vector3(0.05f, glassTop, 0.07f), "M_Dark", new Vector3(Mathf.Clamp(x, a + 0.025f, b - 0.025f), 0f, z), false, new Vector2(1f, 1f));
+            }
+            // Marco del vano y cabezal macizo del vidrio al techo.
+            foreach (float x in new[] { d0, d1 }) Box(g, "Jamba", new Vector3(0.06f, glassTop, 0.1f), "M_Dark", new Vector3(x, 0f, z), true, new Vector2(1f, 1f));
+            Box(g, "Travesaño", new Vector3(x1 - x0, 0.06f, 0.1f), "M_Dark", new Vector3((x0 + x1) * 0.5f, glassTop - 0.03f, z), false, new Vector2(1f, 1f));
+            Box(g, "Cabezal", new Vector3(x1 - x0, H - glassTop, WallT), "M_WallWhite", new Vector3((x0 + x1) * 0.5f, glassTop, z), true, new Vector2(1f, 1f));
+            var sign = Box(g, "Letrero_Soporte", new Vector3(1.9f, 0.24f, 0.03f), "M_Dark", new Vector3((x0 + d0) * 0.5f, glassTop + 0.25f, z - WallT * 0.5f - 0.02f), false);
+            KitBuilder.Text(sign.transform, "SOPORTE TÉCNICO", 0.06f, Color.white, new Vector3(0f, 0.12f, -0.02f)).transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+
+            // Mostrador detrás del vidrio, mesas con equipo abierto y un archivero.
+            // Mostrador pegado al muro de los baños (oeste), visible a través del vidrio y lejos del vano.
+            Box(gFurn, "Mostrador", new Vector3(2.0f, 1.0f, 0.5f), "M_CounterTop", new Vector3(SupportX + 0.4f, 0f, ZC1 + 2.0f), true, new Vector2(1f, 1f), 90f);
+            foreach (float u in new[] { -0.8f, 0.8f })
+            {
+                var t = r.Local(u, 1.4f);
+                Inst(K.tableRect, gFurn, t.x, 0f, t.z, r.AlongX ? 0f : 90f);
+                Inst(K.computer, gFurn, t.x, 0.75f, t.z, r.FaceYaw + 180f);
+            }
+            var c = r.Local(1.2f, 3.4f);
+            Inst(K.chair, gFurn, c.x, 0f, c.z, r.FaceYaw + (float)(rng.NextDouble() * 40.0 - 20.0));
         }
 
         /// <summary>Baños: mamparas perpendiculares a la pared del fondo que forman cubículos; el resto queda libre.</summary>
@@ -957,16 +1069,14 @@ namespace Aula0.EditorTools
                     foreach (float du in new[] { -0.42f, 0.42f })
                     {
                         var p = r.Local(u + du, d + side * 0.1f);
-                        bool mission = picked < 4 && k % 3 == 0;
-                        if (mission)
-                        {
-                            var go = Inst(K.monitor, gInter, p.x, 0.75f, p.z, screenYaw);
-                            go.name = $"Monitor_{r.number}_{Monitors.Count + 1:00}";
-                            Monitors.Add(go.GetComponent<MonitorSwitch>());
-                            MonitorPoints.Add(new Vector3(p.x, yb, p.z) + Quaternion.Euler(0f, screenYaw, 0f) * new Vector3(0f, 0f, 0.9f));
-                            picked++;
-                        }
-                        else Inst(K.computer, gFurn, p.x, 0.75f, p.z, screenYaw);
+                        // Mejora 3: todos los puestos son candidatos; MonitorMissionPicker elige 4 por sala en cada partida.
+                        var go = Inst(K.monitor, gInter, p.x, 0.75f, p.z, screenYaw);
+                        go.name = $"Monitor_{r.number}_{Monitors.Count + 1:00}";
+                        var msw = go.GetComponent<MonitorSwitch>();
+                        EdUtil.Set(msw, "roomId", r.number);
+                        Monitors.Add(msw);
+                        MonitorPoints.Add(new Vector3(p.x, yb, p.z) + Quaternion.Euler(0f, screenYaw, 0f) * new Vector3(0f, 0f, 0.9f));
+                        picked++;
                         k++;
                         if (rng.NextDouble() < 0.75)
                         {
@@ -1198,7 +1308,7 @@ namespace Aula0.EditorTools
 
             // Muros altos (del suelo al techo de la planta alta) en el norte y el oeste del hueco. El frente (lado del descanso)
             // queda abierto, con barandales: así la escalera se ve desde la entrada.
-            Box(gWalls, "Escalera_Muro_Norte", new Vector3(StairTopX - StairX0, tall, 0.2f), "M_WallWhite", new Vector3((StairX0 + StairTopX) * 0.5f, 0f, ZN), true, new Vector2(4f, 2f));
+            BuildStairWindow(tall);
             Box(gWalls, "Escalera_Muro_Oeste", new Vector3(0.2f, tall, ZN - StairZ0), "M_WallWhite", new Vector3(StairX0, 0f, (StairZ0 + ZN) * 0.5f), true, new Vector2(2f, 2f));
 
             float x0 = StairX0 + 1.6f; // fin del descanso intermedio (x 28.1..29.6)
@@ -1208,7 +1318,11 @@ namespace Aula0.EditorTools
             Box(gFloors, "Escalera_Descanso", new Vector3(x0 - StairX0 - 0.1f, UpperY * 0.5f, ZN - StairZ0 - 0.2f), "M_FloorTileBeige", new Vector3((StairX0 + 0.1f + x0) * 0.5f, 0f, (StairZ0 + ZN) * 0.5f), true, new Vector2(1f, 1f)).AddComponent<SurfaceTag>().kind = SurfaceTag.Kind.Tile;
             // Divisor entre carriles; la parte baja llega hasta x = 35 (bajo la franja) para cerrar el hueco bajo el tramo 2.
             float zDiv = (LaneS + LaneN) * 0.5f;
-            Box(gWalls, "Escalera_Divisor", new Vector3(StairTopX - x0, tall, 0.2f), "M_WallWhite", new Vector3((x0 + StairTopX) * 0.5f, 0f, zDiv), true, new Vector2(2f, 2f));
+            // Entre carriles, barandales abiertos (no un muro): desde el pie de la escalera y desde arriba se ve el ventanal del
+            // norte y el bosque a través del hueco. El collider de cada barandal impide caer del tramo 2; el hueco bajo el tramo 2
+            // queda cerrado (descanso al oeste, divisor bajo al este, antepecho al norte).
+            Railing("Barandal_Tramo1_Norte", new Vector3(StairTopX, 0f, zDiv - 0.06f), new Vector3(x0, UpperY * 0.5f, zDiv - 0.06f), 0.95f);
+            Railing("Barandal_Tramo2_Sur", new Vector3(x0, UpperY * 0.5f, zDiv + 0.06f), new Vector3(StairTopX, UpperY, zDiv + 0.06f), 0.95f);
             Box(gWalls, "Escalera_Divisor_Bajo", new Vector3(StairX1 - StairTopX, UpperY - 0.2f, 0.2f), "M_WallWhite", new Vector3((StairTopX + StairX1) * 0.5f, 0f, zDiv), true, new Vector2(1f, 1f));
 
             foreach (var p in new[] { new Vector3(31f, 2.7f, LaneS), new Vector3(31f, 3.7f, LaneN), new Vector3(31f, UpperY + 2.6f, zDiv) })
@@ -1219,7 +1333,140 @@ namespace Aula0.EditorTools
                 var l = go.AddComponent<Light>();
                 l.type = LightType.Point; l.color = new Color(0.83f, 0.97f, 0.78f); l.intensity = 2.2f; l.range = 7f;
                 l.shadows = LightShadows.None; l.lightmapBakeType = LightmapBakeType.Realtime;
+                BlackoutLights.Add(l);
             }
+        }
+
+        /// <summary>
+        /// Ventanal de piso a techo detrás de la escalera (muro norte del hueco, las dos plantas): antepecho, vidrio con
+        /// parteluces y un travesaño a la altura de la losa. Por fuera se ve el bosque (<see cref="BuildForest"/>).
+        /// </summary>
+        static void BuildStairWindow(float tall)
+        {
+            var g = new GameObject("Escalera_Ventanal").transform;
+            g.SetParent(gWalls, false);
+            const float side = 0.3f, sill = 0.9f, head = 0.5f;
+            float gx0 = StairX0 + side, gx1 = StairTopX - side, cx = (StairX0 + StairTopX) * 0.5f, w = StairTopX - StairX0;
+            Box(g, "Antepecho", new Vector3(w, sill, WallT), "M_WallWhite", new Vector3(cx, 0f, ZN), true, new Vector2(2f, 1f));
+            Box(g, "Dintel", new Vector3(w, head, WallT), "M_WallWhite", new Vector3(cx, tall - head, ZN), true, new Vector2(2f, 1f));
+            Box(g, "Jamba_Oeste", new Vector3(side, tall, WallT), "M_WallWhite", new Vector3(StairX0 + side * 0.5f, 0f, ZN), true, new Vector2(1f, 2f));
+            Box(g, "Jamba_Este", new Vector3(side, tall, WallT), "M_WallWhite", new Vector3(StairTopX - side * 0.5f, 0f, ZN), true, new Vector2(1f, 2f));
+            float gh = tall - head - sill;
+            // El vidrio solo es collider: con el material transparente el interior iluminado se reflejaba y lavaba la vista del
+            // bosque (comprobado con capturas). Los parteluces y travesaños bastan para leerlo como un ventanal.
+            var glass = Box(g, "Vidrio", new Vector3(gx1 - gx0, gh, 0.03f), "M_GlassClear", new Vector3(cx, sill, ZN), true, new Vector2(1f, 1f));
+            glass.GetComponent<MeshRenderer>().enabled = false;
+            int n = Mathf.Max(2, Mathf.RoundToInt((gx1 - gx0) / 1.2f));
+            for (int i = 1; i < n; i++)
+                Box(g, "Parteluz", new Vector3(0.06f, gh, 0.08f), "M_MetalCream", new Vector3(gx0 + (gx1 - gx0) * i / n, sill, ZN), false, new Vector2(1f, 1f));
+            foreach (float y in new[] { UpperY * 0.5f + 1.1f, UpperY + 1.0f })
+                Box(g, "Travesaño", new Vector3(gx1 - gx0, 0.06f, 0.08f), "M_MetalCream", new Vector3(cx, y, ZN), false, new Vector2(1f, 1f));
+            Box(g, "Losa_Canto", new Vector3(gx1 - gx0, 0.25f, 0.1f), "M_WallWhite", new Vector3(cx, UpperY - 0.2f, ZN), false, new Vector2(1f, 1f));
+        }
+
+        /// <summary>
+        /// Bosque detrás del edificio (al norte): terreno, pinos de troncos y conos apilados, y un telón de cielo nocturno
+        /// al fondo. Se ve sobre todo por el ventanal de la escalera, pero también por las ventanas del norte. Usa su propio
+        /// generador aleatorio para no alterar la distribución del resto del nivel. No aporta GI (no infla el lightmap).
+        /// </summary>
+        static void BuildForest()
+        {
+            yb = 0f;
+            var g = new GameObject("Exterior_Bosque").transform;
+            g.SetParent(gProps, false);
+            var bark = LitMat("M_L03_Bark", L03MatFolder, new Color(0.13f, 0.1f, 0.08f), 0.1f);
+            var pine = LitMat("M_L03_Pine", L03MatFolder, new Color(0.07f, 0.13f, 0.08f), 0.1f);
+            // Afuera no hay luces: un brillo tenue «de luna» para que los pinos no sean manchas negras contra la niebla.
+            foreach (var (m, e) in new[] { (bark, new Color(0.04f, 0.035f, 0.03f)), (pine, new Color(0.035f, 0.07f, 0.06f)) })
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", e);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // con None, la validación de URP apaga _EMISSION (el exterior no aporta GI)
+                EditorUtility.SetDirty(m);
+            }
+            var soil = LitMat("M_L03_ForestFloor", L03MatFolder, new Color(0.06f, 0.08f, 0.05f), 0.05f);
+            var cone = ConeMesh();
+            var r = new System.Random(4411);
+
+            var ground = BoxMat(g, "Terreno", new Vector3(90f, 0.1f, 40f), soil, new Vector3(21f, -0.1f, ZN + 20f), false);
+            Unstatic(ground);
+
+            int trees = 0;
+            for (int i = 0; i < 400 && trees < 85; i++)
+            {
+                float x = -12f + (float)r.NextDouble() * 66f;
+                // Entre 10 y 24 m del muro y no muy altos: así el cielo se ve por encima de las copas desde el ventanal.
+                float z = ZN + 10f + (float)(r.NextDouble() * r.NextDouble()) * 14f;
+                float h = 4.5f + (float)r.NextDouble() * 5f;
+                var t = new GameObject("Pino").transform;
+                t.SetParent(g, false);
+                t.position = new Vector3(x, 0f, z);
+                t.rotation = Quaternion.Euler(0f, (float)r.NextDouble() * 360f, 0f);
+                var trunk = BoxMat(t, "Tronco", new Vector3(0.28f, h * 0.45f, 0.28f), bark, new Vector3(x, 0f, z), false);
+                Unstatic(trunk);
+                int tiers = 3;
+                for (int k = 0; k < tiers; k++)
+                {
+                    float f = (float)k / tiers;
+                    float radius = Mathf.Lerp(1.9f, 0.8f, f) * (0.8f + (float)r.NextDouble() * 0.4f);
+                    float th = h * 0.42f;
+                    var c = new GameObject("Copa");
+                    c.transform.SetParent(t, false);
+                    c.transform.position = new Vector3(x, h * (0.22f + 0.25f * k), z);
+                    c.transform.localScale = new Vector3(radius, th, radius);
+                    c.AddComponent<MeshFilter>().sharedMesh = cone;
+                    var mr = c.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = pine;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                trees++;
+            }
+
+            // Telón de cielo nocturno y luna detrás de los árboles (se ven a través de la niebla).
+            // Cielo propio del Nivel 3, más luminoso que M_NightSky: los pinos se leen como siluetas contra él a través de la niebla.
+            var sky = LitMat("M_L03_NightSky", L03MatFolder, new Color(0.02f, 0.03f, 0.06f), 0f);
+            sky.EnableKeyword("_EMISSION");
+            sky.SetColor("_EmissionColor", new Color(0.12f, 0.2f, 0.4f) * 1.6f);
+            sky.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // con None, la validación de URP apaga _EMISSION (el exterior no aporta GI)
+            EditorUtility.SetDirty(sky);
+            var moon = AssetDatabase.LoadAssetAtPath<Material>(EdUtil.Root + "/Art/Materials/Environment/M_Moon.mat");
+            Unstatic(BoxMat(g, "Cielo", new Vector3(120f, 40f, 0.1f), sky, new Vector3(21f, -2f, ZN + 36f), false));
+            if (moon != null) Unstatic(BoxMat(g, "Luna", new Vector3(1.6f, 1.6f, 0.05f), moon, new Vector3(37f, 13f, ZN + 35.8f), false));
+            Report.Add($"Bosque: {trees} pinos detrás del edificio y telón de cielo nocturno.");
+        }
+
+        /// <summary>Exterior decorativo: sin GI ni ocultación (no entra al lightmap), pero sí batching.</summary>
+        static void Unstatic(GameObject go)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+        }
+
+        /// <summary>Cono unitario (radio 1, alto 1, base en y = 0) para las copas de los pinos; se guarda como asset.</summary>
+        static Mesh ConeMesh()
+        {
+            string folder = EdUtil.Root + "/Art/Models/Level03";
+            string path = folder + "/L03_Cone.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null) return existing;
+            EdUtil.EnsureFolder(folder);
+            const int seg = 10;
+            var v = new List<Vector3>(); var tris = new List<int>();
+            for (int i = 0; i < seg; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / seg, a1 = (i + 1) * Mathf.PI * 2f / seg;
+                var p0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)); var p1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
+                int b = v.Count;
+                v.Add(p0); v.Add(Vector3.up); v.Add(p1);         // lado (caras planas: aspecto low-poly)
+                tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+                b = v.Count;
+                v.Add(p0); v.Add(p1); v.Add(Vector3.zero);       // base
+                tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+            }
+            var m = new Mesh { name = "L03_Cone" };
+            m.SetVertices(v); m.SetTriangles(tris, 0);
+            m.RecalculateNormals(); m.RecalculateBounds();
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         // ---------- Auditorio (planta baja) ----------
@@ -1251,6 +1498,7 @@ namespace Aula0.EditorTools
             // El breaker, en la pared este junto al escenario (mira hacia el oeste).
             var breaker = Inst(K.breaker, gInter, BreakerPos.x, BreakerPos.y, BreakerPos.z, -90f);
             breaker.name = "Breaker_General";
+            breakerGo = breaker;
             Inst(K.extinguisher, gProps, aud.x1 - 0.11f, 0f, aud.z0 + 2.4f, -90f);
         }
 
@@ -1306,14 +1554,90 @@ namespace Aula0.EditorTools
             return root.gameObject;
         }
 
-        // ---------- Puerta de salida (reaparece al bajar el breaker) ----------
+        // ---------- Sustos (mejora 4) ----------
+        /// <summary>
+        /// Hojas que cambian de sitio cuando no las miras (pasillo alto), sillas que giran en las salas de islas y una hoja
+        /// en el pasillo bajo que solo aparece con el apagón, camino a la salida.
+        /// </summary>
+        static void BuildScares()
+        {
+            yb = 0f;
+            int movers = 0, turners = 0;
+
+            // Pasillo alto: tramos ciegos del muro norte (x 14.5-16.2 y 24.5-26.2, medidos con rayos). La cara del muro está
+            // a 0.1 m del eje; la hoja va 1.5 cm por delante. El quad mira al sur con yaw 0.
+            var upper = new GameObject("GhostSpots_PasilloAlto").transform;
+            upper.SetParent(gProps, false);
+            foreach (var x in new[] { 14.9f, 15.9f, 24.9f, 25.9f })
+                Spot(upper, new Vector3(x, UpperY + 1.5f, ZC1 - 0.115f), 0f);
+            foreach (int i in new[] { 0, 2 })
+            {
+                var t = upper.GetChild(i);
+                Mover(t.position, t.rotation, upper, new Vector2(25f, 60f));
+                movers++;
+            }
+
+            // Pasillo bajo: tramos ciegos del muro norte, camino a la salida. Solo existe tras el apagón (ObjectiveGate).
+            var lower = new GameObject("GhostSpots_PasilloBajo").transform;
+            lower.SetParent(gProps, false);
+            foreach (var x in new[] { 8.6f, 12.0f, 19.4f, 22.4f }) // el extintor está en x 11.4
+                Spot(lower, new Vector3(x, 1.5f, ZC1 - 0.115f), 0f);
+            var first = lower.GetChild(1);
+            blackoutGhost = Mover(first.position, first.rotation, lower, new Vector2(6f, 15f));
+            blackoutGhost.name = "GhostPaper_Apagon";
+            blackoutGhost.SetActive(false);
+            movers++;
+
+            // Sillas de las salas de islas que giran hacia ti cuando no las ves (2 por sala).
+            foreach (var r in Rooms)
+            {
+                if (r.kind != "mission") continue;
+                int n = 0;
+                foreach (Transform t in gFurn)
+                {
+                    if (n >= 2) break;
+                    if (t.name != K.chair.name || t.GetComponent<UnseenTurner>() != null) continue;
+                    var p = t.position;
+                    if (p.y < UpperY - 0.1f || p.x < r.x0 || p.x > r.x1 || p.z < r.z0 || p.z > r.z1) continue;
+                    ClearStatic(t.gameObject);
+                    t.gameObject.AddComponent<UnseenTurner>();
+                    n++; turners++;
+                }
+            }
+            Report.Add($"Sustos: {movers} hojas que se mueven (1 solo con el apagón), {turners} sillas que giran en las salas de islas, {flickerCount} fluorescentes parpadeantes.");
+        }
+
+        static void Spot(Transform parent, Vector3 pos, float yaw)
+        {
+            var t = new GameObject("Spot").transform;
+            t.SetParent(parent, false);
+            t.position = pos;
+            t.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        static GameObject Mover(Vector3 pos, Quaternion rot, Transform spots, Vector2 interval)
+        {
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(K.ghost, gProps);
+            g.transform.SetPositionAndRotation(pos, rot);
+            ClearStatic(g);
+            var mover = g.AddComponent<UnseenMover>();
+            EdUtil.Set(mover, "positions", spots);
+            EdUtil.Set(mover, "intervalSeconds", new Vector2(interval.x, interval.y));
+            return g;
+        }
+
+        /// <summary>Un objeto que se mueve en ejecución no puede ser estático (static batching).</summary>
+        static void ClearStatic(GameObject go)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+        }
+
+        // ---------- Puerta de salida (visible desde el inicio; se abre al bajar el breaker) ----------
         static void BuildExitDoor()
         {
             yb = 0f;
             var group = new GameObject("ExitToLibrary").transform;
             group.SetParent(gInter, false);
-
-            var patch = Box(group, "WallPatch_ExitDoor", new Vector3(1.1f, 2.55f, 0.06f), "M_GlassClear", ExitDoorPos + new Vector3(0f, 0.05f, 0f), true, new Vector2(1f, 1f));
 
             var door = new GameObject("ExitDoor");
             door.transform.SetParent(group, false);
@@ -1324,6 +1648,10 @@ namespace Aula0.EditorTools
             var exit = leaf.AddComponent<LevelExitDoor>();
             EdUtil.Set(exit, "prompt", "Volver a la biblioteca");
             EdUtil.Set(exit, "completesObjectiveId", "return_library");
+            // Mejora 5: la puerta se ve desde el principio, pero está trabada hasta bajar el breaker.
+            EdUtil.Set(exit, "requiredObjectiveId", "pull_breaker");
+            EdUtil.Set(exit, "lockedPrompt", "Puerta de entrada (trabada)");
+            EdUtil.Set(exit, "lockedToast", "No abre. Algo la mantiene trabada mientras haya corriente.");
             var sign = Box(door.transform, "Sign_Biblioteca", new Vector3(0.9f, 0.22f, 0.03f), "M_ExitGreen", new Vector3(ExitDoorPos.x, 2.2f, 0.115f), false);
             KitBuilder.Text(sign.transform, "BIBLIOTECA", 0.075f, Color.white, new Vector3(0f, 0.11f, 0.02f)).transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var glow = new GameObject("ExitGlow");
@@ -1332,7 +1660,7 @@ namespace Aula0.EditorTools
             var l = glow.AddComponent<Light>();
             l.type = LightType.Point; l.color = new Color(0.5f, 1f, 0.7f); l.intensity = 2.2f; l.range = 4f; l.shadows = LightShadows.None;
             l.lightmapBakeType = LightmapBakeType.Realtime;
-            door.SetActive(false);
+            glow.SetActive(false); // la luz verde se enciende al bajar el breaker
 
             var guide = BuildExitGuide();
 
@@ -1340,9 +1668,11 @@ namespace Aula0.EditorTools
             gate.transform.SetParent(gSys, false);
             var og = gate.AddComponent<ObjectiveGate>();
             EdUtil.Set(og, "objectiveId", "pull_breaker");
-            EdUtil.SetObjects(og, "activate", new UnityEngine.Object[] { door, guide }); // la puerta primero: de ella sale el sonido
-            EdUtil.SetObjects(og, "deactivate", new UnityEngine.Object[] { patch });
-            EdUtil.Set(og, "toast", "Se fue la luz de los equipos. Sigue las señales verdes de SALIDA hasta la entrada.");
+            var act = new List<UnityEngine.Object> { glow, guide }; // la luz de la puerta primero: de ahí sale el sonido
+            if (blackoutGhost != null) act.Add(blackoutGhost);
+            EdUtil.SetObjects(og, "activate", act.ToArray());
+            EdUtil.SetObjects(og, "deactivate", new UnityEngine.Object[0]);
+            EdUtil.Set(og, "toast", "Se fue la luz. La puerta de entrada ya no está trabada: sigue las señales verdes.");
 
             var slam = new GameObject("DoorSlamOnStart");
             slam.transform.SetParent(gSys, false);
@@ -1400,11 +1730,33 @@ namespace Aula0.EditorTools
             EdUtil.Set(lm, "level", level3);
             EdUtil.Set(lm, "completeWhenMissionEnds", false);
 
-            var goal = sys.AddComponent<InteractableCountGoal>();
-            EdUtil.Set(goal, "objectiveId", "shutdown_monitors");
             var monObjs = new UnityEngine.Object[Monitors.Count];
             for (int i = 0; i < Monitors.Count; i++) monObjs[i] = Monitors[i];
-            EdUtil.SetObjects(goal, "monitors", monObjs);
+            var picker = sys.AddComponent<MonitorMissionPicker>();
+            EdUtil.SetObjects(picker, "candidates", monObjs);
+            EdUtil.Set(picker, "perRoom", 4);
+            var goal = sys.AddComponent<InteractableCountGoal>();
+            EdUtil.Set(goal, "objectiveId", "shutdown_monitors");
+            EdUtil.Set(goal, "picker", picker);
+
+            // Mejora 2: apagón al bajar el breaker.
+            var bo = new GameObject("Blackout_Volume");
+            bo.transform.SetParent(gSys, false);
+            var bv = bo.AddComponent<Volume>();
+            bv.isGlobal = true;
+            bv.priority = 5f;
+            bv.weight = 0f;
+            bv.sharedProfile = blackoutProfile;
+            var blackout = bo.AddComponent<BlackoutController>();
+            EdUtil.Set(blackout, "objectiveId", "pull_breaker");
+            EdUtil.Set(blackout, "volume", bv);
+            EdUtil.SetObjects(blackout, "panels", LitPanels.ConvertAll(r => (UnityEngine.Object)r).ToArray());
+            EdUtil.Set(blackout, "offPanelMaterial", MaterialFactory.Get("M_PlafonDead"));
+            EdUtil.SetObjects(blackout, "flickers", Flickers.ConvertAll(f => (UnityEngine.Object)f).ToArray());
+            EdUtil.SetObjects(blackout, "lights", BlackoutLights.ConvertAll(l => (UnityEngine.Object)l).ToArray());
+            EdUtil.SetObjects(blackout, "monitors", monObjs);
+            EdUtil.Set(blackout, "noiseSource", breakerGo != null ? breakerGo.transform : null);
+            if (breakerGo == null) Report.Add("AVISO: no hay breaker; el chispazo saldrá del Volume del apagón.");
 
             sys.AddComponent<GameUI>();
             sys.AddComponent<AmbientCreaks>();
@@ -1552,8 +1904,8 @@ namespace Aula0.EditorTools
 
             // Hostil A: planta baja (pasillo, salas de cómputo, vestíbulo, internet, descanso, baños, auditorio).
             var routeA = MakeRoute("Route_Baja", OutAndBack(
-                P0(1.5f, 8.6f), P0(3.5f, 4.2f), P0(10.5f, 4.2f), P0(17.5f, 4.2f), P0(24.5f, 4.2f), P0(31.5f, 3.5f), P0(39.5f, 5.5f),
-                P0(31.5f, 11.8f), P0(38.5f, 14.5f), P0(24.5f, 13.7f), P0(14f, 13.0f), P0(3.5f, 11.2f)));
+                P0(1.5f, 8.6f), P0(3.5f, 4.2f), P0(10.5f, 4.2f), P0(17.5f, 4.2f), P0(24.5f, 4.2f), P0(31.5f, 3.5f), P0(38.5f, 8.6f), P0(39.5f, 4.0f),
+                P0(40.2f, 14.0f), P0(36.8f, 14.8f), P0(31.5f, 11.8f), P0(24.5f, 13.7f), P0(14f, 13.0f), P0(3.5f, 11.2f)));
             // Hostil B: planta alta (maestros, salas de cómputo, aulas, oficinas, baño de docentes, descanso).
             var routeB = MakeRoute("Route_Alta", OutAndBack(
                 P1(9.5f, 8.6f), P1(4f, 8.6f), P1(10.5f, 4.6f), P1(17.5f, 4.5f), P1(24.5f, 4.5f), P1(31.5f, 4.5f), P1(36.5f, 8.6f),
@@ -1593,6 +1945,19 @@ namespace Aula0.EditorTools
             // más lento y con pausas largas en la escalera, para que se distinga del hostil por el ritmo.
             EdUtil.Set(ai, "walkSpeed", 1.0f);
             EdUtil.Set(ai, "routinePauseSeconds", new Vector2(3f, 6f));
+            // RF-26: el prefab compartido no guarda los parámetros de TeacherVisual (quedan los del hostil, con tics).
+            // Se ajustan en la instancia para que se distinga por un andar calmado y sin tics.
+            var visual = go.GetComponentInChildren<TeacherVisual>(true);
+            if (visual != null)
+            {
+                EdUtil.Set(visual, "armSwingDegrees", 14f);
+                EdUtil.Set(visual, "legSwingDegrees", 20f);
+                EdUtil.Set(visual, "ticThreshold", 1f);
+                EdUtil.Set(visual, "ticAmount", 0f);
+                EdUtil.Set(visual, "torsoLean", 2f);
+                EdUtil.Set(visual, "neckTilt", 3f);
+            }
+            else Report.Add("AVISO: " + name + " no tiene TeacherVisual; no se pudo calmar su andar.");
         }
 
         static bool PathOk(Vector3 a, Vector3 b)

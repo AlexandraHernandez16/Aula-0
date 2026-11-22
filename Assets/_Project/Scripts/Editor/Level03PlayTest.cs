@@ -20,7 +20,8 @@ namespace Aula0.EditorTools
     /// Prueba automática en Play del Nivel 3 (Docencia 4), en dificultad MEDIA:
     /// menú → biblioteca → equipo reunido → (se marcan los niveles 1 y 2 como superados) → puerta → Nivel 3 →
     /// profesores (2 hostiles + 1 inofensivo) → breaker sin energía no hace nada → escalera (sube caminando de verdad) →
-    /// apagar los 12 monitores → breaker → reaparece la puerta con señales → salir → biblioteca (niveles superados = 3).
+    /// apagar 12 monitores elegidos al azar (4 por sala, brillan con la cámara) → breaker: apagón y chispazo que atrae
+    /// a los profesores → la puerta de entrada (visible desde el inicio) se destraba → señales → salir → biblioteca (niveles superados = 3).
     ///
     /// Se lanza con «Aula 0 > Prueba de flujo Nivel 3 (Play)» o creando Library/aula0_playtest_l3.request.
     /// Resultado en Logs/aula0_playtest_l3.txt. Respalda y restaura tu partida guardada.
@@ -217,12 +218,40 @@ namespace Aula0.EditorTools
                     Check(harmless == 1, $"Hay 1 profesor inofensivo (hay {harmless}) y no cuenta como hostil");
                     var hostile = TeacherAI.All.Count > 0 ? TeacherAI.All[0] : null;
                     Check(hostile != null && UnityEngine.Object.FindAnyObjectByType<HarmlessTeacherAI>() != null && hostile.gameObject != UnityEngine.Object.FindAnyObjectByType<HarmlessTeacherAI>().gameObject, "El inofensivo no lleva TeacherAI");
-                    var monitors = UnityEngine.Object.FindObjectsByType<MonitorSwitch>();
-                    Check(monitors.Length == 12, $"Hay 12 monitores apagables (hay {monitors.Length})");
+                    var picker = UnityEngine.Object.FindAnyObjectByType<MonitorMissionPicker>();
+                    Check(picker != null, "Hay un selector de monitores al azar (MonitorMissionPicker)");
+                    if (picker != null)
+                    {
+                        Check(picker.Candidates.Count == 36, $"Hay 36 monitores candidatos en las salas de islas (hay {picker.Candidates.Count})");
+                        Check(picker.Chosen.Count == 12, $"La misión eligió 12 monitores (eligió {picker.Chosen.Count})");
+                        var perRoom = new Dictionary<string, int>();
+                        foreach (var m in picker.Chosen) perRoom[m.RoomId] = (perRoom.TryGetValue(m.RoomId, out int c) ? c : 0) + 1;
+                        bool four = perRoom.Count == 3;
+                        var detail = new List<string>();
+                        foreach (var kv in perRoom) { four &= kv.Value == 4; detail.Add(kv.Key + ": " + kv.Value); }
+                        Check(four, $"Son 4 por sala en 3 salas ({string.Join(", ", detail)})");
+                        int badDecor = 0, badReveal = 0;
+                        foreach (var m in picker.Candidates)
+                        {
+                            bool chosen = m.IsMissionTarget;
+                            if (!chosen && m.CanInteract(Player.Interactor)) badDecor++;
+                            var rv = m.GetComponent<CameraRevealable>();
+                            if (rv == null || rv.enabled != chosen) badReveal++;
+                        }
+                        Check(badDecor == 0, $"Los monitores que no son de la misión no se pueden apagar ({badDecor} mal)");
+                        Check(badReveal == 0, $"Solo los monitores de la misión brillan con la cámara ({badReveal} mal)");
+                        var setA = Names(picker, 1); var setB = Names(picker, 2);
+                        Check(setA != setB, "Con otra semilla cambian los monitores elegidos (aleatorio entre partidas)");
+                        picker.Pick(-1);
+                        UnityEngine.Object.FindAnyObjectByType<InteractableCountGoal>().Rebind();
+                    }
                     Check(GameUI.Instance.BriefingOpen, "El Nivel 3 muestra sus instrucciones");
                     Check(CurrentObjective() == "shutdown_monitors", "El primer objetivo es apagar los monitores");
                     var exit = ExitDoor();
-                    Check(exit != null && !exit.gameObject.activeInHierarchy, "La puerta de regreso no existe todavía");
+                    Check(exit != null && exit.gameObject.activeInHierarchy, "La puerta de entrada se ve desde el inicio");
+                    Check(exit != null && exit.Prompt.Contains("trabada"), $"…pero está trabada («{(exit != null ? exit.Prompt : "")}»)");
+                    var blackout = UnityEngine.Object.FindAnyObjectByType<BlackoutController>();
+                    Check(blackout != null && !blackout.IsActive && blackout.Level < 0.01f, "Al empezar no hay apagón");
                     var fake = UnityEngine.Object.FindAnyObjectByType<RandomRoomDoor>();
                     Check(fake != null, "Hay una «salida» falsa en el extremo oeste del pasillo (te manda a un salón al azar)");
                     State = "l3_shot";
@@ -242,6 +271,9 @@ namespace Aula0.EditorTools
                     Check(breaker != null, "Hay un breaker en el auditorio");
                     if (breaker != null) breaker.Interact(Player.Interactor);
                     Check(!MissionManager.Instance.IsCompleted("pull_breaker") && CurrentObjective() == "shutdown_monitors", "Con los monitores encendidos, el breaker no hace nada");
+                    var exitEarly = ExitDoor();
+                    if (exitEarly != null) exitEarly.Interact(Player.Interactor);
+                    Check(Scene == SceneName && !MissionManager.Instance.IsCompleted("return_library"), "La puerta trabada no te saca del nivel antes de tiempo");
                     State = "l3_ramp_a";
                     return;
                 }
@@ -277,7 +309,7 @@ namespace Aula0.EditorTools
 
                 case "l3_monitors":
                 {
-                    var monitors = new List<MonitorSwitch>(UnityEngine.Object.FindObjectsByType<MonitorSwitch>());
+                    var monitors = new List<MonitorSwitch>(UnityEngine.Object.FindAnyObjectByType<MonitorMissionPicker>().Chosen);
                     monitors.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                     monitors[0].Interact(Player.Interactor);
                     string suffix = MissionManager.Instance.ProgressSuffix("shutdown_monitors");
@@ -294,7 +326,7 @@ namespace Aula0.EditorTools
                     if (CurrentObjective() != "pull_breaker") return;
                     Check(true, "Con los 12 monitores apagados el objetivo pasa a «bajar el breaker»");
                     var exit = ExitDoor();
-                    Check(exit != null && !exit.gameObject.activeInHierarchy, "La puerta de salida sigue sin aparecer hasta bajar el breaker");
+                    Check(exit != null && exit.Prompt.Contains("trabada"), "La puerta de salida sigue trabada hasta bajar el breaker");
                     Tp(new Vector3(19.8f, 0.1f, 15.4f), 90f);
                     State = "l3_pull";
                     return;
@@ -305,6 +337,36 @@ namespace Aula0.EditorTools
                     if (InState < 0.8) return;
                     Shot("breaker");
                     UnityEngine.Object.FindAnyObjectByType<BreakerSwitch>().Interact(Player.Interactor);
+                    // Lejos del breaker (sala de maestros, arriba): los profesores acuden al chispazo, no deben ver al jugador.
+                    Tp(new Vector3(3.5f, 3.9f, 8.6f), 90f);
+                    State = "l3_blackout";
+                    return;
+                }
+
+                case "l3_blackout":
+                {
+                    if (InState < 1.6) return;
+                    var blackout = UnityEngine.Object.FindAnyObjectByType<BlackoutController>();
+                    Check(blackout != null && blackout.IsActive && blackout.Level > 0.9f, $"Al bajar el breaker hay apagón (oscuridad {(blackout != null ? blackout.Level : 0f):0.00})");
+                    Check(Flashlight.Instance != null && Flashlight.Instance.IntensityMultiplier > 1f, "La linterna gana intensidad durante el apagón");
+                    var picker = UnityEngine.Object.FindAnyObjectByType<MonitorMissionPicker>();
+                    int on = 0;
+                    foreach (var m in picker.Candidates) if (!m.IsOff) on++;
+                    Check(on == 0, $"Con el apagón se apagan también los monitores de decoración ({on} siguen encendidos)");
+                    Shot("apagon");
+                    State = "l3_noise";
+                    return;
+                }
+
+                case "l3_noise":
+                {
+                    var blackout = UnityEngine.Object.FindAnyObjectByType<BlackoutController>();
+                    if (blackout != null && !blackout.NoiseFired && InState < 8) return;
+                    if (InState < 0.6) return; // un momento para que los profesores reaccionen
+                    int investigating = 0;
+                    foreach (var t in TeacherAI.All) if (t.State == TeacherState.Investigate || t.State == TeacherState.Search) investigating++;
+                    Check(blackout != null && blackout.NoiseFired, "Unos segundos después suena el chispazo del breaker");
+                    Check(investigating >= 1, $"El chispazo atrae a los profesores hostiles ({investigating} de {TeacherAI.All.Count} acuden)");
                     State = "l3_exit_ready";
                     return;
                 }
@@ -314,7 +376,7 @@ namespace Aula0.EditorTools
                     var exit = ExitDoor();
                     if (exit == null || !exit.gameObject.activeInHierarchy) return;
                     Check(CurrentObjective() == "return_library", "Al bajar el breaker el objetivo pasa a «regresar a la biblioteca»");
-                    Check(true, "Al bajar el breaker la puerta de salida reaparece");
+                    Check(!exit.Prompt.Contains("trabada"), $"Al bajar el breaker la puerta de entrada se destraba («{exit.Prompt}»)");
                     Transform guide = null;
                     foreach (var tr in Resources.FindObjectsOfTypeAll<Transform>())
                         if (tr.name == "ExitGuide" && tr.gameObject.scene.IsValid()) guide = tr;
@@ -446,6 +508,16 @@ namespace Aula0.EditorTools
             foreach (var d in UnityEngine.Object.FindObjectsByType<DoorInteractable>())
                 if (!d.IsEntranceGlass) return d;
             return null;
+        }
+
+        /// <summary>Nombres de los monitores elegidos con una semilla dada (para comparar elecciones).</summary>
+        static string Names(MonitorMissionPicker picker, int seed)
+        {
+            picker.Pick(seed);
+            var names = new List<string>();
+            foreach (var m in picker.Chosen) names.Add(m.name);
+            names.Sort(string.CompareOrdinal);
+            return string.Join(",", names);
         }
 
         static LevelExitDoor ExitDoor()

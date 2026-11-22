@@ -12,17 +12,30 @@ namespace Aula0.Missions
     {
         [SerializeField] string objectiveId = "shutdown_monitors";
         [SerializeField] MonitorSwitch[] monitors;
+        [Tooltip("Opcional: si está, los monitores que cuentan son los que eligió al azar (ignora la lista fija).")]
+        [SerializeField] Aula0.Levels.MonitorMissionPicker picker;
 
         int off;
 
-        void Start()
+        void Start() => Rebind();
+
+        /// <summary>Vuelve a leer los monitores del <see cref="picker"/> (si lo hay) y recalcula el avance.</summary>
+        public void Rebind()
         {
+            Unsubscribe();
+            if (picker != null && picker.Chosen.Count > 0)
+            {
+                monitors = new MonitorSwitch[picker.Chosen.Count];
+                for (int i = 0; i < monitors.Length; i++) monitors[i] = picker.Chosen[i];
+            }
             if (monitors == null) return;
             foreach (var m in monitors) if (m != null) m.Switched += OnSwitched;
             Refresh();
         }
 
-        void OnDestroy()
+        void OnDestroy() => Unsubscribe();
+
+        void Unsubscribe()
         {
             if (monitors == null) return;
             foreach (var m in monitors) if (m != null) m.Switched -= OnSwitched;

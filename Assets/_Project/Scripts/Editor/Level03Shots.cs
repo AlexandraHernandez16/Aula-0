@@ -40,6 +40,10 @@ namespace Aula0.EditorTools
             ("16_cc8_mision_islas", new Vector3(21.0f, Up + 1.65f, 10.6f), new Vector3(21.0f, Up + 0.9f, 16.8f)),
             ("17_aula_413", new Vector3(24.5f, Up + 1.65f, 6.6f), new Vector3(24.5f, Up + 1.2f, 0.5f)),
             ("18_oficinas_y_bano_docentes", new Vector3(30.0f, Up + 1.65f, 8.6f), new Vector3(41.5f, Up + 1.4f, 8.6f)),
+            ("19_pasillo_este_banos_e_internet", new Vector3(30.5f, 1.65f, 8.6f), new Vector3(42.0f, 1.4f, 8.9f)),
+            ("20_cancel_soporte_tecnico", new Vector3(39.0f, 1.65f, 7.6f), new Vector3(40.5f, 1.3f, 12.5f)),
+            ("21_ventanal_bosque_desde_descanso", new Vector3(31.5f, 1.65f, 11.0f), new Vector3(31.0f, 3.4f, 20.0f)),
+            ("22_ventanal_bosque_desde_arriba", new Vector3(31.0f, Up + 1.65f, 11.5f), new Vector3(31.0f, Up + 0.2f, 25.0f)),
         };
 
         static Level03Shots() => EditorApplication.update += Poll;

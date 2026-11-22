@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3939289189555442795}
   - component: {fileID: 7519612174156069168}
   - component: {fileID: 7410555262151137858}
+  - component: {fileID: 8767558245292423435}
   m_Layer: 0
   m_Name: L03_Monitor
   m_TagString: Untagged
@@ -74,6 +75,25 @@ MonoBehaviour:
   screen: {fileID: 6262356550478074190}
   offMaterial: {fileID: 2100000, guid: 3011bdc6278173849a45837522ce43e0, type: 2}
   screenLight: {fileID: 0}
+  roomId: 
+--- !u!114 &8767558245292423435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7201298257015099210}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6576ffb7ddb5087489114911511628c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Interaction.CameraRevealable
+  auraMaterial: {fileID: 2100000, guid: 881e5cb80d8cf6f4da1120f41c4eacfa, type: 2}
+  auraSize: 0.5
+  auraOffset: {x: 0, y: 0.3, z: 0}
+  maxDistance: 26
+  glow: {r: 0.56, g: 1.6, b: 1.12, a: 1.6}
+  auraColor: {r: 0.4, g: 1, b: 0.75, a: 1}
 --- !u!1001 &1024775174694627915
 PrefabInstance:
   m_ObjectHideFlags: 0

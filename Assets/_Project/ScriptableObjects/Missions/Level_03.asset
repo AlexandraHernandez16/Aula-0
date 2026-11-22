@@ -23,6 +23,6 @@ MonoBehaviour:
   hasReturnPoint: 0
   returnPoint: {x: 0, y: 0, z: 0}
   returnYaw: 0
-  briefingIntro: "Apaga los monitores de las salas de c\xF3mputo de arriba. Uno de los profesores no te har\xE1 nada: no corras a ciegas."
+  briefingIntro: "Apaga los monitores de las salas de c\xF3mputo de arriba; la c\xE1mara te dice cu\xE1les. Uno de los profesores no te har\xE1 nada: no corras a ciegas."
   briefingTips: 
-  completionMessage: "Todo est\xE1 apagado. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 4, que todav\xEDa no est\xE1 disponible.\n\nAqu\xED termina esta parte de la demostraci\xF3n."
+  completionMessage: "Todo est\xE1 apagado. La biblioteca te espera: cualquier puerta te lleva al siguiente edificio."
