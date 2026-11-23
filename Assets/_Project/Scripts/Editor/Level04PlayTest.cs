@@ -1,0 +1,426 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using Aula0.AI;
+using Aula0.Core;
+using Aula0.Interaction;
+using Aula0.Levels;
+using Aula0.Missions;
+using Aula0.Player;
+using Aula0.UI;
+
+namespace Aula0.EditorTools
+{
+    /// <summary>
+    /// Prueba automática en Play del Nivel 4 (Cafetería), en dificultad FÁCIL (equipo completo):
+    /// menú → Nivel 4 (con 3 niveles superados) → profesores (3 hostiles + 1 inofensivo) → 5 equipos ruidosos que brillan
+    /// con la cámara → su ruido atrae a los hostiles → 4 tickets al azar → el acceso está trabado → un ticket antes de tiempo
+    /// no adelanta la misión y la caja no cobra → apagar los 5 equipos → juntar los tickets → pagar en la caja → el acceso
+    /// se destraba → salir → biblioteca
+    /// (niveles superados = 4).
+    ///
+    /// Se lanza con «Aula 0 > Prueba de flujo Nivel 4 (Play)» o creando Library/aula0_playtest_l4.request.
+    /// Resultado en Logs/aula0_playtest_l4.txt. Respalda y restaura tu partida guardada.
+    /// El estado vive en SessionState porque entrar a Play recarga el dominio.
+    /// </summary>
+    [InitializeOnLoad]
+    static class Level04PlayTest
+    {
+        const string StateKey = "a0_l4t_state", StartKey = "a0_l4t_start", LinesKey = "a0_l4t_lines", ErrKey = "a0_l4t_err", SaveBackupKey = "a0_l4t_savebackup";
+        const string SceneName = "Level_04_Cafeteria";
+        static string RequestFile => Path.Combine(Directory.GetCurrentDirectory(), "Library", "aula0_playtest_l4.request");
+        static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_playtest_l4.txt");
+        static string SavePath => Path.Combine(Application.persistentDataPath, "aula0_save.json");
+        static double nextTick;
+
+        static string State { get => SessionState.GetString(StateKey, ""); set { SessionState.SetString(StateKey, value); SessionState.SetFloat(StartKey, (float)EditorApplication.timeSinceStartup); } }
+        static double InState => EditorApplication.timeSinceStartup - SessionState.GetFloat(StartKey, 0f);
+
+        static Level04PlayTest()
+        {
+            EditorApplication.update += Tick;
+            Application.logMessageReceived += OnLog;
+        }
+
+        [MenuItem("Aula 0/Prueba de flujo Nivel 4 (Play)")]
+        static void Menu() => File.WriteAllText(RequestFile, "go");
+
+        static void OnLog(string condition, string stack, LogType type)
+        {
+            if (State == "" || (type != LogType.Error && type != LogType.Exception && type != LogType.Assert)) return;
+            string cur = SessionState.GetString(ErrKey, "");
+            if (cur.Split('\n').Length > 25) return;
+            SessionState.SetString(ErrKey, cur + "[" + type + "] " + condition + "\n");
+        }
+
+        static void Say(string line) => SessionState.SetString(LinesKey, SessionState.GetString(LinesKey, "") + line + "\n");
+        static void Check(bool ok, string what) => Say((ok ? "  OK   " : "  FALLA ") + what);
+
+        static string Scene => SceneManager.GetActiveScene().name;
+        static PlayerRoot Player => PlayerRoot.Instance;
+
+        static void Shot(string name)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            string dir = Path.Combine(Directory.GetCurrentDirectory(), "Logs", "shots_ui_l4");
+            Directory.CreateDirectory(dir);
+            var overlays = new List<Canvas>();
+            foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>())
+                if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) overlays.Add(c);
+            foreach (var c in overlays) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = cam.nearClipPlane + 0.2f; }
+            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
+            var tex = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+            var prevTarget = cam.targetTexture;
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+            tex.Apply();
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            RenderTexture.active = null;
+            cam.targetTexture = prevTarget;
+            UnityEngine.Object.Destroy(rt);
+            UnityEngine.Object.Destroy(tex);
+            foreach (var c in overlays) c.renderMode = RenderMode.ScreenSpaceOverlay;
+        }
+
+        static void Tick()
+        {
+            if (EditorApplication.timeSinceStartup < nextTick) return;
+            nextTick = EditorApplication.timeSinceStartup + 0.25;
+
+            string state = State;
+            if (state != "" && EditorApplication.isPlaying && !Application.runInBackground) Application.runInBackground = true;
+            if (state == "")
+            {
+                if (!File.Exists(RequestFile) || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                File.Delete(RequestFile);
+                if (SceneUtility.GetBuildIndexByScenePath(Level04Builder.ScenePath) < 0)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(ReportFile));
+                    File.WriteAllText(ReportFile, "== Prueba de flujo del Nivel 4 ==\n  FALLA la escena " + SceneName + " no está en Build Settings. Ejecuta antes «Aula 0 > Construir Nivel 4 (Cafetería)».\n== RESULTADO: 1 fallas ==\n");
+                    return;
+                }
+                BackupSave();
+                SessionState.SetString(LinesKey, "== Prueba de flujo del Nivel 4 (dificultad: fácil) ==\n");
+                SessionState.SetString(ErrKey, "");
+                State = "menu";
+                EditorApplication.isPlaying = true;
+                return;
+            }
+
+            if (!EditorApplication.isPlaying)
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                if (InState > 25) { Say("FALLA: no se pudo entrar a Play."); Finish(); }
+                return;
+            }
+
+            if (InState > 60) { Say($"FALLA: tiempo agotado en el estado '{state}' (escena '{Scene}')."); Finish(); return; }
+
+            try { Step(state); }
+            catch (Exception e) { Say("FALLA: excepción en la prueba (" + state + "): " + e); Finish(); }
+        }
+
+        static void Step(string state)
+        {
+            if (state.StartsWith("esc_") && StepEsc(state)) return;
+            switch (state)
+            {
+                case "menu":
+                {
+                    if (InState < 1.5) return;
+                    // Atajo: se entra directo al Nivel 4 con el equipo completo y los niveles 1-3 superados.
+                    SaveSystem.NewGame(Difficulty.Easy);
+                    SaveSystem.Data.levelsCompleted = 3;
+                    SaveSystem.Save();
+                    LevelManager.LoadLevel(4);
+                    State = "to_l4";
+                    return;
+                }
+
+                case "to_l4":
+                {
+                    if (Scene != SceneName || LevelManager.Instance == null || Player == null || GameUI.Instance == null || InState < 2.5) return;
+                    if (!GameUI.Instance.BriefingOpen && InState < 25) return;
+                    Check(true, "Se carga el Nivel 4 (Cafetería «El Balcón»)");
+                    Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight"), "El equipo pasó al Nivel 4");
+                    Check(LevelManager.Instance.Level != null && LevelManager.Instance.Level.returnsToHub, "El Nivel 4 devuelve a la biblioteca al terminar");
+                    Check(TeacherAI.All.Count == 3, $"Hay 3 profesores hostiles (hay {TeacherAI.All.Count})");
+                    int harmless = UnityEngine.Object.FindObjectsByType<HarmlessTeacherAI>().Length;
+                    Check(harmless == 1, $"Hay 1 profesor inofensivo (hay {harmless})");
+                    var goal = UnityEngine.Object.FindAnyObjectByType<ApplianceGoal>();
+                    int n = goal != null && goal.Appliances != null ? goal.Appliances.Length : 0;
+                    Check(n == 5, $"Hay 5 equipos ruidosos en la cocina (hay {n})");
+                    int glow = 0;
+                    if (goal != null) foreach (var a in goal.Appliances) { var r = a.GetComponent<CameraRevealable>(); if (r != null && r.enabled) glow++; }
+                    Check(glow == n && n > 0, $"Los equipos brillan con la cámara ({glow}/{n})");
+                    int tickets = Tickets().Count;
+                    Check(tickets == 4, $"Aparecieron 4 tickets al azar (hay {tickets})");
+                    int tglow = 0;
+                    foreach (var t in Tickets()) if (t.GetComponent<CameraRevealable>() != null) tglow++;
+                    Check(tglow == tickets && tickets > 0, "Los tickets brillan con la cámara");
+                    Check(GameUI.Instance.BriefingOpen, "El Nivel 4 muestra sus instrucciones");
+                    Check(CurrentObjective() == "shutdown_kitchen", "El primer objetivo es apagar la cocina");
+                    var exit = ExitDoor();
+                    Check(exit != null && exit.gameObject.activeInHierarchy && exit.Prompt.Contains("trabado"), $"La puerta del acceso se ve pero está trabada («{(exit != null ? exit.Prompt : "")}»)");
+                    State = "l4_shot";
+                    return;
+                }
+
+                case "l4_shot":
+                    if (InState < 1.3) return;
+                    Shot("ui_instrucciones_nivel4");
+                    GameUI.Instance.DismissBriefing();
+                    BeginEscCheck("Nivel 4", "l4_noise");
+                    return;
+
+                case "l4_noise":
+                {
+                    // El ruido de un equipo atrae a los profesores hostiles cercanos (la estufa está junto a la ruta de la cocina).
+                    var stove = Appliance("Estufa");
+                    Check(stove != null, "Hay una estufa entre los equipos");
+                    if (stove != null) stove.MakeNoise();
+                    State = "l4_noise_check";
+                    return;
+                }
+
+                case "l4_noise_check":
+                {
+                    if (InState < 0.8) return;
+                    int drawn = 0;
+                    foreach (var t in TeacherAI.All) if (t.State == TeacherState.Investigate || t.State == TeacherState.Search) drawn++;
+                    Check(drawn >= 1, $"El ruido de la estufa atrae a los profesores hostiles ({drawn} de {TeacherAI.All.Count} acuden)");
+                    // Para el resto de la prueba se retiran los profesores (el comedor es abierto y te verían).
+                    foreach (var t in new List<TeacherAI>(TeacherAI.All)) t.gameObject.SetActive(false);
+                    var exit = ExitDoor();
+                    if (exit != null) exit.Interact(Player.Interactor);
+                    Check(Scene == SceneName && !MissionManager.Instance.IsCompleted("return_library"), "El acceso trabado no te saca del nivel antes de tiempo");
+                    // Un ticket antes de apagar la cocina: cuenta, pero no adelanta la misión.
+                    var first = Tickets()[0];
+                    first.Interact(Player.Interactor);
+                    Check(CurrentObjective() == "shutdown_kitchen", "Un ticket recogido antes de tiempo no adelanta la misión");
+                    var reg = UnityEngine.Object.FindAnyObjectByType<CashRegister>();
+                    Check(reg != null, "Hay una caja registradora para pagar");
+                    if (reg != null) reg.Interact(Player.Interactor);
+                    Check(!MissionManager.Instance.IsCompleted("pay_tickets"), "Sin los tickets la caja no cobra");
+                    State = "l4_kitchen";
+                    return;
+                }
+
+                case "l4_kitchen":
+                {
+                    if (InState < 0.5) return;
+                    var goal = UnityEngine.Object.FindAnyObjectByType<ApplianceGoal>();
+                    var list = new List<NoisyAppliance>(goal.Appliances);
+                    list[0].Interact(Player.Interactor);
+                    string suffix = MissionManager.Instance.ProgressSuffix("shutdown_kitchen");
+                    Check(suffix.Trim() == "(1/5)", $"Apagar un equipo muestra el avance «{suffix.Trim()}»");
+                    Check(list[0].IsOff && !list[0].CanInteract(Player.Interactor), "Un equipo apagado no se puede apagar otra vez");
+                    var reveal = list[0].GetComponent<CameraRevealable>();
+                    Check(reveal == null || !reveal.enabled, "Un equipo apagado deja de brillar con la cámara");
+                    for (int i = 1; i < list.Count; i++) list[i].Interact(Player.Interactor);
+                    State = "l4_kitchen_done";
+                    return;
+                }
+
+                case "l4_kitchen_done":
+                {
+                    if (CurrentObjective() == "shutdown_kitchen" && InState < 3) return;
+                    Check(CurrentObjective() == "collect_tickets", "Con los 5 equipos apagados el objetivo pasa a «juntar los tickets»");
+                    Check(ExitDoor().Prompt.Contains("trabado"), "El acceso sigue trabado hasta tener los tickets");
+                    Tp(new Vector3(4.2f, 0.1f, 12f), 90f);
+                    State = "l4_shot_room";
+                    return;
+                }
+
+                case "l4_shot_room":
+                    if (InState < 1.0) return;
+                    Shot("comedor_desde_el_acceso");
+                    foreach (var t in Tickets()) t.Interact(Player.Interactor);
+                    State = "l4_tickets_done";
+                    return;
+
+                case "l4_tickets_done":
+                {
+                    if (CurrentObjective() != "pay_tickets" && InState < 3) return;
+                    Check(CurrentObjective() == "pay_tickets", "Con los 4 tickets el objetivo pasa a «pagar en la caja»");
+                    Check(ExitDoor().Prompt.Contains("trabado"), "El acceso sigue trabado hasta pagar");
+                    var reg = UnityEngine.Object.FindAnyObjectByType<CashRegister>();
+                    Check(reg.Prompt == "Pagar los tickets", $"La caja ya ofrece cobrar («{reg.Prompt}»)");
+                    reg.Interact(Player.Interactor);
+                    Check(CurrentObjective() == "return_library", "Al pagar en la caja el objetivo pasa a «salir por el acceso»");
+                    var exit = ExitDoor();
+                    Check(!exit.Prompt.Contains("trabado"), $"Con la cuenta pagada el acceso se destraba («{exit.Prompt}»)");
+                    Tp(new Vector3(2.4f, 0.1f, 12f), 270f);
+                    State = "l4_door";
+                    return;
+                }
+
+                case "l4_door":
+                    if (InState < 1.0) return;
+                    Shot("puerta_del_acceso");
+                    BeginEscCheck("Nivel 4 (con los tickets)", "l4_exit");
+                    return;
+
+                case "l4_exit":
+                    ExitDoor().Interact(Player.Interactor);
+                    State = "to_hub";
+                    return;
+
+                case "to_hub":
+                {
+                    if (Scene != "Level_01_Library" || LevelManager.Instance == null || Player == null || GameUI.Instance == null || InState < 3.0) return;
+                    Check(true, "Al salir del Nivel 4 se vuelve a la biblioteca");
+                    Check(LevelManager.Instance.HubResolved && LevelManager.Instance.PortalsOpen, "La biblioteca aparece resuelta: cualquier puerta lleva al siguiente nivel");
+                    Check(SaveSystem.Data.levelsCompleted == 4, $"Progreso guardado: niveles superados = {SaveSystem.Data.levelsCompleted}");
+                    Check(!Player.Inventory.HasItem("ticket_1"), "Los tickets no pasan a otros niveles");
+                    var level = LevelManager.Instance.Level;
+                    Vector3 rp = level.returnPoint;
+                    float rd = Vector3.Distance(new Vector3(Player.transform.position.x, 0, Player.transform.position.z), new Vector3(rp.x, 0, rp.z));
+                    Check(level.hasReturnPoint && rd < 3.1f, $"Reaparece en la recepción de la biblioteca (a {rd:0.0} m del punto de regreso)");
+                    Finish();
+                    return;
+                }
+            }
+        }
+
+        static string CurrentObjective()
+        {
+            var o = MissionManager.Instance != null ? MissionManager.Instance.CurrentObjective : null;
+            return o != null ? o.id : "";
+        }
+
+        static List<PickupItem> Tickets()
+        {
+            var list = new List<PickupItem>();
+            foreach (var p in UnityEngine.Object.FindObjectsByType<PickupItem>())
+                if (p.gameObject.activeInHierarchy && p.Item != null && p.Item.id.StartsWith("ticket_")) list.Add(p);
+            list.Sort((a, b) => string.CompareOrdinal(a.Item.id, b.Item.id));
+            return list;
+        }
+
+        static NoisyAppliance Appliance(string name)
+        {
+            foreach (var a in UnityEngine.Object.FindObjectsByType<NoisyAppliance>()) if (a.name == name) return a;
+            return null;
+        }
+
+        // ---------- Comprobación del menú de pausa con la tecla ESC real (entrada inyectada) ----------
+        static void BeginEscCheck(string label, string next)
+        {
+            SessionState.SetString("a0_l4_esc_label", label);
+            SessionState.SetString("a0_l4_esc_next", next);
+            State = "esc_down";
+        }
+
+        static void KeyDown(Key key)
+        {
+            if (Keyboard.current == null) { Say("  FALLA no hay teclado conectado para la prueba"); return; }
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key));
+        }
+
+        static void KeyUp()
+        {
+            if (Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+        }
+
+        static bool StepEsc(string state)
+        {
+            string label = SessionState.GetString("a0_l4_esc_label", "");
+            string next = SessionState.GetString("a0_l4_esc_next", "");
+            switch (state)
+            {
+                case "esc_down":
+                    InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                    Check(!GameState.Paused && GameState.PlayerControl, label + ": antes de pulsar ESC el juego está en marcha y el jugador tiene control");
+                    KeyDown(Key.Escape);
+                    State = "esc_up";
+                    return true;
+                case "esc_up":
+                    if (InState < 0.35) return true;
+                    KeyUp();
+                    State = "esc_check";
+                    return true;
+                case "esc_check":
+                    if (InState < 0.5) return true;
+                    Check(GameState.Paused, label + ": ESC abre el menú de pausa");
+                    if (GameState.Paused) { KeyDown(Key.Escape); State = "esc_up2"; }
+                    else State = next;
+                    return true;
+                case "esc_up2":
+                    if (InState < 0.35) return true;
+                    KeyUp();
+                    State = "esc_check2";
+                    return true;
+                case "esc_check2":
+                    if (InState < 0.5) return true;
+                    Check(!GameState.Paused, label + ": ESC otra vez cierra el menú y se puede seguir jugando");
+                    State = next;
+                    return true;
+            }
+            return false;
+        }
+
+        static void Tp(Vector3 pos, float yaw)
+        {
+            var cc = Player.GetComponent<CharacterController>();
+            cc.enabled = false;
+            Player.transform.position = pos;
+            cc.enabled = true;
+            Player.Look.SetYaw(yaw);
+        }
+
+        static LevelExitDoor ExitDoor()
+        {
+            var all = UnityEngine.Object.FindObjectsByType<LevelExitDoor>(FindObjectsInactive.Include);
+            return all.Length > 0 ? all[0] : null;
+        }
+
+        static void BackupSave()
+        {
+            try
+            {
+                if (File.Exists(SavePath)) SessionState.SetString(SaveBackupKey, File.ReadAllText(SavePath));
+                else SessionState.SetString(SaveBackupKey, "<none>");
+            }
+            catch (Exception e) { Debug.LogWarning("[PlayTest N4] No se pudo respaldar la partida: " + e.Message); }
+        }
+
+        static void RestoreSave()
+        {
+            try
+            {
+                string backup = SessionState.GetString(SaveBackupKey, "");
+                if (backup == "<none>") { if (File.Exists(SavePath)) File.Delete(SavePath); }
+                else if (!string.IsNullOrEmpty(backup)) File.WriteAllText(SavePath, backup);
+            }
+            catch (Exception e) { Debug.LogWarning("[PlayTest N4] No se pudo restaurar la partida: " + e.Message); }
+        }
+
+        static void Finish()
+        {
+            string errors = SessionState.GetString(ErrKey, "");
+            string lines = SessionState.GetString(LinesKey, "");
+            int fails = 0;
+            foreach (var l in lines.Split('\n')) if (l.Contains("FALLA")) fails++;
+            lines += errors.Length == 0 ? "Consola: sin errores ni excepciones durante la prueba.\n" : "Consola: ERRORES durante la prueba:\n" + errors;
+            lines += fails == 0 && errors.Length == 0 ? "== RESULTADO: TODO CORRECTO ==\n" : $"== RESULTADO: {fails} fallas, {(errors.Length == 0 ? "sin" : "con")} errores de consola ==\n";
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ReportFile));
+                File.WriteAllText(ReportFile, lines);
+            }
+            catch (Exception e) { Debug.LogError(e); }
+            RestoreSave();
+            SessionState.SetString(StateKey, "");
+            if (EditorApplication.isPlaying) EditorApplication.isPlaying = false;
+        }
+    }
+}
