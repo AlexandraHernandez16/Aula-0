@@ -68,8 +68,8 @@
 | RF-22 | Navegación con NavMesh y rutas por waypoints con variación aleatoria | MVP | ✅ (`LevelNavMesh`, `PatrolRoute`). Cada escena necesita su NavMesh horneado |
 | RF-23 | Si el jugador se esconde a tiempo, el profesor pierde el rastro y vuelve a patrullar | MVP | ✅ |
 | RF-24 | Parámetros de IA ajustables **por nivel** sin tocar código (velocidad, radio de detección, sensibilidad al ruido) | MVP | ✅ (`EnemyDefinition` como ScriptableObject; hoy solo existe `Enemy_ProfesorHostil_Nivel1`) |
-| RF-25 | Profesor **inofensivo**: patrulla/permanece en ruta, ignora al jugador por completo, animación de rutina opcional; visualmente casi idéntico al hostil | MVP | ⬜ (no hay ningún componente ni prefab) |
-| RF-26 | Diferencia visual sutil pero aprendible entre hostil e inofensivo (postura, ritmo de paso o un detalle de vestuario); sin indicador en HUD | MVP | ⬜ |
+| RF-25 | Profesor **inofensivo**: patrulla/permanece en ruta, ignora al jugador por completo, animación de rutina opcional; visualmente casi idéntico al hostil | MVP | 🟡 `HarmlessTeacherAI` + `Teacher_Harmless.prefab` compartido, usado en los niveles 3 y 5 (verificado con la prueba de flujo del Nivel 3); falta en el Nivel 2 |
+| RF-26 | Diferencia visual sutil pero aprendible entre hostil e inofensivo (postura, ritmo de paso o un detalle de vestuario); sin indicador en HUD | MVP | 🟡 suéter distinto (`M_TeacherSweaterHarmless`) y, en el Nivel 3, andar calmado y sin tics (ajustes de `TeacherVisual` en la instancia) |
 | RF-27 | Profesor Principal (jefe): más grande y distorsionado, conoce la posición aproximada del jugador, secuencia de sigilo guiado, solo en el Nivel 10 | MVP | ⬜ |
 | RF-28 | Pasos de profesores distorsionados y direccionales (hostil) vs regulares (inofensivo) | MVP | 🟡 (existe `step_teacher_*`; falta la variante regular) |
 
@@ -95,7 +95,7 @@
 | RF-42 | Quedarse sin batería en oscuridad total prolongada deja al jugador vulnerable | MVP | 🟡 por verificar (parpadeo de linterna a 0 % existe) |
 | RF-43 | **Inventario entre niveles:** los objetos clave obtenidos (cámara, linterna, hoja de no adeudo) se conservan al pasar de nivel | MVP | ✅ (`SaveData.items`, `PlayerInventory`; las firmas del nivel no se conservan) |
 | RF-45 | **Dificultad** al empezar partida: *Fácil* = cámara+linterna+hoja · *Medio* = solo cámara (con ella los otros dos brillan) · *Difícil* = nada, buscar los tres. Se elige en «Nueva partida» y se guarda | MVP | ✅ (`Difficulty`, `MainMenuController`). **Δ GDD**: el GDD §20 no tenía selector en el MVP |
-| RF-46 | **Bucle de la biblioteca (hub):** con el equipo reunido, cualquier puerta se cierra sola y lleva al siguiente nivel; al terminar un nivel se vuelve a la biblioteca, en la zona de recepción, y cualquier puerta lleva al siguiente | MVP | ✅ niveles 1→2→(3 pendiente). **Δ GDD**: el GDD describe avance lineal directo |
+| RF-46 | **Bucle de la biblioteca (hub):** con el equipo reunido, cualquier puerta se cierra sola y lleva al siguiente nivel; al terminar un nivel se vuelve a la biblioteca, en la zona de recepción, y cualquier puerta lleva al siguiente | MVP | ✅ niveles 1→2→3 (y salta al siguiente nivel construido, p. ej. 5). **Δ GDD**: el GDD describe avance lineal directo |
 | RF-48 | **Guía de salida en el Nivel 2:** al reunir las firmas aparecen señales verdes luminosas de «SALIDA» con flecha (14, repartidas por pasillos y conectores) que llevan hasta el salón de inicio, y una sobre su puerta. Sin mapa ni brújula (diegético) | MVP | ✅ (`Level02Builder.BuildExitGuide`, activadas por `ObjectiveGate`) |
 | RF-47 | Nivel 2 «Docencia 1»: pasillos y salones como las fotos de referencia (baldosa beige, columnas de terracota, banda de vidrio, ladrillo amarillo, pupitres con paleta), 2 profesores hostiles que persiguen, escondites, 2 firmas al azar (pared, suelo o mesa) que brillan con la cámara, distorsiones tipo Backrooms | MVP | ✅ (`Level02Builder`) |
 | RF-44 | Modo Historia (sin captura) y modo Hardcore (sin checkpoint) | Deseable / Extra | ⬜ |
@@ -145,7 +145,7 @@ Tabla consolidada del GDD §7, §9 y §20, contrastada con `DataAssetBuilder`. L
 |---|---|---|---|---|---|---|
 | 1 | Biblioteca / Centro de información | Estanterías con libros de materias inexistentes; pasillos angostos | 1 hostil, patrullaje lento | **0** (Δ GDD) | 1 | ✅ jugable (hub) |
 | 2 | Docencia 1 | Salones numerados sin lógica (205→340), fluorescentes parpadeantes | 2 (+1 inofensivo) | 2 (**ambos hostiles**: el inofensivo aún no existe, Δ GDD) | 1 | ✅ jugable |
-| 3 | Docencia 4 | Variación del ala A; primer nivel con inofensivo + hostil | 3 | 3 | 1 | ⬜ |
+| 3 | Docencia 4 | Réplica del edificio real (2 plantas, pasillo único, escalera en U con ventanal al bosque, salas de cómputo, auditorio, sala de internet, Soporte técnico con cancel de vidrio, baños, «salida» falsa al oeste); misión: apagar 12 monitores elegidos al azar (brillan con la cámara) → breaker (apagón y chispazo que atrae a los hostiles) → salida trabada hasta entonces | 3 (2 hostiles + 1 inofensivo) | 3 | 1 | ✅ construido y prueba de flujo en verde (falta jugarlo a mano para balance) |
 | 4 | Cafetería | Mesas y sillas casi normales; cocina industrial con sonidos intermitentes | 4 | 4 | 2 | ⬜ |
 | 5 | CECADEC | Máquinas y computadoras que se encienden solas; monitores con código ajeno | 5 | 5 | 2 | ⬜ |
 | 6 | Rectoría (**checkpoint**) | Oficinas silenciosas; documentos y fotos que cambian al no mirarlos | 5 | 5 | 2 | ⬜ |
