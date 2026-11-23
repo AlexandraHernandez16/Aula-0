@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Levels/Level_02_Docencia1/Level_02_Docencia1.unity
     guid: b66c5ea1fce3ff44780391223cb08e7a
   - enabled: 1
+    path: Assets/_Project/Scenes/Levels/Level_03_Docencia4/Level_03_Docencia4.unity
+    guid: 45513413afda9485c9e1c1524a952aac
+  - enabled: 1
     path: Assets/_Project/Scenes/Levels/Level_04_Cafeteria/Level_04_Cafeteria.unity
     guid: 52d2d4cc6d7d3411697f42dc634ef4cc
   - enabled: 0
