@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf28399cc40ec974195b4e189db06019, type: 3}
+  m_Name: Mission_Level04
+  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Missions.MissionDefinition
+  id: m04_cafeteria
+  title: "Paga tu cuenta en la cafeter\xEDa."
+  summary: "Tu hoja de no adeudo necesita el sello de la cafeter\xEDa y tienes 4 consumos sin pagar. Cierra la cocina (su ruido atrae a los profesores), junta tus tickets, p\xE1galos en la caja y sal por el acceso."
+  objectives:
+  - id: shutdown_kitchen
+    description: 'Cierra la cocina: apaga los 5 EQUIPOS.'
+    hint: "Su ruido atrae a los profesores: la estufa, la cafetera, dos refrigeradores y el lavavajillas del cuarto del fondo. La c\xE1mara los hace brillar."
+    targetLabel: 
+    completedByItemId: 
+  - id: collect_tickets
+    description: Junta tus 4 TICKETS pendientes.
+    hint: "Torta, caf\xE9, chilaquiles y horchata: est\xE1n sobre las mesas, las barras y la cocina. La c\xE1mara los hace brillar."
+    targetLabel: 
+    completedByItemId: 
+  - id: pay_tickets
+    description: Paga en la CAJA.
+    hint: "La caja registradora est\xE1 sobre la barra de cobro. Al pagar, te sella la hoja de no adeudo."
+    targetLabel: 
+    completedByItemId: 
+  - id: return_library
+    description: Sal por el acceso de la escalera.
+    hint: "El acceso est\xE1 al oeste, por donde entraste. Con el sello de la cafeter\xEDa ya no est\xE1 trabado."
+    targetLabel: 
+    completedByItemId: 

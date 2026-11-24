@@ -83,7 +83,7 @@
 | RF-32 | Objetivo disparado antes de tiempo se difiere hasta que los anteriores terminen (sin softlocks) | MVP | ✅ |
 | RF-33 | Contador de progreso del nivel (p. ej. 2/3) nunca excede el total ni baja de 0, y se reinicia con el nivel | MVP | ✅ |
 | RF-34 | Escalado de profesores por nivel según la tabla de §5 | MVP | 🟡 `teacherCount` se guarda en `LevelDefinition` pero **ningún código lo lee**; cada escena coloca sus profesores a mano |
-| RF-35 | 10 niveles temáticos según la tabla de §5, 5–8 min cada uno | MVP | 🟡 niveles 1 (Biblioteca) y 2 (Docencia 1) listos; 3–10 pendientes |
+| RF-35 | 10 niveles temáticos según la tabla de §5, 5–8 min cada uno | MVP | 🟡 niveles 1 (Biblioteca), 2 (Docencia 1) y 4 (Cafetería) listos en develop/esta rama; 3 en su PR; resto pendientes |
 | RF-36 | Notas opcionales de estudiantes que amplían el lore | Deseable | ✅ (4 notas en el Nivel 1) |
 | RF-37 | Eventos scripted no letales (sustos ambientales) | Deseable | 🟡 (`UnseenMover`, `UnseenTurner`, `FlickerLight`, `GhostPaper`) |
 
@@ -148,7 +148,7 @@ Tabla consolidada del GDD §7, §9 y §20, contrastada con `DataAssetBuilder`. L
 | 1 | Biblioteca / Centro de información | Estanterías con libros de materias inexistentes; pasillos angostos | 1 hostil, patrullaje lento | **0** (Δ GDD) | 1 | ✅ jugable (hub) |
 | 2 | Docencia 1 | Salones numerados sin lógica (205→340), fluorescentes parpadeantes | 2 (+1 inofensivo) | 2 (**ambos hostiles**: el inofensivo aún no existe, Δ GDD) | 1 | ✅ jugable |
 | 3 | Docencia 4 | Réplica del edificio real (2 plantas, pasillo único, escalera en U con ventanal al bosque, salas de cómputo, auditorio, sala de internet, Soporte técnico con cancel de vidrio, baños, «salida» falsa al oeste); misión: apagar 12 monitores elegidos al azar (brillan con la cámara) → breaker (apagón y chispazo que atrae a los hostiles) → salida trabada hasta entonces | 3 (2 hostiles + 1 inofensivo) | 3 | 1 | ✅ construido y prueba de flujo en verde (falta jugarlo a mano para balance) |
-| 4 | Cafetería | Mesas y sillas casi normales; cocina industrial con sonidos intermitentes | 4 | 4 | 2 | ⬜ |
+| 4 | Cafetería | Cafetería «El Balcón» (con el acomodo del plano del equipo): plataforma elevada, 12 mesas largas, barra en L, cocina y cocina industrial; misión «cuenta pendiente»: apagar 5 equipos ruidosos (su ruido atrae a los hostiles) → juntar 4 tickets al azar → pagarlos en la caja (sello de la hoja de no adeudo) → salir por el acceso | 4 (3 hostiles + 1 inofensivo) | 4 | 2 | ✅ construido y prueba de flujo en verde (falta jugarlo a mano para balance) |
 | 5 | CECADEC | Máquinas y computadoras que se encienden solas; monitores con código ajeno | 5 | 5 | 2 | ⬜ |
 | 6 | Rectoría (**checkpoint**) | Oficinas silenciosas; documentos y fotos que cambian al no mirarlos | 5 | 5 | 2 | ⬜ |
 | 7 | Estacionamiento infinito | Espacio abierto, autos ajenos, niebla baja; profesores más rápidos | 6 | **3**: 1 guardia hostil + 2 guardias inofensivos (Δ GDD, ver §10 #17) | 3 | ✅ construido (`Level07Builder`, mundo infinito generado por bloques, distinto en cada visita; decisión del equipo 2026-11-24, ver §10 #19) y prueba de flujo; falta jugarlo a mano para balance |
