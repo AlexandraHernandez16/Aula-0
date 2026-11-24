@@ -36,9 +36,10 @@ Assets/_Project/
 
 - **Nivel 1** (Biblioteca / hub) y **Nivel 2** (Docencia 1) — jugables.
 - **Nivel 3** (Docencia 4) — construido con `Level03Builder`; prueba de flujo en verde.
+- **Nivel 4** (Cafetería «El Balcón») — construido con `Level04Builder`; prueba de flujo en verde. Plataforma elevada de 25.8 × 22.3 m a 3.5 m; nave alta con columnas de ~10 m y techo de lámina a dos aguas con armaduras y gabletes; banda alta de vidrio azul translúcido; todo en gris; escalera ancha con pretiles de concreto al oeste; 12 mesas largas gris claro con 10 sillas azules; local de cobro café rojizo con toldo azul y refrigeradores con bebidas; árboles frondosos. Acomodo del plano del equipo: barra en L (caja y refrigeradores) y cocina al noreste, cocina industrial al fondo (este), lavamanos con espejo al este y muesca sureste. Misión «cuenta pendiente» (la hoja de no adeudo necesita el sello de la cafetería): apagar 5 equipos ruidosos (`NoisyAppliance` + `ApplianceGoal`: su ruido atrae a los hostiles con `TeacherAI.NotifyLoudNoise` y sirve de señuelo) → juntar 4 tickets al azar (`SignatureSpawner` + `MissionItemGoal`) → pagarlos en la caja (`CashRegister`, sella la hoja) → salir por el acceso, trabado hasta pagar. 3 hostiles (visión 9 m, rutas por zona) + 1 inofensivo; 14 escondites (todas las mesas, tras la barra, alacena y casilleros).
 - **Nivel 5** (CECADEC) — `Level05Builder`, edificio real de 2 pisos con minijuego de terminales (`AnomalousTerminal` + `TerminalBreakerPanel`).
 - **Nivel 10** (CDS) — en construcción con `Level10Builder` (layout basado en los croquis reales del CDS). Fija la victoria final del juego y la confrontación con el Profesor Principal.
-- **Niveles 4, 6–9** — pendientes (4 Cafetería → 6 Rectoría/checkpoint → 7 Estacionamiento → 8 Salas de cómputo → 9 Auditorio).
+- **Niveles 6–9** — pendientes (6 Rectoría/checkpoint → 7 Estacionamiento → 8 Salas de cómputo → 9 Auditorio).
 
 ## Flujo del juego (niveles 1, 2 y 3 implementados)
 
@@ -72,6 +73,7 @@ El Nivel 1, el menú, el kit de la biblioteca, el prefab del jugador, materiales
 |---|---|---|
 | `Level01Builder.BuildAll` | `Aula 0 > Construir Nivel 1 (todo)` | Regenera **todo** el proyecto base: texturas, materiales, audio, kit, jugador, profesor, menú, escena del Nivel 1, y hornea. **Riesgoso.** |
 | `Level03Builder.Build` | `Aula 0 > Construir Nivel 3 (Docencia 4)` | Carga el kit del salón que crea el constructor del Nivel 2 (**ejecútalo antes**) y escribe lo propio del Nivel 3: escena de dos plantas (el plano está como datos en `Rooms`, `Rects0/Rects1` y `BuildWalls`), prefabs `L03_Monitor`/`L03_Breaker`/`Teacher_Harmless`, misión, enemigos, notas. Ajusta el mensaje de cierre del Nivel 2. ~3-4 min por el horneado. |
+| `Level04Builder.Build` | `Aula 0 > Construir Nivel 4 (Cafetería)` | Carga el kit de la biblioteca y del salón (**ejecuta antes el Nivel 2**) y escribe lo propio del Nivel 4: escena, prefabs `Prefabs/Level04/`, materiales `Art/Materials/Environment/Level04/`, misión, tickets, notas, enemigo. ~3 min por el horneado. |
 | `Level02Builder.Build` | `Aula 0 > Construir Nivel 2 (Docencia 1)` | Reutiliza el kit existente y solo escribe lo del Nivel 2 (escena, kit del salón, texturas/materiales propios, misión, firmas, notas) y 3 ajustes del Nivel 1 (hub, instrucciones breves, cámara inicial). Tarda ~3 min por el horneado. |
 
 - **No ejecutes `BuildAll` para «probar» algo.** Pisa la escena y los prefabs del Nivel 1, del menú y del jugador y vuelve a hornear. (Ya **no** pisa `LevelDefinition` existentes ni deshabilita otras escenas de Build Settings.) Un cambio a mano en un asset generado **se pierde** en la siguiente construcción: cámbialo en el código que lo genera.
@@ -89,6 +91,9 @@ Todas se lanzan desde el menú **o** creando un archivo en `Library/`, que el ed
 | Construir Nivel 3 | `Aula 0 > Construir Nivel 3` / `Library/aula0_build_l3.request` | `Logs/aula0_build_l3_report.txt` (valida NavMesh: monitores, breaker, salida y rutas alcanzables, incluido el cruce de plantas) |
 | **Prueba de flujo Nivel 3** | `Aula 0 > Prueba de flujo Nivel 3 (Play)` / `Library/aula0_playtest_l3.request` | `Logs/aula0_playtest_l3.txt` + `Logs/shots_ui_l3/*.png`. Va biblioteca → Nivel 3, comprueba profesores (2+1), que el breaker no funciona antes de tiempo, **sube la escalera en U caminando con el CharacterController**, apaga los 12 monitores, baja el breaker, sale y verifica el regreso a la biblioteca. Respalda y restaura tu partida. |
 | Capturas del Nivel 3 | `Aula 0 > Capturas del Nivel 3` / `Library/aula0_shots_l3.request` | `Logs/shots_l3/*.png` |
+| Construir Nivel 4 | `Aula 0 > Construir Nivel 4` / `Library/aula0_build_l4.request` | `Logs/aula0_build_l4_report.txt` (valida NavMesh: equipos, puntos de tickets, salida y rutas) |
+| **Prueba de flujo Nivel 4** | `Aula 0 > Prueba de flujo Nivel 4 (Play)` / `Library/aula0_playtest_l4.request` | `Logs/aula0_playtest_l4.txt` + `Logs/shots_ui_l4/*.png`. Entra directo al Nivel 4 (equipo completo), comprueba profesores (3+1), equipos y tickets que brillan con la cámara, que el ruido atrae a los hostiles, el acceso trabado, el orden de la misión y el regreso a la biblioteca. Respalda y restaura tu partida. |
+| Capturas del Nivel 4 | `Aula 0 > Capturas del Nivel 4` / `Library/aula0_shots_l4.request` | `Logs/shots_l4/*.png` |
 | Capturas del Nivel 2 | `Aula 0 > Capturas del Nivel 2` / `Library/aula0_shots_l2.request` | `Logs/shots_l2/*.png` (espera a que termine el horneado) |
 | Capturas del Nivel 1 | `Aula 0 > Capturas del Nivel 1` | `Logs/shots/*.png` |
 | Prueba de humo (Nivel 1) | `Aula 0 > Prueba de humo (Play)` | **Desactualizada**: asume el flujo anterior del Nivel 1 (terminar la misión mostraba la pantalla final). Úsala solo como referencia o actualízala. |
