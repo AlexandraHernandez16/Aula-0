@@ -21,6 +21,10 @@ namespace Aula0.Core
             Paused = false;
             Captured = false;
             uiLocks = 0;
+            // Los efectos de persecución solo los baja un profesor hostil: si la escena nueva no tiene ninguno (la biblioteca
+            // tras ser atrapado), se quedarían encendidos (viñeta, grano, distorsión y sacudida).
+            GameEvents.ChaseIntensity = 0f;
+            GameEvents.CameraShake = 0f;
             Time.timeScale = 1f;
             ApplyCursor();
         }

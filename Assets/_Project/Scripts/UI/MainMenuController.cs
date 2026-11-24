@@ -95,32 +95,6 @@ namespace Aula0.UI
 
             var credit = UiFactory.Label(rt, "Credit", "CREADO POR  <color=#C7D561>LEGACY DEVS</color>", 30, TextAnchor.LowerLeft, UiFactory.Ink, Face.Ui);
             UiFactory.Place(credit.rectTransform, new Vector2(0f, 0f), new Vector2(128f, 52f), new Vector2(900f, 40f));
-            var version = UiFactory.Label(rt, "Version", "VERSIÓN DE DEMOSTRACIÓN  ·  NIVELES 1 Y 2", 22, TextAnchor.LowerRight, UiFactory.Dim, Face.Ui);
-            UiFactory.Place(version.rectTransform, new Vector2(1f, 0f), new Vector2(-60f, 52f), new Vector2(900f, 30f));
-
-            // TEMPORAL (solo editor y builds de desarrollo): atajo para probar el nivel en construcción sin pasar por la biblioteca.
-            if (Application.isEditor || Debug.isDebugBuild)
-            {
-                var test = LevelCatalog.Instance != null ? LevelCatalog.Instance.Get(TestLevelIndex) : null;
-                string testName = test != null && !string.IsNullOrEmpty(test.displayName) ? test.displayName : "";
-                UiFactory.MakeButton(rt, $"Prueba: Nivel {TestLevelIndex}  {testName}", new Vector2(1f, 0f), new Vector2(-60f, 100f), new Vector2(560f, 60f),
-                    () => StartTestLevel(TestLevelIndex), 24);
-            }
-        }
-
-        /// <summary>TEMPORAL: nivel al que lleva el atajo de prueba del menú principal. Cámbialo (o quita el botón) cuando ya no haga falta.</summary>
-        const int TestLevelIndex = 7;
-
-        /// <summary>
-        /// TEMPORAL: partida nueva en fácil (cámara, linterna y hoja) con los niveles anteriores marcados como superados, directo al
-        /// nivel pedido. Sobrescribe la partida guardada, igual que «Nueva partida»; al terminar el nivel se vuelve a la biblioteca.
-        /// </summary>
-        public void StartTestLevel(int levelIndex)
-        {
-            SaveSystem.NewGame(Difficulty.Easy);
-            SaveSystem.Data.levelsCompleted = Mathf.Max(0, levelIndex - 1);
-            SaveSystem.Save();
-            LevelManager.LoadLevel(levelIndex);
         }
 
         void BuildHowTo(Transform root)
