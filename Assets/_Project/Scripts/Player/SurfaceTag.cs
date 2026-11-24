@@ -7,5 +7,7 @@ namespace Aula0.Player
     {
         public enum Kind { Marble, Carpet, Tile }
         public Kind kind = Kind.Marble;
+        [Tooltip("Pasos propios de esta superficie (p. ej. el asfalto del Nivel 7). Si está vacío se usan los del tipo.")]
+        public AudioClip[] footstepOverride;
     }
 }
