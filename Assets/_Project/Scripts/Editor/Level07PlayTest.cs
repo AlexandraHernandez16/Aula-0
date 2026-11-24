@@ -26,7 +26,7 @@ namespace Aula0.EditorTools
     /// CharacterController → el guardia patrulla, investiga (ruido y radio), persigue, busca y vuelve → escondite bajo una
     /// camioneta → captura: screamer y reinicio → de vuelta al Nivel 7: la distribución cambió → alejarse 230 m (los bloques
     /// se generan y reciclan, sin borde) → los inofensivos no se quedan atrás → 4 firmas, una tras otra → la salida aparece
-    /// lejos → seguir los faros hasta la avenida y la pluma → biblioteca (niveles superados = 7) → atajo del menú.
+    /// lejos → seguir los faros hasta la avenida y la pluma → biblioteca (niveles superados = 7).
     ///
     /// Menú «Aula 0 > Prueba de flujo Nivel 7 (Play)» o Library/aula0_playtest_l7.request. Resultado en
     /// Logs/aula0_playtest_l7.txt y capturas en Logs/shots_ui_l7. Respalda y restaura tu partida guardada.
@@ -206,13 +206,6 @@ namespace Aula0.EditorTools
             return null;
         }
 
-        static UnityEngine.UI.Button ShortcutButton()
-        {
-            foreach (var b in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>())
-                if (b.name.StartsWith("Btn_Prueba: Nivel 7")) return b;
-            return null;
-        }
-
         static LevelExitDoor ExitDoor()
         {
             var all = UnityEngine.Object.FindObjectsByType<LevelExitDoor>(FindObjectsInactive.Include);
@@ -265,7 +258,6 @@ namespace Aula0.EditorTools
                     if (UnityEngine.Object.FindAnyObjectByType<MainMenuController>() != null)
                     {
                         if (InState < 2.2) return; // termina el fundido de entrada
-                        Check(ShortcutButton() != null, "El menú principal tiene el atajo temporal «Prueba: Nivel 7»");
                         Shot("00_menu_principal");
                     }
                     // Partida de prueba: fácil (cámara, linterna y hoja) y niveles 1-5 superados. El 6 no existe todavía.
@@ -901,28 +893,6 @@ namespace Aula0.EditorTools
                     Vector3 rp = level.returnPoint;
                     float rd = Flat(Player.transform.position, rp);
                     Check(level.hasReturnPoint && rd < 3.1f, $"Reaparece en la recepción de la biblioteca (a {rd:0.0} m del punto de regreso)");
-                    LevelManager.LoadMainMenu();
-                    State = "menu_shortcut";
-                    return;
-                }
-
-                case "menu_shortcut":
-                {
-                    if (UnityEngine.Object.FindAnyObjectByType<MainMenuController>() == null || InState < 2.2) return;
-                    var btn = ShortcutButton();
-                    Check(btn != null, "De vuelta en el menú, el atajo «Prueba: Nivel 7» sigue ahí");
-                    if (btn == null) { Finish(); return; }
-                    btn.onClick.Invoke();
-                    State = "shortcut_l7";
-                    return;
-                }
-
-                case "shortcut_l7":
-                {
-                    if (Scene != SceneName || LevelManager.Instance == null || Player == null || GameUI.Instance == null || InState < 2.5) return;
-                    Check(true, "El atajo del menú carga el Nivel 7 directamente");
-                    Check(SaveSystem.Data.levelsCompleted == 6 && SaveSystem.CurrentDifficulty == Difficulty.Easy, $"…con una partida de prueba en fácil y los niveles 1-6 marcados (superados {SaveSystem.Data.levelsCompleted})");
-                    Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight") && Player.Inventory.HasItem("no_adeudo"), "…y con el equipo completo");
                     Finish();
                     return;
                 }
