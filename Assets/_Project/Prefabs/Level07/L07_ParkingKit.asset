@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52931140c2a22a7418a1bb8488f2509d, type: 3}
+  m_Name: L07_ParkingKit
+  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Levels.ParkingKit
+  chunkSize: 34
+  cars:
+  - name: Sedan
+    prefab: {fileID: 2371522818789807443, guid: 88c162cbeba8c9140ac80dcc73885555, type: 3}
+    weight: 0.42
+    mesh: {fileID: 4300000, guid: 3f3da248248c4184cb939c0aa8d5489c, type: 2}
+    noWheels: {fileID: 4300000, guid: d415af6c5844f794a8dd4ed3c8e5b074, type: 2}
+    cut: {fileID: 4300000, guid: 26f9e670597eceb48b034b174c727ebb, type: 2}
+    cutZ: -0.1
+    halfWidth: 0.88
+    frontZ: 2.25
+    rearZ: -2.25
+    tailY: 0.72
+    clearance: 0.17
+    roofY: 1.42
+    lowerCenter: {x: 0, y: 0.41, z: 0}
+    lowerSize: {x: 1.76, y: 0.82, z: 4.5}
+    cabinCenter: {x: 0, y: 1.12, z: -0.23500001}
+    cabinSize: {x: 1.6, y: 0.59999996, z: 2.17}
+  - name: Hatch
+    prefab: {fileID: 3424376091676588767, guid: 78725ea480a2c794b9b4a3096a25e99e, type: 3}
+    weight: 0.26
+    mesh: {fileID: 4300000, guid: 2032a38cef8e581429ed3109cb2e479a, type: 2}
+    noWheels: {fileID: 4300000, guid: 708e3c5c3c6d6d34197bfc0a74f10069, type: 2}
+    cut: {fileID: 4300000, guid: 29201993479541e4d8654fcfda65ca19, type: 2}
+    cutZ: -0.1
+    halfWidth: 0.85
+    frontZ: 2
+    rearZ: -2
+    tailY: 0.72
+    clearance: 0.16
+    roofY: 1.45
+    lowerCenter: {x: 0, y: 0.4, z: 0}
+    lowerSize: {x: 1.7, y: 0.8, z: 4}
+    cabinCenter: {x: 0, y: 1.125, z: -0.575}
+    cabinSize: {x: 1.56, y: 0.65000004, z: 2.65}
+  - name: SUV
+    prefab: {fileID: 3016945070146942726, guid: b826b573db14ff2499a11d82649467a9, type: 3}
+    weight: 0.2
+    mesh: {fileID: 4300000, guid: 9635de2af2d2adc47b783c401c1f4216, type: 2}
+    noWheels: {fileID: 4300000, guid: e6f27dbbd87dd514fb49c95791dd85e2, type: 2}
+    cut: {fileID: 4300000, guid: 731993ce0b9329a48a0678e3777cabbc, type: 2}
+    cutZ: 0.1
+    halfWidth: 0.96
+    frontZ: 2.4
+    rearZ: -2.4
+    tailY: 1.12
+    clearance: 0.5
+    roofY: 1.9
+    lowerCenter: {x: 0, y: 0.6, z: 0}
+    lowerSize: {x: 1.92, y: 1.2, z: 4.8}
+    cabinCenter: {x: 0, y: 1.55, z: -0.6}
+    cabinSize: {x: 1.8, y: 0.6999999, z: 3.3}
+  - name: Van
+    prefab: {fileID: 4906002900405042646, guid: d29b1611ba15c26439591d1aa9b4104f, type: 3}
+    weight: 0.12
+    mesh: {fileID: 4300000, guid: 42578d58101862d408fb2f9fd62865e3, type: 2}
+    noWheels: {fileID: 4300000, guid: c49dcce392644fe4593c476ba0ec1249, type: 2}
+    cut: {fileID: 4300000, guid: 6dd9ed2086632a34591685c6dbea99f1, type: 2}
+    cutZ: 0.4
+    halfWidth: 0.95
+    frontZ: 2.48
+    rearZ: -2.45
+    tailY: 0.85
+    clearance: 0.22
+    roofY: 2
+    lowerCenter: {x: 0, y: 0.5, z: 0.014999986}
+    lowerSize: {x: 1.9, y: 1, z: 4.9300003}
+    cabinCenter: {x: 0, y: 1.5, z: 0}
+    cabinSize: {x: 1.84, y: 1, z: 4.84}
+  suvHide: {fileID: 1674779096177805678, guid: 5754277cd72183942abfd5cb07c5fc56, type: 3}
+  sedanDoorOpen: {fileID: 6812394920335704179, guid: 99ccf01e8325f044abd8637a785b4337, type: 3}
+  paints:
+  - {fileID: 2100000, guid: 920128746a970bd4f81edee02c99b656, type: 2}
+  - {fileID: 2100000, guid: 920128746a970bd4f81edee02c99b656, type: 2}
+  - {fileID: 2100000, guid: 920128746a970bd4f81edee02c99b656, type: 2}
+  - {fileID: 2100000, guid: 920128746a970bd4f81edee02c99b656, type: 2}
+  - {fileID: 2100000, guid: 920128746a970bd4f81edee02c99b656, type: 2}
+  - {fileID: 2100000, guid: cb1d7acf7ff07db4f9ae077acdc94553, type: 2}
+  - {fileID: 2100000, guid: cb1d7acf7ff07db4f9ae077acdc94553, type: 2}
+  - {fileID: 2100000, guid: cb1d7acf7ff07db4f9ae077acdc94553, type: 2}
+  - {fileID: 2100000, guid: cb1d7acf7ff07db4f9ae077acdc94553, type: 2}
+  - {fileID: 2100000, guid: 0649bf5c0cc28d64cb06bed5dfaa3316, type: 2}
+  - {fileID: 2100000, guid: 0649bf5c0cc28d64cb06bed5dfaa3316, type: 2}
+  - {fileID: 2100000, guid: 0649bf5c0cc28d64cb06bed5dfaa3316, type: 2}
+  - {fileID: 2100000, guid: 0649bf5c0cc28d64cb06bed5dfaa3316, type: 2}
+  - {fileID: 2100000, guid: 1b1df8eb5795e804fbe601df51638828, type: 2}
+  - {fileID: 2100000, guid: 1b1df8eb5795e804fbe601df51638828, type: 2}
+  - {fileID: 2100000, guid: 1b1df8eb5795e804fbe601df51638828, type: 2}
+  - {fileID: 2100000, guid: a54a686b9805f6f4eae99db0b80629b7, type: 2}
+  - {fileID: 2100000, guid: 6a4e64306e8ee59479727efb1651bcd3, type: 2}
+  - {fileID: 2100000, guid: c0e414b125246c14eb1fc3b98f4c99cc, type: 2}
+  - {fileID: 2100000, guid: ccdda0ef72ebb06499326c4954e4acbe, type: 2}
+  unloaded: {fileID: 2100000, guid: 0b60a195525634c4c9e11b906cb36552, type: 2}
+  tailOn: {fileID: 2100000, guid: 1b0683ad7289f964ca98ac2da76ce757, type: 2}
+  tailOff: {fileID: 2100000, guid: f647c346bfea93142a596bc9b50b4ab8, type: 2}
+  glass: {fileID: 2100000, guid: fc47fbf0e2624de47a23d300e34219eb, type: 2}
+  glassLit: {fileID: 2100000, guid: 404d95d4d467ddd4b918276ea3acaea0, type: 2}
+  island: {fileID: 4373793966009268689, guid: 10ee88149a9ded042b36c9faaf1a2b64, type: 3}
+  alleySegment: {fileID: 7534376674909917725, guid: 571aa9ad39dc22241bcdb28417c48cd7, type: 3}
+  palms:
+  - {fileID: 4328262502723121023, guid: 0bf74bacd4e35c545b955d19712ff236, type: 3}
+  - {fileID: 7014955059169093666, guid: d618547a3ed283f4295026df2e5cac83, type: 3}
+  - {fileID: 1928302844838163657, guid: c8efab03f92afb24db52eea0dbbe7a6f, type: 3}
+  pathLamp: {fileID: 2223372296726445458, guid: 5784c0009e1bb014198fa6d5b1b7eece, type: 3}
+  debris: {fileID: 5029880206163454978, guid: ec5530bea83139947a064d5c44fb8071, type: 3}
+  props:
+  - {fileID: 8214913019235649027, guid: 0fb0d53960371104c879b12055fa8a60, type: 3}
+  - {fileID: 2778947459974068598, guid: 52ed980195563b3499687fbbffda1623, type: 3}
+  - {fileID: 6699179336145118035, guid: aa4e70536eb472449b544e938cee655c, type: 3}
+  - {fileID: 5187535075737564401, guid: b1a75edf6e6f334428be824b53a3a648, type: 3}
+  - {fileID: 6858978337143634462, guid: 11b4d1e8926c95340a2f76446ad8b2b7, type: 3}
+  startPiece: {fileID: 8568464234734698819, guid: 7d88ebc877058964fae96b5637f7bb36, type: 3}
+  exitPiece: {fileID: 4437320102204001034, guid: 8a9ba6bd2c5612743a8e55c0117af467, type: 3}
+  setPieces:
+  - {fileID: 8975337163809865915, guid: 550b30984187520438d3c970d6b8689f, type: 3}
+  - {fileID: 1756366699957097726, guid: 04b573219a31d644a8fe28314bb419b8, type: 3}
+  - {fileID: 8283097515185926613, guid: fccb762927a111d47ab72976bf4b0911, type: 3}
+  - {fileID: 2666525563942154098, guid: d5060d3f567b26244a4e3e1a39934ffe, type: 3}
+  - {fileID: 4005225509182921791, guid: 6d5483345bf0c8d48929b2c28a6e5e01, type: 3}
+  groundFlat: {fileID: 4300000, guid: 5c9ed7f655521d4479d04298bea93ab2, type: 2}
+  asphalt: {fileID: 2100000, guid: 0f687afc147b3b24ab035bb25f3e6625, type: 2}
+  paintWhite: {fileID: 2100000, guid: b90a1df2551b4694197df53fbabf2dec, type: 2}
+  paintYellow: {fileID: 2100000, guid: be42a022803847643a76ed0a1fe17a70, type: 2}
+  crack: {fileID: 2100000, guid: b8e4b52aba3666549bee54595350efc0, type: 2}
+  oil: {fileID: 2100000, guid: 3cde2524037edd943a0c9e3401582f01, type: 2}
+  blob: {fileID: 2100000, guid: 78befa387f1df704183a7ccbba80847c, type: 2}
+  groundGlow: {fileID: 2100000, guid: 7069dbf4915446341b5ed368c8e81694, type: 2}
+  halo: {fileID: 2100000, guid: 709ce6cf1cfd12d4f8c5d72788669335, type: 2}
+  mist: {fileID: 2100000, guid: 6b8bb6fcf118ee94cb70e74c3018284e, type: 2}
+  lensOff: {fileID: 2100000, guid: 4340afb33f12d9a45b39dc06283b0bfa, type: 2}
+  lampBuzz: {fileID: 8300000, guid: 4971d7dd5785bbb4bb8059d0a86584dc, type: 3}

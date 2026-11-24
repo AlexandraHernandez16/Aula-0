@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_L07_Sky
+  m_Shader: {fileID: 4800000, guid: 76cc9fe750c2d8d4f92139d15a797b6a, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Exposure: 1
+    - _GlowStrength: 0.32
+    - _HorizonSharpness: 7
+    m_Colors:
+    - _GlowColor: {r: 0.55, g: 0.42, b: 0.4, a: 1}
+    - _GlowDirection: {r: 0.35, g: 0, b: -1, a: 0}
+    - _GroundColor: {r: 0.105000004, g: 0.16125, b: 0.2925, a: 0.75}
+    - _HorizonColor: {r: 0.16, g: 0.25, b: 0.45, a: 1}
+    - _MidColor: {r: 0.055, g: 0.12, b: 0.31, a: 1}
+    - _ZenithColor: {r: 0.02, g: 0.045, b: 0.15, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -15,9 +15,14 @@ MonoBehaviour:
   levelIndex: 7
   displayName: Estacionamiento infinito
   sceneName: Level_07_Estacionamiento
-  mission: {fileID: 0}
-  teacherCount: 6
+  mission: {fileID: 11400000, guid: 575014ba9eb0af3419ec5ebbd8c80b06, type: 2}
+  teacherCount: 3
   isCheckpoint: 0
-  briefingIntro: 
+  isHub: 0
+  returnsToHub: 1
+  hasReturnPoint: 0
+  returnPoint: {x: 0, y: 0, z: 0}
+  returnYaw: 0
+  briefingIntro: "Encuentra las 4 firmas: aparecen de una en una y brillan con la c\xE1mara. Si el guardia te ve, esc\xF3ndete bajo una camioneta."
   briefingTips: 
-  completionMessage: 
+  completionMessage: "Cruzaste la pluma. Detr\xE1s de ti, los faros se apagan uno por uno.\n\nLa biblioteca te espera."

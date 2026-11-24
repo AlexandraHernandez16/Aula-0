@@ -61,6 +61,7 @@ namespace Aula0.Player
             bool wantRun = control && moving && PlayerInput.SprintHeld && !IsCrouching && input.y > -0.1f
                            && stamina != null && stamina.CanRun;
             if (stamina != null) stamina.Tick(wantRun, dt);
+            if (stamina != null && !stamina.CanRun) PlayerInput.CancelSprint(); // sin aliento, L3 hay que volver a pulsarlo
 
             if (!controller.enabled) { horizontal = Vector3.zero; IsMoving = false; IsRunning = false; Speed = 0f; return; }
 

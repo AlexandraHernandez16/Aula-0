@@ -27,6 +27,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Levels/Level_05_CECADEC/Level_05_CECADEC.unity
     guid: 1101880edb085ff4e80f14d55ed30b29
   - enabled: 1
+    path: Assets/_Project/Scenes/Levels/Level_07_Estacionamiento/Level_07_Estacionamiento.unity
+    guid: c0abfa9c148a1684a924d122d66f9151
+  - enabled: 1
     path: Assets/_Project/Scenes/Levels/Level_10_CDS/Level_10_CDS.unity
     guid: 37a3459caec064ac69bfd58a5b150db2
   m_configObjects:
