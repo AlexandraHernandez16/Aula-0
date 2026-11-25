@@ -40,6 +40,10 @@ namespace Aula0.Levels
         public GameObject island;
         public GameObject alleySegment;
         public GameObject[] palms;
+        [Tooltip("Árboles de hoja ancha (se mezclan con las palmeras en islas y zonas escasas).")]
+        public GameObject[] trees;
+        [Tooltip("Motos: algunas hileras son estacionamiento de motos, como en la universidad.")]
+        public GameObject[] motos;
         public GameObject pathLamp;
         public GameObject debris;
         [Tooltip("Objetos de la universidad que aparecen fuera de lugar (casilleros, pizarrón, sillas…).")]

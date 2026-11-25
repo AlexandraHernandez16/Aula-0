@@ -542,7 +542,7 @@ namespace Aula0.EditorTools
         static Mesh PalmMesh(string meshName, float height, float lean, int seed)
         {
             var rnd = new System.Random(seed);
-            var mb = new MB(3); // 0 tronco, 1 frondas, 2 hojas secas
+            var mb = new MB(4); // 0 tronco, 1 frondas, 2 hojas secas, 3 base encalada (como las palmeras de la universidad)
             int rings = 14;
             Vector3 Spine(float t) => new Vector3(lean * t * t, height * t, lean * 0.3f * t * t);
             for (int i = 0; i < rings; i++)
@@ -550,7 +550,7 @@ namespace Aula0.EditorTools
                 float t0 = i / (float)rings, t1 = (i + 1) / (float)rings;
                 float r0 = Mathf.Lerp(0.3f, 0.19f, t0) + (i % 2 == 0 ? 0.025f : 0f);
                 float r1 = Mathf.Lerp(0.3f, 0.19f, t1) + ((i + 1) % 2 == 0 ? 0.025f : 0f);
-                mb.Cylinder(0, Spine(t0), Spine(t1), r0, r1, 8, false, false, i * 0.2f);
+                mb.Cylinder(Spine(t1).y <= 1.4f ? 3 : 0, Spine(t0), Spine(t1), r0, r1, 8, false, false, i * 0.2f);
             }
             Vector3 top = Spine(1f);
             mb.Cylinder(2, top - new Vector3(0, 0.35f, 0), top + new Vector3(0, 0.45f, 0), 0.32f, 0.2f, 8, true);
@@ -590,39 +590,6 @@ namespace Aula0.EditorTools
                 Vector3 a0 = top + dirH * 0.25f, a1 = top + dirH * 0.75f - Vector3.up * 1.5f;
                 mb.Quad(2, a0 - side * 0.12f, a1 - side * 0.32f, a1 + side * 0.32f, a0 + side * 0.12f, dirH);
             }
-            return SaveMesh(mb.ToMesh(meshName));
-        }
-
-        // =====================================================================================================
-        // Luminarias
-        // =====================================================================================================
-        /// <summary>Luminaria de calle alta (vapor de sodio) con uno o dos brazos. Submallas: 0 poste, 1 carcasa, 2 lente.</summary>
-        static Mesh RoadLampMesh(string meshName, bool doubleArm, float height)
-        {
-            var mb = new MB(3);
-            mb.Box(0, new Vector3(0, 0.03f, 0), new Vector3(0.45f, 0.06f, 0.45f));
-            mb.Cylinder(0, new Vector3(0, 0, 0), new Vector3(0, height, 0), 0.12f, 0.07f, 8);
-            foreach (float dir in doubleArm ? new[] { 1f, -1f } : new[] { 1f })
-            {
-                var armStart = new Vector3(0, height - 0.1f, 0);
-                var armEnd = new Vector3(0, height + 0.25f, dir * 1.7f);
-                mb.Cylinder(0, armStart, armEnd, 0.05f, 0.04f, 6);
-                var head = armEnd + new Vector3(0, -0.06f, dir * 0.35f);
-                mb.Taper(1, head + new Vector3(0, -0.05f, 0), 0.42f, 0.8f, 0.3f, 0.6f, 0.17f, Quaternion.identity);
-                mb.Box(2, head + new Vector3(0, -0.06f, 0), new Vector3(0.36f, 0.025f, 0.66f));
-            }
-            return SaveMesh(mb.ToMesh(meshName));
-        }
-
-        /// <summary>Luminaria peatonal blanca de la UTEZ (poste delgado y farol cilíndrico). Submallas: 0 poste, 1 tapa, 2 difusor.</summary>
-        static Mesh PathLampMesh(string meshName, float height)
-        {
-            var mb = new MB(3);
-            mb.Cylinder(0, new Vector3(0, 0, 0), new Vector3(0, 0.5f, 0), 0.1f, 0.08f, 8);
-            mb.Cylinder(0, new Vector3(0, 0.5f, 0), new Vector3(0, height - 0.6f, 0), 0.055f, 0.05f, 8);
-            mb.Cylinder(1, new Vector3(0, height - 0.62f, 0), new Vector3(0, height - 0.56f, 0), 0.12f, 0.16f, 10);
-            mb.Cylinder(2, new Vector3(0, height - 0.56f, 0), new Vector3(0, height - 0.06f, 0), 0.16f, 0.17f, 10, false, true);
-            mb.Cylinder(1, new Vector3(0, height - 0.06f, 0), new Vector3(0, height + 0.04f, 0), 0.22f, 0.12f, 10);
             return SaveMesh(mb.ToMesh(meshName));
         }
 

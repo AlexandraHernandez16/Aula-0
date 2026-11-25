@@ -428,15 +428,20 @@ namespace Aula0.EditorTools
             dr.transform.localPosition = new Vector3(0f, -0.5f, 0f);
             debrisPrefab = SavePrefab(deb, "L07_Escombro");
 
-            // Isla entre las dos mitades de una hilera: guarnición, pasto, luminaria doble y palmera.
+            // Isla entre las dos mitades de una hilera: guarnición amarilla (como los camellones de la UTEZ), pasto, luminaria
+            // doble LED y, según ParkingWorld, una palmera de tronco encalado, un árbol de hoja ancha o nada; agave al centro.
             var isl = new GameObject("L07_Isla");
-            Box(isl.transform, "Isla", new Vector3(2.3f, 0.15f, 9.6f), M("M_L07_Curb"), Vector3.zero);
+            Box(isl.transform, "Isla", new Vector3(2.3f, 0.15f, 9.6f), M("M_L07_CurbYellow"), Vector3.zero);
             Box(isl.transform, "IslaPasto", new Vector3(2.0f, 0.02f, 9.3f), M("M_L07_Grass"), new Vector3(0f, 0.15f, 0f), 0f, false);
             Lamp(isl.transform, roadLampDouble, new Vector3(0f, 0.15f, -2.6f), 0f);
             var islPalm = Palm(isl.transform, new Vector3(0f, 0.15f, 2.6f), 0);
             islPalm.name = "Palmera"; // ParkingWorld la deja solo en parte de las islas
             WallAnchor(isl.transform, "Poste de luminaria", new Vector3(0f, 1.6f, -2.6f + 0.112f), Vector3.forward);
             FlatAnchor(islPalm.transform, "Pie de palmera", new Vector3(0.55f, 0.172f, 3.3f));
+            var islTree = Tree(isl.transform, new Vector3(0f, 0.15f, 2.6f), 1);
+            islTree.name = "Arbol";
+            FlatAnchor(islTree.transform, "Pie del árbol", new Vector3(0.6f, 0.172f, 3.4f));
+            Clone(agavePrefab, isl.transform, new Vector3(0.2f, 0.16f, 0.1f), Quaternion.Euler(0f, 30f, 0f));
             islandPrefab = SavePrefab(isl, "L07_Isla");
 
             // Tramo de alameda (34 m): camino central entre dos franjas de pasto. ParkingWorld pone palmeras y luminarias.
@@ -444,8 +449,9 @@ namespace Aula0.EditorTools
             Box(al.transform, "Camino", new Vector3(4f, 0.12f, ChunkSize), M("M_L07_Concrete"), Vector3.zero);
             foreach (float x in new[] { -3.25f, 3.25f })
             {
-                Box(al.transform, "Guarnicion", new Vector3(2.5f, 0.15f, ChunkSize), M("M_L07_Curb"), new Vector3(x, 0f, 0f));
+                Box(al.transform, "Guarnicion", new Vector3(2.5f, 0.15f, ChunkSize), M("M_L07_CurbYellow"), new Vector3(x, 0f, 0f));
                 Box(al.transform, "Pasto", new Vector3(2.2f, 0.02f, ChunkSize - 0.3f), M("M_L07_Grass"), new Vector3(x, 0.15f, 0f), 0f, false);
+                foreach (float z in new[] { -15f, 1.6f, 12f }) Clone(agavePrefab, al.transform, new Vector3(x - Mathf.Sign(x) * 0.7f, 0.16f, z), Quaternion.Euler(0f, z * 37f, 0f));
             }
             Box(al.transform, "BancaAlameda", new Vector3(0.5f, 0.45f, 1.8f), M("M_L07_Bench"), new Vector3(1.55f, 0.12f, 8.5f));
             FlatAnchor(al.transform, "Banca de la alameda", new Vector3(1.55f, 0.578f, 8.2f));
@@ -459,6 +465,7 @@ namespace Aula0.EditorTools
             BuildSunkFountainPiece();
             BuildDisplacedFountainPiece();
             BuildTransportedPiece();
+            BuildAccessPiece();
             BuildExitPiece();
             BuildKitAsset();
             Report.Add("Kit del estacionamiento infinito (Prefabs/Level07):");
@@ -556,7 +563,7 @@ namespace Aula0.EditorTools
             buzz.rolloffMode = AudioRolloffMode.Linear; buzz.minDistance = 1.5f; buzz.maxDistance = 11f; buzz.volume = 0.25f; buzz.dopplerLevel = 0f;
             Box(t, "Plafon_Muerto", new Vector3(1.2f, 0.05f, 0.3f), M("M_L07_PathGlobeOff"), new Vector3(0f, 2.88f, -2f), 0f, false);
             Palm(t, new Vector3(-5.5f, 0f, 2.5f), 0); Palm(t, new Vector3(6f, 0f, 1.5f), 2);
-            Palm(t, new Vector3(-14.5f, 0f, 13.5f), 1); Palm(t, new Vector3(14.5f, 0f, 14.5f), 0);
+            Tree(t, new Vector3(-14.2f, 0f, 13.2f), 0); Tree(t, new Vector3(14.2f, 0f, 14.2f), 2);
 
             // Paradero "RUTA UTEZ" (firma en la banca y el boleto de estacionamiento).
             var stop = Group("Paradero", t);
@@ -597,6 +604,11 @@ namespace Aula0.EditorTools
             Lamp(t, pathLamp, new Vector3(-7f, 0f, 14f), 0f, LampState.Dead);
             Lamp(t, roadLampSingle, new Vector3(9f, 0f, -16.2f), 0f);
             Lamp(t, roadLampSingle, new Vector3(-9f, 0f, 16.2f), 180f);
+            // Techado de lámina sobre la hilera corta (foto 4), barreras de obra y la señal de cruce peatonal (foto 2).
+            Clone(canopyPrefab, t, new Vector3(8.9f, 0f, -12f), Quaternion.identity);
+            Clone(canopyPrefab, t, new Vector3(14.1f, 0f, -12f), Quaternion.identity);
+            Barriers(t, new Vector3(-6f, 0f, -9f), 90f, 3);
+            CrossingSign(t, new Vector3(2.6f, 0f, 3.4f), 180f);
             Cracks(marks, 6, 15f);
             marks.Save(t, "L07_Marks_Inicio");
             startPiece = SavePiece(root);
@@ -654,6 +666,16 @@ namespace Aula0.EditorTools
             var t2 = KitBuilder.Text(mono, "UNIVERSIDAD TECNOLÓGICA EMILIANO ZAPATA", 0.06f, new Color(0.85f, 0.85f, 0.8f), new Vector3(0f, 0.2f, -16.26f));
             t2.transform.localRotation = Quaternion.identity;
             WallAnchor(t, "Monumento UTEZ", new Vector3(1.6f, 0.55f, -16.26f), Vector3.back);
+
+            // Lo que rodea a la fuente real (foto 1): alas rojas en V sobre el pasto, el bloque «2030» y, al fondo, la barda de
+            // pilares de piedra con reja roja.
+            foreach (float a in new[] { 45f, 225f })
+                RedWings(t, c + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 11.2f, 0.16f, Mathf.Sin(a * Mathf.Deg2Rad) * 11.2f), 90f - a);
+            Block2030(t, c + new Vector3(Mathf.Cos(100f * Mathf.Deg2Rad) * 6.6f, 0.12f, Mathf.Sin(100f * Mathf.Deg2Rad) * 6.6f), 190f);
+            StoneFence(t, new Vector3(-12.5f, 0f, 16.3f), new Vector3(12.5f, 0f, 16.3f));
+            // Árboles de hoja ancha en las esquinas del bloque, fuera de la plaza (lejos de los faroles).
+            int tv = 0;
+            foreach (var (x, z) in new[] { (-14.6f, 13.8f), (14.6f, 13.8f), (-14.6f, -13.6f), (14.6f, -13.6f) }) Tree(t, new Vector3(x, 0f, z), tv++);
             setPieces.Add(SavePiece(root));
         }
 
@@ -674,7 +696,7 @@ namespace Aula0.EditorTools
             FlatAnchor(t, "Banca junto a la fuente seca", new Vector3(6f, 0.456f, -3.4f));
             for (int i = 0; i < 3; i++) Clone(chairPrefab, t, new Vector3(-6f + i * 1.2f, 0f, -9f), Quaternion.Euler(0f, 180f, 0f));
             FlatAnchor(t, "Frente a las sillas", new Vector3(-4.8f, 0.016f, -9.9f));
-            Palm(t, new Vector3(-12f, 0f, -8f)); Palm(t, new Vector3(11f, 0f, 10f)); Palm(t, new Vector3(-13f, 0f, 12f), 2, -12f);
+            Tree(t, new Vector3(-12f, 0f, -8f)); Tree(t, new Vector3(11f, 0f, 10f)); Palm(t, new Vector3(-13f, 0f, 12f), 2, -12f);
             PieceCar(t, "Hatch", new Vector3(-11f, 0f, -13.5f), 42f, "Beige");
             var crooked = PieceCar(t, "Sedan", new Vector3(10f, 0f, -11f), 175f, null, true, false);
             StripLights(crooked);
@@ -789,7 +811,7 @@ namespace Aula0.EditorTools
             disc.Lathe(0, Vector3.zero, new[] { new Vector2(0.01f, -0.01f), new Vector2(2.2f, -0.01f) }, 28);
             var water = Renderable(t, "Agua_De_Pie", SaveMesh(disc.ToMesh("L07_Water_Disc")), M("M_L07_Water"));
             water.transform.SetPositionAndRotation(new Vector3(-3f, 2.3f, -2f), Quaternion.Euler(90f, 25f, 0f));
-            Palm(t, new Vector3(9f, 0f, -12f), 0); Palm(t, new Vector3(-12f, 0f, -10f), 2); Palm(t, new Vector3(12f, 0f, 9f), 1);
+            Tree(t, new Vector3(9f, 0f, -12f), 0); Palm(t, new Vector3(-12f, 0f, -10f), 2); Palm(t, new Vector3(12f, 0f, 9f), 1);
             Lamp(t, pathLamp, new Vector3(3f, 0f, 10f), 0f);
             Lamp(t, pathLamp, new Vector3(-9f, 0f, -3f), 0f, LampState.Dead);
             Lamp(t, pathLamp, new Vector3(10f, 0f, 2f), 0f);
@@ -823,7 +845,7 @@ namespace Aula0.EditorTools
             if (cartPrefab != null) Clone(cartPrefab, t, new Vector3(10f, 0f, -9f), Quaternion.Euler(0f, 30f, 0f));
             Lamp(t, pathLamp, new Vector3(2f, 0f, 2f), 0f, LampState.Flicker);
             Lamp(t, pathLamp, new Vector3(-12f, 0f, -12f), 0f);
-            Palm(t, new Vector3(12f, 0f, 13f), 1);
+            Tree(t, new Vector3(12f, 0f, 13f), 1);
             var marks = new Marks();
             // Cajones pintados sin autos, que se tuercen.
             for (int i = 0; i < 8; i++)
@@ -939,6 +961,8 @@ namespace Aula0.EditorTools
             var hgo = Renderable(t, "HaloLetrero", SaveMesh(halo.ToMesh("L07_Halo_Salida", false, true, true, new Bounds(Vector3.zero, Vector3.one * 100f))), M("M_L07_Halo"));
             hgo.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             Sign(t, "SALIDA", new Vector3(-4.6f, 0f, -15.5f), 180f, M("M_L07_SignBlue"), Color.white, 0.9f, 0.35f, 2.3f, 0.1f);
+            Barriers(t, new Vector3(6.5f, 0f, 14.2f), 0f, 2);
+            CrossingSign(t, new Vector3(4.2f, 0f, -14f), 180f);
             marks.Save(t, "L07_Marks_Salida");
             exitPiece = SavePiece(root);
         }
@@ -973,6 +997,8 @@ namespace Aula0.EditorTools
             kit.island = islandPrefab;
             kit.alleySegment = alleyPrefab;
             kit.palms = new[] { palmA, palmB, palmC };
+            kit.trees = treePrefabs;
+            kit.motos = motoPrefabs;
             kit.pathLamp = pathLamp;
             kit.debris = debrisPrefab;
             kit.props = propPrefabs.ToArray();

@@ -71,7 +71,7 @@ MonoBehaviour:
   heads:
   - {x: 0, y: 9.1, z: 2.05}
   - {x: 0, y: 9.1, z: -2.05}
-  color: {r: 1, g: 0.6, b: 0.3, a: 1}
+  color: {r: 0.86, g: 0.92, b: 1, a: 1}
   lit: 1
   flicker: 0
   haloSize: 2.6
@@ -146,8 +146,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: d38a5a5611a487641951614d93b27798, type: 2}
   - {fileID: 2100000, guid: 620419075f5b0d54f85d53c78e51ef83, type: 2}
-  - {fileID: 2100000, guid: c840b5c46ea506c42b67e26582ecebf4, type: 2}
   - {fileID: 2100000, guid: e07f07aa00fb02945a775d1c13ca7f2d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
