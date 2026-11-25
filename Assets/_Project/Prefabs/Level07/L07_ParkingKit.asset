@@ -116,6 +116,15 @@ MonoBehaviour:
   - {fileID: 4328262502723121023, guid: 0bf74bacd4e35c545b955d19712ff236, type: 3}
   - {fileID: 7014955059169093666, guid: d618547a3ed283f4295026df2e5cac83, type: 3}
   - {fileID: 1928302844838163657, guid: c8efab03f92afb24db52eea0dbbe7a6f, type: 3}
+  trees:
+  - {fileID: 975252853790632735, guid: b27fb1c1d18d78345ad2a46d9bf1ea79, type: 3}
+  - {fileID: 825005504231353337, guid: 92d4f88f9fcf3644e9d56efb043aed5a, type: 3}
+  - {fileID: 8902322492398060974, guid: 383fcbe035e12104fad451a15b0d4e3e, type: 3}
+  motos:
+  - {fileID: 8897616869804618665, guid: 5f075ed78664fa2428d327bfc15e587f, type: 3}
+  - {fileID: 5402871423681849056, guid: 37000a68475359e40a6350990806fcd1, type: 3}
+  - {fileID: 7527664871361629955, guid: 3fe388b7f58d5de4bb3cd63127f98af8, type: 3}
+  - {fileID: 78683446742691263, guid: d4aea4ddaa170c8449dfc08e96a27caf, type: 3}
   pathLamp: {fileID: 2223372296726445458, guid: 5784c0009e1bb014198fa6d5b1b7eece, type: 3}
   debris: {fileID: 5029880206163454978, guid: ec5530bea83139947a064d5c44fb8071, type: 3}
   props:
@@ -132,6 +141,7 @@ MonoBehaviour:
   - {fileID: 8283097515185926613, guid: fccb762927a111d47ab72976bf4b0911, type: 3}
   - {fileID: 2666525563942154098, guid: d5060d3f567b26244a4e3e1a39934ffe, type: 3}
   - {fileID: 4005225509182921791, guid: 6d5483345bf0c8d48929b2c28a6e5e01, type: 3}
+  - {fileID: 7426758510715876471, guid: 7fda89a785aaafa42ab7a9c2958f7965, type: 3}
   groundFlat: {fileID: 4300000, guid: 5c9ed7f655521d4479d04298bea93ab2, type: 2}
   asphalt: {fileID: 2100000, guid: 0f687afc147b3b24ab035bb25f3e6625, type: 2}
   paintWhite: {fileID: 2100000, guid: b90a1df2551b4694197df53fbabf2dec, type: 2}

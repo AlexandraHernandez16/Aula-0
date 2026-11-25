@@ -85,21 +85,24 @@ namespace Aula0.EditorTools
             palmB = PalmPrefab("L07_Palm_B", PalmMesh("L07_Palm_B", 9f, -0.9f, 12));
             palmC = PalmPrefab("L07_Palm_C", PalmMesh("L07_Palm_C", 13.5f, 1.3f, 13));
 
-            var roadSingle = RoadLampMesh("L07_RoadLamp_Single", false, 9f);
-            var roadDouble = RoadLampMesh("L07_RoadLamp_Double", true, 9f);
-            var path = PathLampMesh("L07_PathLamp", 3.8f);
-            roadLampSingle = LampPrefab("L07_RoadLamp_Single", roadSingle, new[] { M("M_L07_Pole"), M("M_L07_Housing"), M("M_L07_SodiumLens") }, 0.24f,
-                LampMarker.Kind.Road, new[] { new Vector3(0f, 9.1f, 2.05f) }, Sodium, 2.6f, 7f, M("M_L07_SodiumLens"), M("M_L07_SodiumLensOff"));
-            roadLampDouble = LampPrefab("L07_RoadLamp_Double", roadDouble, new[] { M("M_L07_Pole"), M("M_L07_Housing"), M("M_L07_SodiumLens") }, 0.24f,
-                LampMarker.Kind.Road, new[] { new Vector3(0f, 9.1f, 2.05f), new Vector3(0f, 9.1f, -2.05f) }, Sodium, 2.6f, 7f, M("M_L07_SodiumLens"), M("M_L07_SodiumLensOff"));
-            pathLamp = LampPrefab("L07_PathLamp", path, new[] { M("M_L07_PathPole"), M("M_L07_PathCap"), M("M_L07_PathGlobe") }, 0.16f,
-                LampMarker.Kind.Path, new[] { new Vector3(0f, 3.55f, 0f) }, WarmWhite, 1.5f, 5f, M("M_L07_PathGlobe"), M("M_L07_PathGlobeOff"));
+            // Luminarias como las de la UTEZ: postes LED de cabeza plana en las calles y faroles de globo en plazas y alamedas.
+            var roadSingle = LedLampMesh("L07_RoadLamp_Single", false, 9f);
+            var roadDouble = LedLampMesh("L07_RoadLamp_Double", true, 9f);
+            var path = GlobeLampMesh("L07_PathLamp", 3.55f);
+            var roadMats = new[] { M("M_L07_PoleWhite"), M("M_L07_Pole"), M("M_L07_SodiumLens") };
+            roadLampSingle = LampPrefab("L07_RoadLamp_Single", roadSingle, roadMats, 0.24f,
+                LampMarker.Kind.Road, new[] { new Vector3(0f, 9.1f, 2.05f) }, StreetLed, 2.6f, 7f, M("M_L07_SodiumLens"), M("M_L07_SodiumLensOff"));
+            roadLampDouble = LampPrefab("L07_RoadLamp_Double", roadDouble, roadMats, 0.24f,
+                LampMarker.Kind.Road, new[] { new Vector3(0f, 9.1f, 2.05f), new Vector3(0f, 9.1f, -2.05f) }, StreetLed, 2.6f, 7f, M("M_L07_SodiumLens"), M("M_L07_SodiumLensOff"));
+            pathLamp = LampPrefab("L07_PathLamp", path, new[] { M("M_L07_PoleWhite"), M("M_L07_PathCap"), M("M_L07_PathGlobe") }, 0.16f,
+                LampMarker.Kind.Path, new[] { new Vector3(0f, 3.55f, 0f) }, GlobeWhite, 1.5f, 5f, M("M_L07_PathGlobe"), M("M_L07_PathGlobeOff"));
 
             for (int i = 0; i < 4; i++) Firmas[i] = SignaturePrefab(i);
 
             guardHostile = GuardPrefab(true);
             guardHarmless = GuardPrefab(false);
             Report.Add("Prefabs del Nivel 7: 4 tipos de vehículo (+ sin ruedas, cortados, camioneta escondite y sedán con la puerta abierta), 3 palmeras, 3 luminarias, 4 firmas, guardia hostil e inofensivo.");
+            BuildCampusPrefabs();
         }
 
         // ---------- Autos ----------
@@ -203,7 +206,7 @@ namespace Aula0.EditorTools
         static GameObject PalmPrefab(string name, Mesh mesh)
         {
             var root = new GameObject(name);
-            var r = Renderable(root.transform, "Palm", mesh, M("M_L07_Bark"), M("M_L07_Frond"), M("M_L07_DryFrond"));
+            var r = Renderable(root.transform, "Palm", mesh, M("M_L07_Bark"), M("M_L07_Frond"), M("M_L07_DryFrond"), M("M_L07_Whitewash"));
             r.GetComponent<MeshRenderer>().receiveGI = ReceiveGI.LightProbes;
             AddBox(root, new Vector3(0f, 1.5f, 0f), new Vector3(0.55f, 3f, 0.55f));
             return SavePrefab(root, name);

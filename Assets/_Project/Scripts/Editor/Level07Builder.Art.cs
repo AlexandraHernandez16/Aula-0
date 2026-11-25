@@ -214,6 +214,7 @@ namespace Aula0.EditorTools
                 bool red = (x / 32) % 2 == 0;
                 return red ? new Color(0.65f, 0.06f, 0.05f, 1f) : new Color(0.9f, 0.9f, 0.86f, 1f);
             });
+            BuildCampusTextures();
             WriteTex("L07_Windows", 256, 256, (x, y) =>
             {
                 int cx = x / 16, cy = y / 32;
@@ -320,7 +321,6 @@ namespace Aula0.EditorTools
         static readonly Color SkyMid = new Color(0.055f, 0.12f, 0.31f);
         static readonly Color SkyHorizon = new Color(0.16f, 0.25f, 0.45f);
         static readonly Color FogColor = new Color(0.14f, 0.215f, 0.39f);
-        static readonly Color Sodium = new Color(1f, 0.6f, 0.3f);
         static readonly Color WarmWhite = new Color(1f, 0.86f, 0.68f);
 
         static readonly string[] PaintNames = { "White", "Silver", "Gray", "Black", "Red", "Blue", "Beige", "Green" };
@@ -362,11 +362,12 @@ namespace Aula0.EditorTools
 
             Lit("M_L07_Pole", new Color(0.38f, 0.4f, 0.41f), 0.45f, 0.6f);
             Lit("M_L07_Housing", new Color(0.06f, 0.065f, 0.07f), 0.4f, 0.3f);
-            Emissive(Lit("M_L07_SodiumLens", new Color(1f, 0.7f, 0.45f), 0.8f), Sodium * 6f);
-            Lit("M_L07_SodiumLensOff", new Color(0.25f, 0.22f, 0.2f), 0.8f);
+            // Difusor de las luminarias de calle (el nombre es histórico: ahora son LED blancas, como en la universidad).
+            Emissive(Lit("M_L07_SodiumLens", new Color(0.9f, 0.94f, 1f), 0.8f), StreetLed * 5f);
+            Lit("M_L07_SodiumLensOff", new Color(0.22f, 0.23f, 0.24f), 0.8f);
             Lit("M_L07_PathPole", new Color(0.72f, 0.73f, 0.72f), 0.45f, 0.2f);
             Lit("M_L07_PathCap", new Color(0.07f, 0.07f, 0.075f), 0.4f);
-            Emissive(Lit("M_L07_PathGlobe", new Color(0.95f, 0.92f, 0.86f), 0.5f), WarmWhite * 3.2f);
+            Emissive(Lit("M_L07_PathGlobe", new Color(0.95f, 0.94f, 0.9f), 0.5f), GlobeWhite * 3.4f);
             Lit("M_L07_PathGlobeOff", new Color(0.4f, 0.41f, 0.42f), 0.5f);
             Emissive(Lit("M_L07_LampFlicker", new Color(0.95f, 0.92f, 0.86f), 0.5f), WarmWhite * 3.2f, false);
 
@@ -473,6 +474,7 @@ namespace Aula0.EditorTools
             sil.SetColor("_WindowColor", new Color(1f, 0.78f, 0.5f));
             sil.SetFloat("_WindowStrength", 0.4f);
 
+            BuildCampusMaterials();
             AssetDatabase.SaveAssets();
             Report.Add("Materiales del Nivel 7: " + Mats.Count + " (Art/Materials/Level07).");
         }

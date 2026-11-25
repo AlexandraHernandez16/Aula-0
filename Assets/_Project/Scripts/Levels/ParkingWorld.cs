@@ -593,6 +593,9 @@ namespace Aula0.Levels
             int row = 0;
             foreach (float zc in new[] { -8.5f, 8.5f })
             {
+                // Algunas hileras son estacionamiento de motos (líneas amarillas), como frente a los edificios de la UTEZ.
+                bool motoRow = kit.motos != null && kit.motos.Length > 0 && !ch.anomalous && !sparse && H01(c.x, c.y, 80 + row) < 0.14f;
+                int lineSub = motoRow ? SubYellow : SubWhite;
                 float runStart = float.NaN;
                 for (int slot = 0; slot < 13; slot++)
                 {
@@ -601,23 +604,24 @@ namespace Aula0.Levels
                     bool island = slot == 6 && !alley;
                     if (skip || island)
                     {
-                        if (!float.IsNaN(runStart)) { deco.Line(SubWhite, new Vector3(runStart, 0, zc), new Vector3(xa, 0, zc), 0.12f, ch, this); runStart = float.NaN; }
+                        if (!float.IsNaN(runStart)) { deco.Line(lineSub, new Vector3(runStart, 0, zc), new Vector3(xa, 0, zc), 0.12f, ch, this); runStart = float.NaN; }
                         if (island) Island(ch, xc, zc, row);
                         continue;
                     }
                     if (float.IsNaN(runStart)) runStart = xa;
-                    deco.Line(SubWhite, new Vector3(xa, 0, zc - 5f), new Vector3(xa, 0, zc + 5f), 0.12f, ch, this);
+                    deco.Line(lineSub, new Vector3(xa, 0, zc - 5f), new Vector3(xa, 0, zc + 5f), 0.12f, ch, this);
                     bool nextBreak = slot == 12 || (drive && slot + 1 <= 2) || (alley && slot + 1 >= 4 && slot + 1 <= 8) || (slot + 1 == 6 && !alley);
                     if (nextBreak)
                     {
-                        deco.Line(SubWhite, new Vector3(xa + w, 0, zc - 5f), new Vector3(xa + w, 0, zc + 5f), 0.12f, ch, this);
-                        deco.Line(SubWhite, new Vector3(runStart, 0, zc), new Vector3(xa + w, 0, zc), 0.12f, ch, this);
+                        deco.Line(lineSub, new Vector3(xa + w, 0, zc - 5f), new Vector3(xa + w, 0, zc + 5f), 0.12f, ch, this);
+                        deco.Line(lineSub, new Vector3(runStart, 0, zc), new Vector3(xa + w, 0, zc), 0.12f, ch, this);
                         runStart = float.NaN;
                     }
                     foreach (float side in new[] { -1f, 1f })
                     {
-                        if (rng.NextDouble() < fill) PlaceCar(ch, rng, deco, xc, zc + side * 2.5f, side, carIndex);
-                        else if (sparse && rng.NextDouble() < 0.04) Palm(ch, rng, xc, zc + side * 2.5f);
+                        if (motoRow) PlaceMotos(ch, rng, deco, xc, zc, side);
+                        else if (rng.NextDouble() < fill) PlaceCar(ch, rng, deco, xc, zc + side * 2.5f, side, carIndex);
+                        else if (sparse && rng.NextDouble() < 0.04) Vegetation(ch, rng, xc, zc + side * 2.5f);
                         carIndex++;
                     }
                 }
@@ -653,8 +657,12 @@ namespace Aula0.Levels
             var go = Get(kit.island, ch);
             bool flip = H01(ch.c.x, ch.c.y, 30 + row) < 0.5f;
             go.transform.SetPositionAndRotation(ch.root.transform.position + new Vector3(xc, GroundHeight(ch, xc, zc), zc), Quaternion.Euler(0f, flip ? 180f : 0f, 0f));
+            // Palmera (35 %), árbol de hoja ancha (35 %) o pasto solo.
+            float v = H01(ch.c.x, ch.c.y, 60 + row);
             var palm = go.transform.Find("Palmera");
-            if (palm != null) palm.gameObject.SetActive(H01(ch.c.x, ch.c.y, 60 + row) < 0.45f);
+            if (palm != null) palm.gameObject.SetActive(v < 0.35f);
+            var tree = go.transform.Find("Arbol");
+            if (tree != null) tree.gameObject.SetActive(v >= 0.35f && v < 0.7f);
             foreach (var lamp in go.GetComponentsInChildren<LampMarker>(true))
             {
                 lamp.lit = H01(ch.c.x, ch.c.y, 20 + row) < LampChance;
@@ -673,6 +681,29 @@ namespace Aula0.Levels
             var go = Get(kit.palms[rng.Next(kit.palms.Length)], ch);
             go.transform.SetPositionAndRotation(ch.root.transform.position + new Vector3(x, GroundHeight(ch, x, z), z), Quaternion.Euler(R(rng, -2f, 2f), R(rng, 0f, 360f), R(rng, -2f, 2f)));
             go.transform.localScale = Vector3.one * R(rng, 0.88f, 1.12f);
+        }
+
+        /// <summary>Palmera o árbol de hoja ancha en un cajón vacío (zonas escasas).</summary>
+        void Vegetation(Chunk ch, System.Random rng, float x, float z)
+        {
+            if (kit.trees == null || kit.trees.Length == 0 || rng.NextDouble() < 0.5) { Palm(ch, rng, x, z); return; }
+            var go = Get(kit.trees[rng.Next(kit.trees.Length)], ch);
+            go.transform.SetPositionAndRotation(ch.root.transform.position + new Vector3(x, GroundHeight(ch, x, z), z), Quaternion.Euler(0f, R(rng, 0f, 360f), 0f));
+            go.transform.localScale = Vector3.one * R(rng, 0.9f, 1.1f);
+        }
+
+        /// <summary>Dos motos por cajón (o ninguna), recargadas en su pata lateral y con el frente hacia el pasillo.</summary>
+        void PlaceMotos(Chunk ch, System.Random rng, Batch deco, float xc, float zc, float side)
+        {
+            foreach (float dx in new[] { -0.65f, 0.65f })
+            {
+                if (rng.NextDouble() > 0.5) continue;
+                float x = xc + dx + R(rng, -0.1f, 0.1f), z = zc + side * R(rng, 1.3f, 1.8f);
+                var go = Get(kit.motos[rng.Next(kit.motos.Length)], ch);
+                float yaw = (side > 0f ? 0f : 180f) + R(rng, -8f, 8f);
+                go.transform.SetPositionAndRotation(ch.root.transform.position + new Vector3(x, GroundHeight(ch, x, z), z), Quaternion.Euler(0f, yaw, R(rng, 6f, 10f)));
+                deco.Flat(SubBlob, new Vector3(x, GroundHeight(ch, x, z), z), 1.0f, 2.3f, yaw, new Color(0f, 0f, 0f, 0.6f), 0.02f);
+            }
         }
 
         void Alley(Chunk ch, System.Random rng)

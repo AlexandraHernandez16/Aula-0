@@ -64,6 +64,7 @@ namespace Aula0.EditorTools
             world.ForceSetPiece(new Vector2Int(0, 2), "fuente_hundida", 0);
             world.ForceSetPiece(new Vector2Int(2, 2), "fuente_desplazada", 0);
             world.ForceSetPiece(new Vector2Int(-2, 2), "transportados", 0);
+            world.ForceSetPiece(new Vector2Int(-2, -2), "acceso_muros", 0);
             Vector3 exit = world.ForceExit(new Vector2Int(0, -3), 2);
             world.GenerateAround(Vector3.zero, 3.2f);
             world.GenerateAround(V(0, -3, 0, 0, 0), 1.2f);
@@ -112,6 +113,33 @@ namespace Aula0.EditorTools
             // La pieza de salida está girada 180° (se llega desde el norte): la caseta queda al este de la avenida.
             Shot("14_caseta_y_pluma", exit + new Vector3(-3f, 1.65f, 7f), exit + new Vector3(3f, 1.4f, -1.5f));
             Shot("15_horizonte_norte", V(0, 1, 0f, 1.65f, 0f), V(0, 6, 0f, 8f, 0f));
+
+            // Detalles tomados de las fotos de la universidad.
+            Shot("16a_acceso_muro_de_piedra", V(-2, -2, 6f, 1.65f, -3f), V(-2, -2, -6f, 1.3f, 12f));
+            Shot("16b_plaza_alas_y_barda", V(2, 0, -6f, 1.65f, 4f), V(2, 0, 2f, 1.2f, 16f));
+            Transform Find(string prefix)
+            {
+                foreach (var tr in world.GetComponentsInChildren<Transform>(false))
+                    if (tr.name.StartsWith(prefix) && Vector3.Distance(tr.position, Vector3.zero) > 20f) return tr;
+                return null;
+            }
+            var moto = Find("L07_Moto");
+            if (moto != null)
+            {
+                Vector3 m = moto.position;
+                Shot("16c_hilera_de_motos", m + moto.forward * 6f + moto.right * 2.5f + Vector3.up * 1.6f, m + Vector3.up * 0.6f);
+                log.Add($"Motos capturadas en ({m.x:0}, {m.z:0}).");
+            }
+            // Farol de globo de la plaza, de cerca.
+            Vector3 globe = V(2, 0, Mathf.Cos(22.5f * Mathf.Deg2Rad) * 11.4f, 3.71f, Mathf.Sin(22.5f * Mathf.Deg2Rad) * 11.4f);
+            Shot("16f_farol_de_globo", globe + new Vector3(-2.6f, -1.6f, -2.2f), globe);
+            var tree = Find("Arbol");
+            if (tree != null)
+            {
+                Vector3 p = tree.position;
+                Shot("16d_isla_con_arbol_y_agave", p + new Vector3(5f, 1.6f, -7f), p + Vector3.up * 2.5f);
+                Shot("16e_luminaria_led", p + new Vector3(3f, 1.6f, -9f), p + new Vector3(0f, 8.5f, -4.6f));
+            }
 
             // Una zona anómala (si la semilla tiene una cerca) y una alameda.
             for (int r = 1; r <= 4; r++)
