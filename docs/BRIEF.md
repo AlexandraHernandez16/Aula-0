@@ -54,7 +54,8 @@ Caminar · correr (5 s de resistencia, 8 s de recuperación; hace ruido) · agac
 - **Tres dificultades** (solo cambian el equipo inicial): *Fácil* = cámara, linterna y hoja de no adeudo · *Medio* = solo la cámara · *Difícil* = nada.
 - **Instrucciones mínimas:** al empezar cada nivel solo se lee una frase y 5 teclas.
 - **Sistemas listos:** jugador, linterna, esconderse, resistencia, IA del profesor hostil, misiones, HUD, menú, pausa, guardado (incluye equipo y progreso entre niveles), pantallas de captura y de transición.
-- **Pendiente:** niveles 3–10 (la lógica del checkpoint del Nivel 6 ya existe en `SaveSystem`, el nivel no), profesor inofensivo, Profesor Principal (jefe), «contener la respiración», splash y pantalla de créditos, build Web.
+- **Niveles construidos:** 3 (Docencia 4), 4 (Cafetería), 5 (CECADEC), 6 (Rectoría/checkpoint; 1 profesor hostil) y 7 (Estacionamiento infinito). El Nivel 6 requiere validación en Unity; el Nivel 7 está disponible.
+- **Pendiente:** niveles 8–9, validación y balance manual de niveles construidos, Profesor Principal (jefe), «contener la respiración», splash y pantalla de créditos, build Web.
 - **Desviaciones del GDD ya decididas por el equipo:** no hay profesores en el Nivel 1; el equipo es *cámara + linterna + hoja de no adeudo* (no gafete); existe la cámara de mano; se vuelve a la biblioteca tras cada nivel; hay selector de dificultad.
 
 ## Riesgos principales

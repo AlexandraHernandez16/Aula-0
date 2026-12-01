@@ -36,6 +36,8 @@ namespace Aula0.Player
         public bool Unlocked { get; private set; }
         public bool IsOn { get; private set; }
         public Light Spot => spot;
+        /// <summary>Multiplicador de intensidad (p. ej. el apagón del Nivel 3 lo sube para compensar el oscurecimiento).</summary>
+        public float IntensityMultiplier { get; set; } = 1f;
 
         public event Action<bool> Toggled;
 
@@ -93,7 +95,7 @@ namespace Aula0.Player
                         float k = Mathf.PerlinNoise(Time.time * 18f, 3.1f);
                         flicker = k < 0.3f ? 0.15f : Mathf.Lerp(0.55f, 1f, k);
                     }
-                    spot.intensity = intensity * flicker;
+                    spot.intensity = intensity * flicker * IntensityMultiplier;
                 }
             }
             else

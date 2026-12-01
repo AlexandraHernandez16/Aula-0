@@ -25,4 +25,4 @@ MonoBehaviour:
   returnYaw: 0
   briefingIntro: "Encuentra las 2 firmas de tus profesores. Brillan con la c\xE1mara. Si te ven, te persiguen: esc\xF3ndete."
   briefingTips: 
-  completionMessage: "Tienes las dos firmas. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 3, que todav\xEDa no est\xE1 disponible.\n\nAqu\xED termina esta parte de la demostraci\xF3n."
+  completionMessage: 'Tienes las dos firmas. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 3, Docencia 4.'

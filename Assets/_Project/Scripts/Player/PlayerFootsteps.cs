@@ -31,7 +31,10 @@ namespace Aula0.Player
             {
                 var tag = hit.collider.GetComponentInParent<SurfaceTag>();
                 if (tag != null)
-                    clips = tag.kind == SurfaceTag.Kind.Carpet ? lib.footstepsCarpet : tag.kind == SurfaceTag.Kind.Tile ? lib.footstepsTile : lib.footstepsMarble;
+                {
+                    if (tag.footstepOverride != null && tag.footstepOverride.Length > 0) clips = tag.footstepOverride;
+                    else clips = tag.kind == SurfaceTag.Kind.Carpet ? lib.footstepsCarpet : tag.kind == SurfaceTag.Kind.Tile ? lib.footstepsTile : lib.footstepsMarble;
+                }
             }
 
             float volume = motor.IsRunning ? 0.9f : motor.IsCrouching ? 0.25f : 0.5f;

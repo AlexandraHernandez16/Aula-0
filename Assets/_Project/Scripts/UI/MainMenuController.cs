@@ -91,12 +91,10 @@ namespace Aula0.UI
             continueButton.interactable = SaveSystem.HasSave;
             UiFactory.MakeMenuButton(rt, "Cómo jugar", tl, new Vector2(120f, y), size, () => Show(Page.HowTo)); y -= step;
             UiFactory.MakeMenuButton(rt, "Opciones", tl, new Vector2(120f, y), size, () => Show(Page.Options)); y -= step;
-            UiFactory.MakeMenuButton(rt, "Salir", tl, new Vector2(120f, y), size, Quit);
+            UiFactory.MakeMenuButton(rt, "Salir", tl, new Vector2(120f, y), size, Quit); y -= step;
 
             var credit = UiFactory.Label(rt, "Credit", "CREADO POR  <color=#C7D561>LEGACY DEVS</color>", 30, TextAnchor.LowerLeft, UiFactory.Ink, Face.Ui);
             UiFactory.Place(credit.rectTransform, new Vector2(0f, 0f), new Vector2(128f, 52f), new Vector2(900f, 40f));
-            var version = UiFactory.Label(rt, "Version", "VERSIÓN DE DEMOSTRACIÓN  ·  NIVELES 1 Y 2", 22, TextAnchor.LowerRight, UiFactory.Dim, Face.Ui);
-            UiFactory.Place(version.rectTransform, new Vector2(1f, 0f), new Vector2(-60f, 52f), new Vector2(900f, 30f));
         }
 
         void BuildHowTo(Transform root)

@@ -14,7 +14,7 @@ namespace Aula0.UI
         {
             "<b>W A S D</b> / <b>Stick izq.</b>  Moverte",
             "<b>Mouse</b> / <b>Stick der.</b>  Mirar",
-            "<b>Shift</b> / <b>L3</b>  Correr (se cansa y hace ruido)",
+            "<b>Shift</b> (mantener) / <b>L3</b> (pulsar una vez)  Correr (se cansa y hace ruido)",
             "<b>Ctrl</b> / <b>B</b>  Agacharte (más sigilo)",
             "<b>E</b> / <b>A</b>  Interactuar, recoger, esconderte",
             "<b>F</b> / <b>X</b>  Linterna (cuando la tengas)",

@@ -72,8 +72,7 @@ namespace Aula0.UI
             batteryFill.rectTransform.anchorMin = Vector2.zero;
             batteryFill.rectTransform.anchorMax = Vector2.one;
             batteryFill.rectTransform.offsetMin = batteryFill.rectTransform.offsetMax = Vector2.zero;
-            batteryFill.type = Image.Type.Filled;
-            batteryFill.fillMethod = Image.FillMethod.Horizontal;
+            // Barra por anclas: Image.Type.Filled solo funciona con sprite y estas barras son rectángulos de color.
 
             // Resistencia (centro inferior, discreta)
             var stamina = UiFactory.Node("Stamina", root);
@@ -84,8 +83,7 @@ namespace Aula0.UI
             UiFactory.Fill(staminaBg.rectTransform);
             staminaFill = UiFactory.Box(stamina, "Fill", new Color(0.85f, 0.9f, 0.75f, 0.8f));
             UiFactory.Fill(staminaFill.rectTransform);
-            staminaFill.type = Image.Type.Filled;
-            staminaFill.fillMethod = Image.FillMethod.Horizontal;
+            staminaFill.rectTransform.pivot = new Vector2(0f, 0.5f); // se vacía de derecha a izquierda
 
             // Avisos
             var toastRoot = UiFactory.Node("Toast", root);
@@ -262,7 +260,7 @@ namespace Aula0.UI
             batteryLabel.transform.parent.gameObject.SetActive(has); // sin linterna no hay batería que mostrar
             if (!has) return;
             float b = flash.Battery;
-            batteryFill.fillAmount = b / 100f;
+            SetBar(batteryFill, b / 100f);
             batteryLabel.text = "LINTERNA " + Mathf.CeilToInt(b) + $"%   [{PlayerInput.FlashlightLabel}]";
 
             Color c = b > 40f ? Color.white : b > 15f ? new Color(1f, 0.9f, 0.35f) : Color.Lerp(new Color(0.9f, 0.1f, 0.1f), Color.white, Mathf.Sin(Time.unscaledTime * 12f) > 0f ? 0.1f : 0f);
@@ -270,11 +268,20 @@ namespace Aula0.UI
             batteryLabel.color = flash.IsOn ? UiFactory.Ink : UiFactory.Dim;
         }
 
+        /// <summary>Largo de una barra: el borde derecho del relleno se mueve entre 0 y 1 del ancho del fondo.</summary>
+        static void SetBar(Image fill, float amount)
+        {
+            var rt = fill.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = new Vector2(Mathf.Clamp01(amount), 1f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
         void UpdateStamina(PlayerRoot player)
         {
             if (player == null || player.Stamina == null) return;
             var s = player.Stamina;
-            staminaFill.fillAmount = s.Normalized;
+            SetBar(staminaFill, s.Normalized);
             float target = (s.IsRunning || s.Normalized < 0.995f) ? 1f : 0f;
             staminaGroup.alpha = Mathf.MoveTowards(staminaGroup.alpha, target, Time.unscaledDeltaTime * 3f);
             staminaFill.color = s.Exhausted ? new Color(0.9f, 0.4f, 0.3f, 0.9f) : new Color(0.85f, 0.9f, 0.75f, 0.8f);

@@ -42,6 +42,7 @@ namespace Aula0.EditorTools
                 case SerializedPropertyType.Float: p.floatValue = System.Convert.ToSingle(value); break;
                 case SerializedPropertyType.Integer: p.intValue = System.Convert.ToInt32(value); break;
                 case SerializedPropertyType.Boolean: p.boolValue = (bool)value; break;
+                case SerializedPropertyType.Vector2: p.vector2Value = (Vector2)value; break;
                 case SerializedPropertyType.Vector3: p.vector3Value = (Vector3)value; break;
                 case SerializedPropertyType.Color: p.colorValue = (Color)value; break;
                 case SerializedPropertyType.Enum: p.enumValueIndex = System.Convert.ToInt32(value); break;

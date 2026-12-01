@@ -7,7 +7,9 @@ namespace Aula0.Core
     /// Lectura centralizada de entrada (Input System): teclado + mouse y mando (gamepad) a la vez.
     /// Ningún otro script toca Keyboard/Mouse/Gamepad directamente, así el remapeo se resuelve en un solo lugar.
     /// El mando usa el esquema estándar: stick izq. mover, stick der. mirar, L3 correr, B agacharse, A interactuar,
-    /// X linterna, Y cámara, Select notas, Start pausa.
+    /// X linterna, Y cámara, Select notas, Start pausa. En el mando, L3 se PULSA una vez para correr (no hay que mantenerlo):
+    /// se deja de correr al soltar el stick, al agacharse, al volver a pulsar L3 o al agotarse el aliento. El gatillo
+    /// izquierdo sigue funcionando manteniéndolo, y en el teclado Shift se mantiene como siempre.
     /// </summary>
     public static class PlayerInput
     {
@@ -15,6 +17,8 @@ namespace Aula0.Core
 
         static bool usingGamepad;
         static int lastRefreshFrame = -1;
+        static bool sprintToggled, stickButtonWasDown;
+        static float stickIdleSince = -1f;
 
         // Se evalúa en cada actualización de entrada: una pulsación breve de un botón no se perdería entre consultas.
         // (Con "Reload Domain" desactivado el evento estático se vuelve a registrar sin duplicarse.)
@@ -23,9 +27,37 @@ namespace Aula0.Core
         {
             usingGamepad = false;
             lastRefreshFrame = -1;
+            sprintToggled = stickButtonWasDown = false;
+            stickIdleSince = -1f;
             InputSystem.onAfterUpdate -= Refresh;
             InputSystem.onAfterUpdate += Refresh;
+            InputSystem.onAfterUpdate -= UpdateSprintToggle;
+            InputSystem.onAfterUpdate += UpdateSprintToggle;
         }
+
+        /// <summary>
+        /// L3 del mando como interruptor de correr. Se detecta el flanco con estado propio (no wasPressedThisFrame), así
+        /// no importa cuántas veces se llame en el mismo fotograma.
+        /// </summary>
+        static void UpdateSprintToggle()
+        {
+            var gp = Gamepad.current;
+            if (gp == null) { sprintToggled = stickButtonWasDown = false; return; }
+            bool down = gp.leftStickButton.isPressed;
+            if (down && !stickButtonWasDown) sprintToggled = !sprintToggled;
+            stickButtonWasDown = down;
+            if (!sprintToggled) { stickIdleSince = -1f; return; }
+
+            // Soltar el stick (más de un instante) o agacharse termina la carrera.
+            bool idle = ApplyDeadzone(gp.leftStick.ReadValue()).sqrMagnitude < 0.04f;
+            if (!idle) stickIdleSince = -1f;
+            else if (stickIdleSince < 0f) stickIdleSince = Time.unscaledTime;
+            else if (Time.unscaledTime - stickIdleSince > 0.3f) sprintToggled = false;
+            if (gp.buttonEast.isPressed) sprintToggled = false;
+        }
+
+        /// <summary>Termina la carrera activada con L3 (p. ej. al agotarse el aliento).</summary>
+        public static void CancelSprint() => sprintToggled = false;
 
         /// <summary>El último dispositivo usado es un mando (para mostrar "A" en vez de "E", etc.).</summary>
         public static bool UsingGamepad
@@ -97,7 +129,7 @@ namespace Aula0.Core
         // ---------- Acciones ----------
         public static bool SprintHeld =>
             (Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed)) ||
-            (Gamepad.current != null && (Gamepad.current.leftStickButton.isPressed || Gamepad.current.leftTrigger.ReadValue() > 0.5f));
+            (Gamepad.current != null && (sprintToggled || Gamepad.current.leftTrigger.ReadValue() > 0.5f));
 
         public static bool CrouchHeld =>
             (Keyboard.current != null && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed)) ||

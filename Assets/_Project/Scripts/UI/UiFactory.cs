@@ -128,7 +128,7 @@ namespace Aula0.UI
             colors.normalColor = Color.white;
             colors.highlightedColor = new Color(1.6f, 1.7f, 1.2f, 1f);
             colors.pressedColor = new Color(0.7f, 0.75f, 0.5f, 1f);
-            colors.selectedColor = Color.white;
+            colors.selectedColor = colors.highlightedColor; // con el mando se navega por selección: debe verse igual que el mouse encima
             colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.6f);
             btn.colors = colors;
             btn.onClick.AddListener(onClick);
@@ -141,6 +141,7 @@ namespace Aula0.UI
 
             var text = Label(rt, "Label", label.ToUpperInvariant(), fontSize, TextAnchor.MiddleCenter, Ink, Face.Ui);
             Fill(text.rectTransform);
+            rt.gameObject.AddComponent<ButtonSelectFx>().Setup(btn, text, edge);
             return btn;
         }
 
@@ -207,6 +208,9 @@ namespace Aula0.UI
             slider.fillRect = fill.rectTransform;
             slider.handleRect = handle.rectTransform;
             slider.targetGraphic = handle;
+            var sc = slider.colors;
+            sc.highlightedColor = sc.selectedColor = new Color(Accent.r / Ink.r, Accent.g / Ink.g, Accent.b / Ink.b, 1f); // la manija toma el color de acento al seleccionarla
+            slider.colors = sc;
             slider.direction = Slider.Direction.LeftToRight;
             slider.minValue = min;
             slider.maxValue = max;
@@ -243,6 +247,43 @@ namespace Aula0.UI
             var go = new GameObject("EventSystem", typeof(EventSystem));
             var module = go.AddComponent<InputSystemUIInputModule>();
             module.AssignDefaultActions();
+        }
+    }
+
+    /// <summary>
+    /// Indicador de selección de <see cref="UiFactory.MakeButton"/>: al elegirlo con el mando (o pasar el mouse) el borde de
+    /// acento se ensancha y se enciende, y el texto toma el color de acento.
+    /// </summary>
+    public class ButtonSelectFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
+    {
+        Button button;
+        Text label;
+        Image edge;
+        bool hover, selected;
+        float t;
+
+        public void Setup(Button b, Text l, Image edgeImage) { button = b; label = l; edge = edgeImage; }
+
+        public void OnPointerEnter(PointerEventData e) { if (button != null && button.interactable) hover = true; }
+        public void OnPointerExit(PointerEventData e) => hover = false;
+        public void OnSelect(BaseEventData e) => selected = true;
+        public void OnDeselect(BaseEventData e) => selected = false;
+        void OnDisable() { hover = selected = false; t = 0f; Apply(); }
+
+        void Update()
+        {
+            bool on = (hover || selected) && button != null && button.interactable;
+            t = Mathf.MoveTowards(t, on ? 1f : 0f, Time.unscaledDeltaTime * 9f);
+            Apply();
+        }
+
+        void Apply()
+        {
+            if (edge == null || label == null) return;
+            edge.rectTransform.offsetMax = new Vector2(Mathf.Lerp(4f, 12f, t), 0f);
+            var c = UiFactory.Accent;
+            edge.color = new Color(c.r, c.g, c.b, Mathf.Lerp(0.85f, 1f, t));
+            label.color = Color.Lerp(UiFactory.Ink, c, t);
         }
     }
 

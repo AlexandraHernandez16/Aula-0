@@ -68,10 +68,11 @@
 | RF-22 | Navegación con NavMesh y rutas por waypoints con variación aleatoria | MVP | ✅ (`LevelNavMesh`, `PatrolRoute`). Cada escena necesita su NavMesh horneado |
 | RF-23 | Si el jugador se esconde a tiempo, el profesor pierde el rastro y vuelve a patrullar | MVP | ✅ |
 | RF-24 | Parámetros de IA ajustables **por nivel** sin tocar código (velocidad, radio de detección, sensibilidad al ruido) | MVP | ✅ (`EnemyDefinition` como ScriptableObject; hoy solo existe `Enemy_ProfesorHostil_Nivel1`) |
-| RF-25 | Profesor **inofensivo**: patrulla/permanece en ruta, ignora al jugador por completo, animación de rutina opcional; visualmente casi idéntico al hostil | MVP | ⬜ (no hay ningún componente ni prefab) |
-| RF-26 | Diferencia visual sutil pero aprendible entre hostil e inofensivo (postura, ritmo de paso o un detalle de vestuario); sin indicador en HUD | MVP | ⬜ |
+| RF-25 | Profesor **inofensivo**: patrulla/permanece en ruta, ignora al jugador por completo, animación de rutina opcional; visualmente casi idéntico al hostil | MVP | 🟡 `HarmlessTeacherAI` + `Teacher_Harmless.prefab` compartido, usado en los niveles 3 y 5 (verificado con la prueba de flujo del Nivel 3); falta en el Nivel 2 |
+| RF-26 | Diferencia visual sutil pero aprendible entre hostil e inofensivo (postura, ritmo de paso o un detalle de vestuario); sin indicador en HUD | MVP | 🟡 suéter distinto (`M_TeacherSweaterHarmless`) y, en el Nivel 3, andar calmado y sin tics (ajustes de `TeacherVisual` en la instancia) |
 | RF-27 | Profesor Principal (jefe): más grande y distorsionado, conoce la posición aproximada del jugador, secuencia de sigilo guiado, solo en el Nivel 10 | MVP | ⬜ |
 | RF-28 | Pasos de profesores distorsionados y direccionales (hostil) vs regulares (inofensivo) | MVP | 🟡 (existe `step_teacher_*`; falta la variante regular) |
+| RF-29 | **Guardia de seguridad corrompido** (solo Nivel 7): enemigo propio del estacionamiento con la misma IA del profesor hostil (`TeacherAI` + `EnemyDefinition` propio, más rápido: Fase 3), modelo y animación propios (`GuardVisual`: cojera, brazos larguísimos, espasmos, linterna moribunda), radio que lo manda a revisar zonas *aproximadas* cerca del jugador (`GuardRadioSweep`) y **screamer** al capturar (`GuardScreamer`, solo presentación). 2 guardias inofensivos con el mismo modelo (diferencia sutil: sin espasmos, linterna estable). **Δ GDD** §7/§12: ver §10 #17 | — | ✅ (`Level07Builder`; prueba de flujo del Nivel 7) |
 
 ### 3.4 Misiones, niveles y progreso
 
@@ -82,7 +83,7 @@
 | RF-32 | Objetivo disparado antes de tiempo se difiere hasta que los anteriores terminen (sin softlocks) | MVP | ✅ |
 | RF-33 | Contador de progreso del nivel (p. ej. 2/3) nunca excede el total ni baja de 0, y se reinicia con el nivel | MVP | ✅ |
 | RF-34 | Escalado de profesores por nivel según la tabla de §5 | MVP | 🟡 `teacherCount` se guarda en `LevelDefinition` pero **ningún código lo lee**; cada escena coloca sus profesores a mano |
-| RF-35 | 10 niveles temáticos según la tabla de §5, 5–8 min cada uno | MVP | 🟡 niveles 1 (Biblioteca) y 2 (Docencia 1) listos; 3–10 pendientes |
+| RF-35 | 10 niveles temáticos según la tabla de §5, 5–8 min cada uno | MVP | 🟡 niveles 1 (Biblioteca), 2 (Docencia 1) y 4 (Cafetería) listos en develop/esta rama; 3 en su PR; resto pendientes |
 | RF-36 | Notas opcionales de estudiantes que amplían el lore | Deseable | ✅ (4 notas en el Nivel 1) |
 | RF-37 | Eventos scripted no letales (sustos ambientales) | Deseable | 🟡 (`UnseenMover`, `UnseenTurner`, `FlickerLight`, `GhostPaper`) |
 
@@ -95,9 +96,10 @@
 | RF-42 | Quedarse sin batería en oscuridad total prolongada deja al jugador vulnerable | MVP | 🟡 por verificar (parpadeo de linterna a 0 % existe) |
 | RF-43 | **Inventario entre niveles:** los objetos clave obtenidos (cámara, linterna, hoja de no adeudo) se conservan al pasar de nivel | MVP | ✅ (`SaveData.items`, `PlayerInventory`; las firmas del nivel no se conservan) |
 | RF-45 | **Dificultad** al empezar partida: *Fácil* = cámara+linterna+hoja · *Medio* = solo cámara (con ella los otros dos brillan) · *Difícil* = nada, buscar los tres. Se elige en «Nueva partida» y se guarda | MVP | ✅ (`Difficulty`, `MainMenuController`). **Δ GDD**: el GDD §20 no tenía selector en el MVP |
-| RF-46 | **Bucle de la biblioteca (hub):** con el equipo reunido, cualquier puerta se cierra sola y lleva al siguiente nivel; al terminar un nivel se vuelve a la biblioteca, en la zona de recepción, y cualquier puerta lleva al siguiente | MVP | ✅ niveles 1→2→(3 pendiente). **Δ GDD**: el GDD describe avance lineal directo |
+| RF-46 | **Bucle de la biblioteca (hub):** con el equipo reunido, cualquier puerta se cierra sola y lleva al siguiente nivel; al terminar un nivel se vuelve a la biblioteca, en la zona de recepción, y cualquier puerta lleva al siguiente | MVP | ✅ niveles 1–7 y 10 disponibles; salta los niveles 8–9 mientras no estén construidos. **Δ GDD**: el GDD describe avance lineal directo |
 | RF-48 | **Guía de salida en el Nivel 2:** al reunir las firmas aparecen señales verdes luminosas de «SALIDA» con flecha (14, repartidas por pasillos y conectores) que llevan hasta el salón de inicio, y una sobre su puerta. Sin mapa ni brújula (diegético) | MVP | ✅ (`Level02Builder.BuildExitGuide`, activadas por `ObjectiveGate`) |
 | RF-47 | Nivel 2 «Docencia 1»: pasillos y salones como las fotos de referencia (baldosa beige, columnas de terracota, banda de vidrio, ladrillo amarillo, pupitres con paleta), 2 profesores hostiles que persiguen, escondites, 2 firmas al azar (pared, suelo o mesa) que brillan con la cámara, distorsiones tipo Backrooms | MVP | ✅ (`Level02Builder`) |
+| RF-49 | Nivel 7 «Estacionamiento infinito»: estacionamiento **sin bordes, generado por bloques alrededor del jugador y distinto en cada visita** (`ParkingWorld`: semilla por visita, bloques deterministas, reserva de objetos, NavMesh y luces en tiempo real), congelado en la hora azul (cielo, niebla baja, halos que atraviesan la niebla); zonas normales, escasas y anómalas (autos hundidos, flotando, cortados, sin ruedas, de pie…), alamedas y calles que no terminan, y piezas especiales al azar (plaza con la fuente de la UTEZ y sus estructuras rojas, fuente seca, hundida y desplazada, objetos transportados, acceso con muros de piedra y rojos); assets basados en fotos de los estacionamientos de la UTEZ (luminarias LED y faroles de globo, palmeras encaladas, árboles de hoja ancha, motos, guarniciones amarillas, barreras naranjas) además de la pieza de inicio (puerta de Docencia 1, fuente incompleta); **4 firmas que aparecen una a la vez** a 45-75 m (brillan con la cámara a través de la niebla); escondites bajo camionetas altas; al reunirlas, **la salida aparece lejos** y los **faros de los autos se encienden por delante del jugador** a lo largo de la ruta (diegético, sin mapa) hasta la avenida, la caseta y la pluma; salida a la biblioteca | — | ✅ construido y verificado con su prueba de flujo y la validación de 6 semillas (falta jugarlo a mano para balance y rendimiento en una build) |
 | RF-44 | Modo Historia (sin captura) y modo Hardcore (sin checkpoint) | Deseable / Extra | ⬜ |
 
 ### 3.6 UI, HUD y flujo de pantallas
@@ -145,16 +147,34 @@ Tabla consolidada del GDD §7, §9 y §20, contrastada con `DataAssetBuilder`. L
 |---|---|---|---|---|---|---|
 | 1 | Biblioteca / Centro de información | Estanterías con libros de materias inexistentes; pasillos angostos | 1 hostil, patrullaje lento | **0** (Δ GDD) | 1 | ✅ jugable (hub) |
 | 2 | Docencia 1 | Salones numerados sin lógica (205→340), fluorescentes parpadeantes | 2 (+1 inofensivo) | 2 (**ambos hostiles**: el inofensivo aún no existe, Δ GDD) | 1 | ✅ jugable |
-| 3 | Docencia 4 | Variación del ala A; primer nivel con inofensivo + hostil | 3 | 3 | 1 | ⬜ |
-| 4 | Cafetería | Mesas y sillas casi normales; cocina industrial con sonidos intermitentes | 4 | 4 | 2 | ⬜ |
+| 3 | Docencia 4 | Réplica del edificio real (2 plantas, pasillo único, escalera en U con ventanal al bosque, salas de cómputo, auditorio, sala de internet, Soporte técnico con cancel de vidrio, baños, «salida» falsa al oeste); misión: apagar 12 monitores elegidos al azar (brillan con la cámara) → breaker (apagón y chispazo que atrae a los hostiles) → salida trabada hasta entonces | 3 (2 hostiles + 1 inofensivo) | 3 | 1 | ✅ construido y prueba de flujo en verde (falta jugarlo a mano para balance) |
+| 4 | Cafetería | Cafetería «El Balcón» (con el acomodo del plano del equipo): plataforma elevada, 12 mesas largas, barra en L, cocina y cocina industrial; misión «cuenta pendiente»: apagar 5 equipos ruidosos (su ruido atrae a los hostiles) → juntar 4 tickets al azar → pagarlos en la caja (sello de la hoja de no adeudo) → salir por el acceso | 4 (3 hostiles + 1 inofensivo) | 4 | 2 | ✅ construido y prueba de flujo en verde (falta jugarlo a mano para balance) |
 | 5 | CECADEC | Máquinas y computadoras que se encienden solas; monitores con código ajeno | 5 | 5 | 2 | ⬜ |
-| 6 | Rectoría (**checkpoint**) | Oficinas silenciosas; documentos y fotos que cambian al no mirarlos | 5 | 5 | 2 | ⬜ |
-| 7 | Estacionamiento infinito | Espacio abierto, autos ajenos, niebla baja; profesores más rápidos | 6 | 6 | 3 | ⬜ |
+| 6 | Rectoría (**checkpoint**) | Oficinas silenciosas; documentos y fotos que cambian al no mirarlos | **1** (decisión del equipo; ver §10 #20) | **1** | 2 | 🟡 construido; falta validar en Unity |
+| 7 | Estacionamiento infinito | Espacio abierto, autos ajenos, niebla baja; profesores más rápidos | 6 | **3**: 1 guardia hostil + 2 guardias inofensivos (Δ GDD, ver §10 #17) | 3 | ✅ construido (`Level07Builder`, mundo infinito generado por bloques, distinto en cada visita; decisión del equipo 2026-11-24, ver §10 #19) y prueba de flujo; falta jugarlo a mano para balance |
 | 8 | Salas de cómputo | Monitores con código ajeno; ruido eléctrico; profesores reaccionan a ruido leve | 7 | 7 | 3 | ⬜ |
 | 9 | Auditorio | El profesor principal «da clase» a butacas vacías; rutas alternativas | 8 | 8 | 3 | ⬜ |
-| 10 | CDS | Estaciones de desarrollo con código que se modifica solo; confrontación final | 9–10 (incluye jefe) | 10 | 4 | ⬜ |
+| 10 | CDS | Estaciones de desarrollo con código que se modifica solo; confrontación final | 9–10 (incluye jefe) | **1** (Δ GDD §7, decisión del equipo 2026-11-12: con 10 docentes era injugable) | 4 | 🟡 jugable (`Level10Builder`, layout basado en croquis reales del CDS; ver §5.1) |
 
 > El Nivel 1 en código es un **espacio seguro / punto de encuentro**: su misión es reunir la cámara, la linterna y la hoja de no adeudo antes de abrir ninguna puerta. Es una decisión del equipo que reemplaza el «1 profesor hostil» del GDD.
+
+### 5.1 Estado de desarrollo (diciembre 2026)
+
+El plan es desarrollar los niveles desde el Nivel 2, pero algunos se construyeron fuera de orden. El Nivel 10 (CDS) es una excepción planeada: se adelantó a los niveles 3–9 a partir de los croquis reales del CDS y fija la victoria final y la confrontación con el Profesor Principal (GDD §13 Fase 4). El Nivel 7 también está construido antes que el Nivel 6.
+
+Estado al 2026-12-01:
+
+- **Nivel 1** (Biblioteca / hub) — ✅ jugable.
+- **Nivel 2** (Docencia 1) — ✅ jugable.
+- **Nivel 3** (Docencia 4) — ✅ construido y prueba de flujo en verde; falta balance manual.
+- **Nivel 4** (Cafetería) — ✅ construido y prueba de flujo en verde; falta balance manual.
+- **Nivel 5** (CECADEC) — ✅ construido.
+- **Nivel 6** (Rectoría/checkpoint) — 🟡 escena y misión construidas; falta validar en Unity.
+- **Nivel 7** (Estacionamiento infinito) — ✅ construido y prueba de flujo; falta balance manual.
+- **Niveles 8 y 9** (Salas de cómputo y Auditorio) — ⬜ pendientes.
+- **Nivel 10** (CDS) — 🟡 construido con `Level10Builder`: 9 profesores hostiles y 1 Profesor Principal patrullan el pasillo central. Victoria al cruzar la puerta oculta tras la pared de cumpleaños.
+
+La biblioteca avanza al siguiente nivel disponible en el catálogo; los niveles aún no construidos no deben describirse como si el Nivel 7 faltara.
 
 ### Definición de «nivel terminado» (aplica a cada uno de los 10)
 
@@ -226,7 +246,7 @@ Estas inconsistencias están **en el GDD**, no en el código. Conviene resolverl
 | # | Tema | Qué dice el GDD | Sugerencia |
 |---|---|---|---|
 | 1 | **Cuántos niveles son MVP** | §25: «4 niveles jugables completos (Aulas, Laboratorios, Estacionamiento, CDS)». §10 y §30: «los 10 niveles del MVP». §28 propone priorizar 1, 6 y 10. §17: «Nivel 1 → 2 → 3 → 4» | Definir un **MVP de corte** (p. ej. 1, 6 y 10 + los que alcancen) y tratar el resto como completar la experiencia. Los 4 nombres de §25 no coinciden con la tabla de §9 |
-| 2 | **Nivel final** | §9: Nivel 9 Auditorio es «nivel final con la confrontación y la salida real»; Nivel 10 es CDS. §13: «llegar a la salida del Auditorio» pero el jefe está en el Nivel 10. §6/§30: salida real en el CDS | Confirmar que la confrontación y la salida real ocurren en el Nivel 10 (CDS) |
+| 2 | **Nivel final** | §9: Nivel 9 Auditorio es «nivel final con la confrontación y la salida real»; Nivel 10 es CDS. §13: «llegar a la salida del Auditorio» pero el jefe está en el Nivel 10. §6/§30: salida real en el CDS | **Decidido (2026-11-10):** la confrontación con el Profesor Principal y la salida real del juego ocurren en el **Nivel 10 (CDS)**. El Nivel 9 (Auditorio) es antesala sin jefe. Reflejar en GDD §9 y §13 |
 | 3 | **Nombre de áreas en la tabla de profesores** | §7, Nivel 4 dice «espacios más abiertos (estacionamiento)» pero el Nivel 4 es Cafetería y el estacionamiento es el 7 | Corregir la nota del Nivel 4 en §7 |
 | 4 | **Ruido de máquinas** | §20 dice que el Nivel 4 introduce ruido de máquinas; en §9 las máquinas están en CECADEC (5) y las salas de cómputo (8) | Decidir en cuál nivel entra |
 | 5 | **Checkpoints** | §6, §7, §10: el **único** checkpoint real es el Nivel 6. §26: «un checkpoint al inicio de cada nivel y 1–2 intermedios por nivel» | Aclarar: ¿checkpoint de *guardado* (progreso) vs checkpoint de *reinicio tras captura*? El código implementa solo el segundo |
@@ -241,6 +261,10 @@ Estas inconsistencias están **en el GDD**, no en el código. Conviene resolverl
 | 14 | **Bucle de regreso a la biblioteca** | El GDD describe avance lineal 1→2→3… sin volver atrás | **Decidido (implementado):** cada nivel termina devolviendo al jugador a la recepción de la biblioteca; desde ahí, cualquier puerta lleva al siguiente. Confirmar que se mantiene en los niveles 3–10 y en el checkpoint del Nivel 6 |
 | 15 | **Dificultad** | GDD §20: sin selector en el MVP; «Historia» y «Hardcore» como extras | **Decidido (implementado):** Fácil/Medio/Difícil que solo cambian el equipo inicial. Definir si la dificultad debe afectar también a los profesores en niveles posteriores y cómo se relaciona con los modos Historia/Hardcore |
 | 16 | **Profesores del Nivel 2** | §7: 2 profesores = 1 hostil + 1 inofensivo | Hoy son 2 **hostiles** (el inofensivo no existe). Cuando exista (RF-25), sustituir uno |
+| 17 | **Enemigos del Nivel 7** | §7: 6 profesores (hostiles e inofensivos, más rápidos). §11-§12: los enemigos son profesores | **Decidido (2026-11-23):** en el estacionamiento el enemigo es un **guardia de seguridad corrompido** (1 hostil) y hay **2 guardias inofensivos** casi idénticos; total 3. Conserva la duda hostil/inofensivo del GDD con la identidad propia del nivel. Su captura muestra un screamer: es un único susto en el momento de perder (no contradice «sin jumpscares constantes», §2). Reflejar en GDD §7 y §12 si el equipo lo confirma |
+| 19 | **Nivel 7 infinito y distinto en cada visita** | §9: «estacionamiento infinito» (no precisa si es literal). La primera versión era un mapa fijo cercado de 160×120 m | **Decidido (2026-11-24):** infinito de verdad: se genera por bloques alrededor del jugador con una semilla nueva en cada visita (las piezas especiales aparecen al azar) y las firmas aparecen **una a la vez** cerca del jugador; con la última, la salida aparece lejos y los faros guían hasta ella. Luz en tiempo real (sin lightmaps) |
+| 18 | **Checkpoint del Nivel 6** | §6: después del Nivel 6 la captura reinicia en el checkpoint | El Nivel 6 ya tiene escena y está habilitado en Build Settings. `SaveSystem.SetCurrentLevel` marca el checkpoint al entrar a cualquier nivel ≥ 6; la carga del reinicio desde Rectoría debe confirmarse al probar el flujo en Unity |
+| 20 | **Cantidad de profesores en Rectoría** | §7 especificaba 5 profesores para el Nivel 6 | **Decidido por el equipo (2026-12-01):** Rectoría tiene 1 profesor hostil. El GDD §7 y `LevelDefinition.teacherCount` reflejan la decisión; `Level06Builder` también configura 1 |
 
 ## 11. Anexo: trazabilidad GDD → PRD
 
