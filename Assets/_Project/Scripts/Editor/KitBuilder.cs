@@ -692,7 +692,7 @@ Part(root.transform, "Split", new Vector3(0.4f, 0.02f, 0.012f), "M_Dark", new Ve
             return Save(root, PlayerFolder, 0, false);
         }
 
-        // ---------- Profesor hostil (modelo provisional low-poly, ~2.35 m, proporciones distorsionadas) ----------
+        // ---------- Profesor hostil (low-poly, ~2.4 m, encorvado y con brazos larguísimos; el modelo está en TeacherModelBuilder) ----------
         static GameObject Teacher()
         {
             var root = new GameObject("Teacher_Hostile");
@@ -703,38 +703,14 @@ Part(root.transform, "Split", new Vector3(0.4f, 0.02f, 0.012f), "M_Dark", new Ve
             var visual = Empty("Visual");
             visual.transform.SetParent(root.transform, false);
 
-            var legL = Pivot(visual.transform, "LegL", new Vector3(-0.1f, 1.0f, 0));
-            var legR = Pivot(visual.transform, "LegR", new Vector3(0.1f, 1.0f, 0));
-            foreach (var leg in new[] { legL, legR })
-            {
-                Part(leg, "Leg", new Vector3(0.14f, 0.95f, 0.16f), "M_TeacherPants", new Vector3(0, -1.0f, 0));
-                Part(leg, "Shoe", new Vector3(0.15f, 0.07f, 0.28f), "M_Dark", new Vector3(0, -1.0f, 0.05f));
-            }
-
-            var torso = Pivot(visual.transform, "Torso", new Vector3(0, 1.0f, 0));
-            Part(torso, "Chest", new Vector3(0.42f, 0.85f, 0.22f), "M_TeacherSweater", Vector3.zero);
-            Part(torso, "Collar", new Vector3(0.2f, 0.06f, 0.2f), "M_TeacherShirt", new Vector3(0, 0.83f, 0));
-
-            var armL = Pivot(torso, "ArmL", new Vector3(-0.28f, 0.8f, 0));
-            var armR = Pivot(torso, "ArmR", new Vector3(0.28f, 0.8f, 0));
-            foreach (var arm in new[] { armL, armR })
-            {
-                Part(arm, "Arm", new Vector3(0.08f, 1.15f, 0.08f), "M_TeacherSweater", new Vector3(0, -1.15f, 0));
-                Part(arm, "Hand", new Vector3(0.09f, 0.2f, 0.06f), "M_TeacherSkin", new Vector3(0, -1.35f, 0));
-            }
-
-            var neck = Pivot(torso, "Neck", new Vector3(0, 0.85f, 0));
-            Part(neck, "NeckMesh", new Vector3(0.08f, 0.3f, 0.08f), "M_TeacherSkin", Vector3.zero);
-            Part(neck, "Head", new Vector3(0.17f, 0.26f, 0.2f), "M_TeacherSkin", new Vector3(0, 0.3f, 0));
+            // Aspecto según la imagen de referencia (ver TeacherModelBuilder): conserva los pivotes que usa TeacherVisual.
+            var rig = TeacherModelBuilder.Build(visual.transform, TeacherVariant.Hostile);
 
             var eyes = Empty("Eyes");
             eyes.transform.SetParent(root.transform, false);
-            eyes.transform.localPosition = new Vector3(0, 2.2f, 0.12f);
 
             var tv = visual.AddComponent<TeacherVisual>();
-            EdUtil.Set(tv, "leftArm", armL); EdUtil.Set(tv, "rightArm", armR);
-            EdUtil.Set(tv, "leftLeg", legL); EdUtil.Set(tv, "rightLeg", legR);
-            EdUtil.Set(tv, "neck", neck); EdUtil.Set(tv, "torso", torso);
+            TeacherModelBuilder.Configure(root.transform, tv, rig, TeacherVariant.Hostile);
 
             var ai = root.AddComponent<TeacherAI>();
             EdUtil.Set(ai, "eyes", eyes.transform);

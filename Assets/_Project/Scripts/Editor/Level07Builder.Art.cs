@@ -395,7 +395,8 @@ namespace Aula0.EditorTools
             // Guardia corrompido.
             Lit("M_L07_GuardShirt", new Color(0.07f, 0.09f, 0.16f), 0.18f);
             Lit("M_L07_GuardPants", new Color(0.035f, 0.035f, 0.045f), 0.15f);
-            Lit("M_L07_GuardSkin", new Color(0.33f, 0.35f, 0.38f), 0.45f);
+            Lit("M_L07_GuardSkin", new Color(0.36f, 0.39f, 0.34f), 0.2f);
+            Lit("M_L07_GuardTeeth", new Color(0.62f, 0.58f, 0.42f), 0.2f);
             Lit("M_L07_GuardBlack", new Color(0.015f, 0.015f, 0.018f), 0.45f);
             Lit("M_L07_GuardBadge", new Color(0.62f, 0.5f, 0.22f), 0.7f, 0.9f);
             Lit("M_L07_GuardPatch", new Color(0.55f, 0.55f, 0.5f), 0.2f);
