@@ -25,4 +25,4 @@ MonoBehaviour:
   returnYaw: 0
   briefingIntro: "Recoge tu expediente en el Archivo y s\xE9llalo en Secretar\xEDa. Un profesor vigila la Rector\xEDa: esc\xF3ndete si te ve."
   briefingTips: 
-  completionMessage: "Tu expediente qued\xF3 sellado. La biblioteca te espera: cualquier puerta lleva al Nivel 7, que todav\xEDa no est\xE1 disponible.\n\nAqu\xED termina esta parte de la demostraci\xF3n."
+  completionMessage: "Tu expediente qued\xF3 sellado. La biblioteca te espera: cualquier puerta lleva al Nivel 7."
