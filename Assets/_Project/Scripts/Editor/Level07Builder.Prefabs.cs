@@ -291,67 +291,23 @@ namespace Aula0.EditorTools
             Material shirt = M("M_L07_GuardShirt"), pants = M("M_L07_GuardPants"), skin = M("M_L07_GuardSkin"), black = M("M_L07_GuardBlack");
             Material badge = M("M_L07_GuardBadge"), patch = M("M_L07_GuardPatch"), rot = M("M_L07_GuardRot");
 
-            var hips = Pivot(v, "Hips", new Vector3(0f, 1.12f, 0f));
-            Part(hips, "Belt", black, mb => { mb.Box(0, new Vector3(0, 0, 0), new Vector3(0.42f, 0.12f, 0.26f)); mb.Box(0, new Vector3(-0.23f, -0.1f, 0.02f), new Vector3(0.07f, 0.18f, 0.1f)); });
-            Part(hips, "Buckle", badge, mb => mb.Box(0, new Vector3(0, 0, 0.135f), new Vector3(0.07f, 0.05f, 0.01f)));
-            Part(hips, "Radio", black, mb => { mb.Box(0, new Vector3(0.2f, -0.01f, -0.13f), new Vector3(0.08f, 0.14f, 0.05f)); mb.Cylinder(0, new Vector3(0.22f, 0.06f, -0.13f), new Vector3(0.22f, 0.24f, -0.13f), 0.008f, 0.006f, 5); });
-            var led = Part(hips, "RadioLed", M("M_L07_GuardLed"), mb => mb.Box(0, new Vector3(0.2f, 0.05f, -0.105f), new Vector3(0.015f, 0.015f, 0.006f)), false);
+            // Mismo cuerpo que los profesores (TeacherModelBuilder: alto, flaco y encorvado, garras, lentes, ojos blancos) con el
+            // uniforme del guardia: camisa y pantalón del uniforme, botas, sin corbata ni pelo (lleva gorra).
+            var variant = hostile ? TeacherVariant.Hostile : TeacherVariant.Harmless;
+            var bodyOpts = new TeacherModelBuilder.BodyOptions { shirt = shirt, pants = pants, shoe = black, badge = badge, tie = false, hair = false, glow = false, vest = false };
+            var body = TeacherModelBuilder.BuildBody(v, variant, bodyOpts);
+            TeacherModelBuilder.BakePose(body, variant);
+            var hips = body.hips; var torso = body.torso;
+            var legL = body.legL; var legR = body.legR; var shinL = body.kneeL; var shinR = body.kneeR;
+            var armL = body.armL; var armR = body.armR; var foreL = body.foreL; var foreR = body.foreR;
 
-            Transform LegChain(float side, out Transform shin)
-            {
-                var leg = Pivot(hips, side < 0 ? "LegL" : "LegR", new Vector3(side * 0.11f, -0.04f, 0f));
-                Part(leg, "Thigh" + (side < 0 ? "L" : "R"), pants, mb => mb.Taper(0, new Vector3(0, -0.56f, 0), 0.13f, 0.14f, 0.17f, 0.18f, 0.56f, Quaternion.identity));
-                shin = Pivot(leg, side < 0 ? "ShinL" : "ShinR", new Vector3(0f, -0.56f, 0f));
-                Part(shin, "Shin" + (side < 0 ? "L" : "R"), pants, mb => mb.Taper(0, new Vector3(0, -0.48f, 0), 0.1f, 0.11f, 0.13f, 0.14f, 0.48f, Quaternion.identity));
-                Part(shin, "Boot" + (side < 0 ? "L" : "R"), black, mb => mb.Box(0, new Vector3(0, -0.46f, 0.05f), new Vector3(0.13f, 0.1f, 0.29f)));
-                return leg;
-            }
-            var legL = LegChain(-1f, out var shinL);
-            var legR = LegChain(1f, out var shinR);
-
-            var torso = Pivot(hips, "Torso", new Vector3(0f, 0.06f, 0f));
-            Part(torso, "Chest", shirt, mb =>
-            {
-                mb.Taper(0, Vector3.zero, 0.36f, 0.22f, 0.52f, 0.26f, 0.7f, Quaternion.identity);
-                mb.Box(0, new Vector3(0.03f, 0.71f, 0f), new Vector3(0.3f, 0.06f, 0.2f), Quaternion.Euler(0, 0, -6f)); // hombros desparejos
-                mb.Box(0, new Vector3(0.04f, 0.56f, -0.13f), new Vector3(0.4f, 0.28f, 0.16f), Quaternion.Euler(-22f, 0, 8f));  // joroba
-            });
-            Part(torso, "Badge", badge, mb => mb.Box(0, new Vector3(-0.12f, 0.5f, 0.135f), new Vector3(0.07f, 0.08f, 0.012f)));
-            Part(torso, "Patches", patch, mb => { mb.Box(0, new Vector3(-0.27f, 0.6f, 0f), new Vector3(0.04f, 0.1f, 0.09f)); mb.Box(0, new Vector3(0.27f, 0.6f, 0f), new Vector3(0.04f, 0.1f, 0.09f)); mb.Box(0, new Vector3(0.12f, 0.48f, 0.134f), new Vector3(0.1f, 0.025f, 0.01f)); });
-            Part(torso, "Rot", rot, mb =>
-            {
-                // Manchas negras brillantes: el uniforme se está pudriendo desde dentro.
-                mb.Box(0, new Vector3(0.08f, 0.25f, 0.125f), new Vector3(0.14f, 0.18f, 0.01f), Quaternion.Euler(0, 0, 18f));
-                mb.Box(0, new Vector3(-0.15f, 0.12f, 0.115f), new Vector3(0.08f, 0.09f, 0.01f));
-                mb.Box(0, new Vector3(0.2f, 0.55f, -0.13f), new Vector3(0.12f, 0.2f, 0.01f));
-                mb.Box(0, new Vector3(-0.05f, 0.4f, -0.125f), new Vector3(0.1f, 0.12f, 0.01f));
-            });
-
-            Transform ArmChain(float side, out Transform fore, bool flashlightHand)
-            {
-                string sfx = side < 0 ? "L" : "R";
-                var arm = Pivot(torso, "Arm" + sfx, new Vector3(side * 0.29f, side < 0 ? 0.68f : 0.64f, 0f));
-                Part(arm, "UpperArm" + sfx, shirt, mb => mb.Taper(0, new Vector3(0, -0.52f, 0), 0.08f, 0.08f, 0.115f, 0.115f, 0.52f, Quaternion.identity));
-                fore = Pivot(arm, "ForeArm" + sfx, new Vector3(0f, -0.52f, 0f));
-                Part(fore, "Sleeve" + sfx, shirt, mb => mb.Taper(0, new Vector3(0, -0.12f, 0), 0.09f, 0.09f, 0.085f, 0.085f, 0.12f, Quaternion.identity));
-                Part(fore, "ForeArmSkin" + sfx, skin, mb =>
-                {
-                    mb.Taper(0, new Vector3(0, -0.68f, 0), 0.045f, 0.045f, 0.065f, 0.065f, 0.58f, Quaternion.identity);
-                    mb.Box(0, new Vector3(0, -0.74f, 0f), new Vector3(0.085f, 0.12f, 0.04f));
-                    if (!flashlightHand)
-                        for (int f = 0; f < 4; f++)
-                        {
-                            float fx = -0.03f + f * 0.02f;
-                            mb.Box(0, new Vector3(fx, -0.9f - (f % 2) * 0.02f, 0.01f + f * 0.004f), new Vector3(0.016f, 0.24f, 0.016f), Quaternion.Euler(-8f - f * 3f, 0, 0));
-                        }
-                });
-                return arm;
-            }
-            var armL = ArmChain(-1f, out var foreL, false);
-            var armR = ArmChain(1f, out var foreR, true);
+            Part(hips, "Belt", black, mb => { mb.Box(0, new Vector3(0, 0, 0), new Vector3(0.34f, 0.12f, 0.22f)); mb.Box(0, new Vector3(-0.19f, -0.1f, 0.02f), new Vector3(0.07f, 0.18f, 0.1f)); });
+            Part(hips, "Buckle", badge, mb => mb.Box(0, new Vector3(0, 0, 0.115f), new Vector3(0.07f, 0.05f, 0.01f)));
+            Part(hips, "Radio", black, mb => { mb.Box(0, new Vector3(0.17f, -0.01f, -0.11f), new Vector3(0.08f, 0.14f, 0.05f)); mb.Cylinder(0, new Vector3(0.19f, 0.06f, -0.11f), new Vector3(0.19f, 0.24f, -0.11f), 0.008f, 0.006f, 5); });
+            var led = Part(hips, "RadioLed", M("M_L07_GuardLed"), mb => mb.Box(0, new Vector3(0.17f, 0.05f, -0.085f), new Vector3(0.015f, 0.015f, 0.006f)), false);
 
             // Linterna en la mano derecha, apuntando hacia adelante y abajo.
-            var flash = Pivot(foreR, "Flashlight", new Vector3(0f, -0.78f, 0.04f));
+            var flash = Pivot(foreR, "Flashlight", new Vector3(0f, -0.82f, 0.04f));
             flash.localRotation = Quaternion.Euler(40f, 0f, 0f);
             Part(flash, "FlashBody", black, mb => mb.Cylinder(0, new Vector3(0, 0, -0.1f), new Vector3(0, 0, 0.14f), 0.024f, 0.034f, 8));
             var lens = Part(flash, "FlashLens", M("M_L07_GuardLens"), mb => mb.Cylinder(0, new Vector3(0, 0, 0.14f), new Vector3(0, 0, 0.15f), 0.033f, 0.033f, 8), false);
@@ -366,18 +322,15 @@ namespace Aula0.EditorTools
             var bmr = beamGo.GetComponent<MeshRenderer>();
             bmr.shadowCastingMode = ShadowCastingMode.Off; bmr.receiveShadows = false; bmr.lightProbeUsage = LightProbeUsage.Off;
 
-            var neck = Pivot(torso, "Neck", new Vector3(0f, 0.7f, 0.03f));
-            Part(neck, "NeckMesh", skin, mb => mb.Taper(0, Vector3.zero, 0.075f, 0.075f, 0.06f, 0.06f, 0.38f, Quaternion.identity));
-            var head = Pivot(neck, "Head", new Vector3(0f, 0.36f, 0f));
-            Part(head, "Skull", skin, mb => { mb.Taper(0, Vector3.zero, 0.15f, 0.18f, 0.17f, 0.2f, 0.27f, Quaternion.identity); mb.Box(0, new Vector3(0, 0.02f, 0.06f), new Vector3(0.13f, 0.06f, 0.1f)); });
-            Part(head, "Cap", shirt, mb => mb.Taper(0, new Vector3(0, 0.22f, 0), 0.2f, 0.23f, 0.18f, 0.21f, 0.1f, Quaternion.identity));
-            Part(head, "Brim", black, mb => mb.Box(0, new Vector3(0, 0.225f, 0.15f), new Vector3(0.2f, 0.016f, 0.12f), Quaternion.Euler(-10f, 0, 0)));
-            Part(head, "CapBadge", badge, mb => mb.Box(0, new Vector3(0, 0.285f, 0.113f), new Vector3(0.04f, 0.04f, 0.01f)));
-            Part(head, "Mouth", rot, mb => { mb.Box(0, new Vector3(0, 0.08f, 0.101f), new Vector3(0.022f, 0.16f, 0.01f)); mb.Box(0, new Vector3(0.02f, 0.03f, 0.1f), new Vector3(0.09f, 0.012f, 0.01f), Quaternion.Euler(0, 0, -20f)); });
-            Part(head, "Eyes", M("M_L07_GuardEye"), mb => { mb.Box(0, new Vector3(-0.045f, 0.17f, 0.1f), new Vector3(0.012f, 0.012f, 0.006f)); mb.Box(0, new Vector3(0.05f, 0.165f, 0.1f), new Vector3(0.01f, 0.01f, 0.006f)); }, false);
+            var neck = body.neck;
+            var head = body.head;
+            // Gorra del uniforme sobre la cabeza del modelo (por encima de los lentes y los ojos).
+            Part(head, "Cap", shirt, mb => mb.Taper(0, new Vector3(0, 0.235f, 0.035f), 0.24f, 0.26f, 0.2f, 0.22f, 0.09f, Quaternion.identity));
+            Part(head, "Brim", black, mb => mb.Box(0, new Vector3(0, 0.245f, 0.165f), new Vector3(0.21f, 0.016f, 0.12f), Quaternion.Euler(-10f, 0, 0)));
+            Part(head, "CapBadge", badge, mb => mb.Box(0, new Vector3(0, 0.29f, 0.152f), new Vector3(0.04f, 0.04f, 0.01f)));
 
             // Mira desde 2 m (la cabeza cuelga por delante del pecho): agachado tras un auto, el jugador queda cubierto.
-            var eyes = Pivot(root.transform, "Eyes", new Vector3(0f, 2.0f, 0.25f));
+            var eyes = Pivot(root.transform, "Eyes", new Vector3(0f, 2.0f, hostile ? 0.9f : 0.4f));
 
             var radioSrc = hips.gameObject.AddComponent<AudioSource>();
             radioSrc.playOnAwake = false; radioSrc.spatialBlend = 1f; radioSrc.rolloffMode = AudioRolloffMode.Linear;
@@ -392,15 +345,22 @@ namespace Aula0.EditorTools
             EdUtil.Set(gv, "radioSource", radioSrc);
             EdUtil.SetObjects(gv, "radioBursts", ClipSet("l07_radio_1", "l07_radio_2", "l07_radio_3"));
             EdUtil.Set(gv, "flashlightIntensity", hostile ? 7f : 6f);
+            // Postura encorvada del diseño nuevo: torso inclinado, cabeza colgando por delante y brazos que cuelgan a plomo.
+            EdUtil.Set(gv, "torsoLean", hostile ? 40f : 20f);
+            EdUtil.Set(gv, "neckTilt", hostile ? 20f : 8f);
+            EdUtil.Set(gv, "armRestAngle", hostile ? -34f : -18f);
+            EdUtil.Set(gv, "headRoll", hostile ? 25f : 6f);
+            EdUtil.Set(gv, "headPitchBase", hostile ? -45f : -22f);
+            EdUtil.Set(gv, "headYawBase", hostile ? 10f : 3f);
             if (!hostile)
             {
                 // Mismo modelo, andar calmado: sin espasmos, linterna estable, sin cojera marcada (diferencia sutil, GDD §12).
                 EdUtil.Set(gv, "flickeringFlashlight", false);
                 EdUtil.Set(gv, "spasmAmount", 0f);
                 EdUtil.Set(gv, "limp", 0.1f);
-                EdUtil.Set(gv, "neckTilt", 24f);
-                EdUtil.Set(gv, "headRoll", 4f);
-                EdUtil.Set(gv, "torsoLean", 8f);
+                EdUtil.Set(gv, "neckTilt", 8f);
+                EdUtil.Set(gv, "headRoll", 6f);
+                EdUtil.Set(gv, "torsoLean", 20f);
                 EdUtil.Set(gv, "radioVolume", 0.2f);
             }
 
@@ -416,6 +376,7 @@ namespace Aula0.EditorTools
                 EdUtil.Set(scr, "rig", rig);
                 EdUtil.Set(scr, "jaw", jaw);
                 EdUtil.Set(scr, "rigHead", rigHead);
+                EdUtil.Set(scr, "headTilt", 25f);   // cabeza ladeada como la criatura
                 EdUtil.Set(scr, "bodyVisual", visual);
                 EdUtil.Set(scr, "scream", Clips["l07_scream"]);
                 EdUtil.Set(scr, "staticTexture", Texs["L07_Static"]);
@@ -441,12 +402,19 @@ namespace Aula0.EditorTools
         /// punto de luz, boca desgarrada con dos filas de dientes (la mandíbula se abre de golpe) y dos manos de dedos larguísimos
         /// que entran por los lados. Iluminado desde abajo con luz fría y un contraluz rojo.
         /// </summary>
+        /// <summary>Piel de la criatura (la del profesor hostil) para la cara del susto; si no existe, la piel pálida propia del nivel.</summary>
+        static Material ScreamerSkin()
+        {
+            var tm = AssetDatabase.LoadAssetAtPath<Material>(EdUtil.Root + "/Art/Materials/Characters/M_TM_Skin.mat");
+            return tm != null ? tm : M("M_L07_ScreamerSkin");
+        }
+
         static Transform BuildScreamerRig(Transform parent, out Transform jaw, out Transform head)
         {
             var rig = new GameObject("ScreamerRig").transform;
             rig.SetParent(parent, false);
             rig.localPosition = new Vector3(0f, 1.8f, 0f);
-            Material skin = M("M_L07_ScreamerSkin"), mouth = M("M_L07_ScreamerMouth"), teeth = M("M_L07_ScreamerTeeth"), gum = M("M_L07_ScreamerGum");
+            Material skin = ScreamerSkin(), mouth = M("M_L07_ScreamerMouth"), teeth = M("M_L07_ScreamerTeeth"), gum = M("M_L07_ScreamerGum");
             Material shirt = M("M_L07_GuardShirt"), black = M("M_L07_GuardBlack"), badge = M("M_L07_GuardBadge"), rot = M("M_L07_GuardRot");
 
             head = Pivot(rig, "Head", Vector3.zero);
@@ -459,12 +427,33 @@ namespace Aula0.EditorTools
             Part(head, "RigBrim", black, mb => mb.Box(0, new Vector3(0, 0.272f, 0.19f), new Vector3(0.32f, 0.02f, 0.2f), Quaternion.Euler(-14f, 0, 0)));
             Part(head, "RigCapBadge", badge, mb => mb.Box(0, new Vector3(0, 0.35f, 0.17f), new Vector3(0.055f, 0.055f, 0.012f)));
             // Cuencas profundas y redondas, desparejas, con un punto de luz al fondo.
-            Part(head, "RigSockets", mouth, mb =>
+            Part(head, "RigSocketsDeep", mouth, mb =>
             {
-                mb.Cylinder(0, new Vector3(-0.066f, 0.095f, 0.185f), new Vector3(-0.066f, 0.095f, 0.13f), 0.042f, 0.03f, 12);
-                mb.Cylinder(0, new Vector3(0.07f, 0.08f, 0.185f), new Vector3(0.07f, 0.08f, 0.13f), 0.036f, 0.026f, 12);
+                mb.Cylinder(0, new Vector3(-0.066f, 0.095f, 0.15f), new Vector3(-0.066f, 0.095f, 0.1f), 0.042f, 0.03f, 12);
+                mb.Cylinder(0, new Vector3(0.07f, 0.08f, 0.15f), new Vector3(0.07f, 0.08f, 0.1f), 0.036f, 0.026f, 12);
             });
-            Part(head, "RigPupils", M("M_L07_GuardEye"), mb => { mb.Box(0, new Vector3(-0.062f, 0.093f, 0.185f), new Vector3(0.007f, 0.007f, 0.004f)); mb.Box(0, new Vector3(0.073f, 0.078f, 0.185f), new Vector3(0.005f, 0.005f, 0.004f)); }, false);
+            // Ojos completamente blancos y brillantes, sin pupila (como el modelo de la criatura).
+            Part(head, "RigEyeWhites", M("M_L07_GuardEye"), mb =>
+            {
+                mb.Box(0, new Vector3(-0.066f, 0.095f, 0.19f), new Vector3(0.068f, 0.068f, 0.012f));
+                mb.Box(0, new Vector3(-0.066f, 0.095f, 0.19f), new Vector3(0.068f, 0.068f, 0.012f), Quaternion.Euler(0f, 0f, 45f));
+                mb.Box(0, new Vector3(0.066f, 0.095f, 0.19f), new Vector3(0.068f, 0.068f, 0.012f));
+                mb.Box(0, new Vector3(0.066f, 0.095f, 0.19f), new Vector3(0.068f, 0.068f, 0.012f), Quaternion.Euler(0f, 0f, 45f));
+            }, false);
+            // Lentes de dos aros finos negros y un puente, torcidos sobre la cara.
+            var glassesPivot = Pivot(head, "RigGlasses", new Vector3(0f, 0.095f, 0.212f));
+            glassesPivot.localRotation = Quaternion.Euler(0f, 0f, 9f);
+            Part(glassesPivot, "RigGlassesMesh", black, mb =>
+            {
+                foreach (float cx in new[] { -0.066f, 0.066f })
+                    for (int g = 0; g < 10; g++)
+                    {
+                        float ang = g / 10f * Mathf.PI * 2f;
+                        var c = new Vector3(cx + Mathf.Cos(ang) * 0.052f, Mathf.Sin(ang) * 0.052f, 0f);
+                        mb.Box(0, c, new Vector3(0.036f, 0.007f, 0.007f), Quaternion.Euler(0f, 0f, ang * Mathf.Rad2Deg + 90f));
+                    }
+                mb.Box(0, new Vector3(0f, 0.012f, 0f), new Vector3(0.05f, 0.007f, 0.007f));
+            }, false);
             // Regueros negros desde los ojos y grietas en la piel.
             Part(head, "RigCracks", rot, mb =>
             {

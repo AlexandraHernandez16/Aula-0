@@ -45,6 +45,11 @@ namespace Aula0.AI
         [SerializeField] float neckTilt = 34f;
         [Tooltip("Ladeo fijo de la cabeza (grados).")]
         [SerializeField] float headRoll = 14f;
+        [Tooltip("Ángulo base de los brazos (grados). Con el torso muy inclinado, un valor negativo los deja colgando casi a plomo. 0 = sin cambio; si no es 0, los brazos también compensan la inclinación extra al perseguir.")]
+        [SerializeField] float armRestAngle = 0f;
+        [Tooltip("Levante (X) y giro (Y) fijos de la cabeza, además del ladeo. 0 = sin cambio.")]
+        [SerializeField] float headPitchBase = 0f;
+        [SerializeField] float headYawBase = 0f;
 
         [Header("Linterna")]
         [SerializeField] Light flashlight;
@@ -122,14 +127,15 @@ namespace Aula0.AI
             float lean = torsoLean + (hunting ? 16f : 0f) + alert * 6f;
             if (torso != null) torso.localRotation = Quaternion.Euler(lean, Mathf.Sin(phase * 0.5f) * 6f * swing + spasmYaw * 0.2f, -4f + spasmRoll * 0.08f);
             if (neck != null) neck.localRotation = Quaternion.Euler(neckTilt - (hunting ? 14f : 0f) + spasmPitch, spasmYaw * 0.4f, Mathf.Sin(Time.time * 0.5f + seed) * 6f);
-            if (head != null) head.localRotation = Quaternion.Euler(spasmPitch * 0.5f, spasmYaw, headRoll + spasmRoll);
+            if (head != null) head.localRotation = Quaternion.Euler(spasmPitch * 0.5f + headPitchBase, spasmYaw + headYawBase, headRoll + spasmRoll);
 
             // Brazos: cuelgan casi rectos y se balancean poco; al perseguir se levantan hacia delante como si fueran a agarrar.
             float reach = hunting ? 1f : 0f;
             float armL0 = -s * armSwingDegrees * swing + Mathf.Sin(Time.time * 0.7f + seed) * 3f;
             float armR0 = s * armSwingDegrees * swing * 0.6f;
-            if (armL != null) armL.localRotation = Quaternion.Euler(Mathf.Lerp(armL0 + 6f, -62f + s * 10f, reach), 0f, 5f);
-            if (armR != null) armR.localRotation = Quaternion.Euler(Mathf.Lerp(armR0 - 14f, -48f - s * 8f, reach), 0f, -4f);
+            float rest = armRestAngle != 0f ? armRestAngle - (lean - torsoLean) : 0f;
+            if (armL != null) armL.localRotation = Quaternion.Euler(Mathf.Lerp(armL0 + 6f + rest, -62f + s * 10f + rest, reach), 0f, 5f);
+            if (armR != null) armR.localRotation = Quaternion.Euler(Mathf.Lerp(armR0 - 14f + rest, -48f - s * 8f + rest, reach), 0f, -4f);
             if (foreArmL != null) foreArmL.localRotation = Quaternion.Euler(Mathf.Lerp(-8f + Mathf.Max(0f, s) * -12f, -20f, reach), 0f, 0f);
             if (foreArmR != null) foreArmR.localRotation = Quaternion.Euler(Mathf.Lerp(-32f, -24f, reach), 0f, 0f);
 

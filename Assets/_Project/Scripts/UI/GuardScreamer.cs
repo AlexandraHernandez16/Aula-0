@@ -24,6 +24,8 @@ namespace Aula0.UI
         [SerializeField] Transform jaw;
         [Tooltip("Cabeza del modelo de primer plano (sacudidas).")]
         [SerializeField] Transform rigHead;
+        [Tooltip("Ladeo fijo de la cabeza (grados, eje Z) que se suma a las sacudidas. 0 = sin cambio.")]
+        [SerializeField] float headTilt = 0f;
         [Tooltip("Cuerpo normal del guardia: se oculta mientras su cara está en primer plano.")]
         [SerializeField] GameObject bodyVisual;
         [SerializeField] AudioClip scream;
@@ -137,7 +139,7 @@ namespace Aula0.UI
                     float z = Mathf.Lerp(1.3f, 0.36f, lunge);
                     if (t > 0.9f) z = Mathf.Lerp(0.36f, 0.2f, Mathf.Clamp01((t - 0.9f) / 0.08f));
                     if (rig != null) rig.localPosition = new Vector3(0f, -0.08f, z) + posJitter;
-                    if (rigHead != null) rigHead.localRotation = headJitter;
+                    if (rigHead != null) rigHead.localRotation = headJitter * Quaternion.Euler(0f, 0f, headTilt);
                     if (jaw != null) jaw.localRotation = Quaternion.Euler(Mathf.Lerp(4f, jawOpenDegrees, Mathf.Clamp01((t - 0.06f) / 0.14f)) + Random.Range(-4f, 4f), 0f, 0f);
                     if (look != null) look.SetFovScale(Mathf.Lerp(1f, 0.74f, lunge));
 
