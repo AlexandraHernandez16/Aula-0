@@ -27,6 +27,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Levels/Level_05_CECADEC/Level_05_CECADEC.unity
     guid: 1101880edb085ff4e80f14d55ed30b29
   - enabled: 1
+    path: Assets/_Project/Scenes/Levels/Level_06_Rectoria/Level_06_Rectoria.unity
+    guid: 3d59e854f2f4046ef950308602eafb26
+  - enabled: 1
     path: Assets/_Project/Scenes/Levels/Level_07_Estacionamiento/Level_07_Estacionamiento.unity
     guid: c0abfa9c148a1684a924d122d66f9151
   - enabled: 1

@@ -131,11 +131,11 @@ No todos los profesores son hostiles: existen profesores que, aunque también pa
 
 ## 7. Progresión
 
-La progresión es lineal a través de 10 niveles, el avance de nivel se desbloquea completando la misión asignada en cada nivel (ver 'Sistema de misiones' más abajo), y la dificultad escala principalmente mediante el aumento progresivo de la cantidad de profesores patrullando cada nivel.
+La progresión es lineal a través de 10 niveles, el avance se desbloquea al completar la misión asignada (ver 'Sistema de misiones' más abajo), y la dificultad escala mediante la cantidad y el comportamiento de los enemigos definidos para cada nivel en la tabla siguiente.
 
 ### Escalado de profesores por nivel
 
-Cada nivel aumenta la cantidad de profesores presentes (mezcla de hostiles e inofensivos), obligando al jugador a ser cada vez más cuidadoso al leer el entorno antes de moverse.
+La cantidad no aumenta de forma estrictamente progresiva: cada nivel tiene el conteo indicado en la tabla. Rectoría tiene un solo profesor hostil por decisión del equipo (2026-12-01), manteniendo el foco en el checkpoint y la misión.
 
 | Nivel | Profesores totales | Notas |
 |---|---|---|
@@ -144,7 +144,7 @@ Cada nivel aumenta la cantidad de profesores presentes (mezcla de hostiles e ino
 | 3 | 3 | Aumenta la proporción de hostiles. |
 | 4 | 4 | Espacios más abiertos (estacionamiento), mismo conteo pero mayor exposición. |
 | 5 | 5 | Previo al checkpoint: mayor densidad de patrullaje en pasillos clave. |
-| 6 | 5 (checkpoint) | Nivel de checkpoint: si el jugador es atrapado después de este punto, el reinicio ocurre aquí y no desde el Nivel 1. |
+| 6 | 1 (checkpoint) | Un profesor hostil. Decisión del equipo (2026-12-01), en lugar de los 5 propuestos originalmente. Si el jugador es atrapado después de este punto, el reinicio ocurre aquí y no desde el Nivel 1. |
 | 7 | 6 | Aumenta la velocidad de patrullaje de los profesores hostiles. |
 | 8 | 7 | Profesores hostiles reaccionan también a ruido leve, no solo a luz directa. |
 | 9 | 8 | Alta densidad; el nivel exige rutas alternativas para evitar aglomeraciones de profesores. |
@@ -206,7 +206,7 @@ El mundo se estructura en 10 niveles ambientados en distintas áreas del campus,
 - **Cantidad de niveles (MVP):** 10 niveles temáticos, con el Nivel 6 funcionando como checkpoint.
 - **Duración aproximada por nivel:** 5 a 8 minutos.
 - **Objetivo por nivel:** completar la misión asignada (ver Sección 7) usando las pistas ambientales del nivel.
-- **Obstáculos:** oscuridad, pasillos en loop, ruido ambiental, y una cantidad creciente de profesores patrullando (ver tabla de escalado en Sección 7).
+- **Obstáculos:** oscuridad, pasillos en loop, ruido ambiental, y enemigos cuya cantidad y comportamiento dependen de cada nivel (ver tabla de escalado en Sección 7).
 - **Enemigos:** múltiples profesores por nivel, combinando hostiles (persiguen y reinician la partida) e inofensivos (ver Sección 12).
 - **Checkpoint principal:** el Nivel 6 es el único punto de guardado real; ser atrapado antes del Nivel 6 reinicia desde el Nivel 1, ser atrapado después reinicia desde el Nivel 6.
 - **Secretos:** notas opcionales de estudiantes anteriores que expanden el lore sin ser obligatorias.
@@ -224,7 +224,7 @@ El mundo se estructura en 10 niveles ambientados en distintas áreas del campus,
 
 ### Los Profesores (antagonistas)
 
-- **Rol:** Obstáculo principal del juego, presentes en los 10 niveles en cantidad creciente.
+- **Rol:** Obstáculo principal del juego; su cantidad y presencia por nivel siguen la Sección 7.
 - **Descripción:** figuras humanoides distorsionadas inspiradas en profesores, con proporciones ligeramente incorrectas (brazos largos, movimiento antinatural). No tienen rostro definido. Existen dos tipos funcionales: hostiles e inofensivos (ver Sección 12), visualmente similares entre sí para mantener la incertidumbre.
 - **Habilidades (profesores hostiles):** patrullaje por rutas fijas con variaciones, detección por luz y ruido, persecución si detectan al jugador, captura que reinicia la partida.
 - **Habilidades (profesores inofensivos):** patrullaje o rutina fija sin ninguna reacción al jugador.
@@ -268,10 +268,10 @@ Los enemigos del juego son profesores distorsionados que patrullan cada nivel. E
 
 ## 13. Jefes
 
-Los profesores hostiles funcionan como 'enemigos ambientales' presentes en los 10 niveles, escalando en cantidad y agresividad (ver Sección 7). El Profesor Principal aparece como confrontación directa únicamente en el Nivel 10.
+Los profesores hostiles funcionan como 'enemigos ambientales'; su cantidad y agresividad se ajustan por nivel (ver Sección 7). El Profesor Principal aparece como confrontación directa únicamente en el Nivel 10.
 
 - **Fase 1 (Niveles 1-3):** patrullaje predecible, detección solo por proximidad directa y luz, pocos profesores hostiles.
-- **Fase 2 (Niveles 4-6):** aumenta la cantidad de profesores; detección también por ruido de pasos al correr; el Nivel 6 exige especial cuidado por ser checkpoint.
+- **Fase 2 (Niveles 4-6):** la detección también considera el ruido de pasos al correr; Rectoría tiene un profesor hostil por decisión del equipo y exige especial cuidado por ser checkpoint.
 - **Fase 3 (Niveles 7-9):** patrullaje más errático y veloz, mayor densidad de profesores hostiles e inofensivos mezclados.
 - **Fase 4 (Nivel 10 — confrontación final):** el Profesor Principal es consciente de la posición aproximada del jugador; el nivel se resuelve con una secuencia de sigilo guiado (sin posibilidad de esconderse indefinidamente, hay que avanzar bajo presión) hasta alcanzar la salida, mientras varios profesores hostiles adicionales patrullan el cds.
 
@@ -345,10 +345,10 @@ El único 'recurso' gestionable por el jugador es la batería de la linterna, la
 
 ## 20. Sistema de dificultad
 
-La dificultad escala de forma natural a través del diseño de niveles, el aumento progresivo de la cantidad de profesores (ver tabla en Sección 7) y su comportamiento, sin selector de dificultad en el MVP.
+La dificultad escala de forma natural a través del diseño de niveles y de la cantidad y comportamiento de los enemigos definidos para cada nivel (ver tabla en Sección 7), sin selector de dificultad en el MVP.
 
 - **Niveles 1-3:** patrullaje lento y predecible, pocos profesores hostiles, pasillos más simples.
-- **Niveles 4-6:** aumenta la cantidad total de profesores; el Nivel 4 introduce ruido ambiental de máquinas que dificulta escuchar a los profesores hostiles; el Nivel 6 exige especial cuidado por ser el checkpoint.
+- **Niveles 4-6:** el Nivel 4 introduce ruido ambiental de máquinas que dificulta escuchar a los profesores hostiles; Rectoría tiene un profesor hostil y exige especial cuidado por ser el checkpoint.
 - **Niveles 7-9:** los profesores hostiles patrullan más rápido y reaccionan también a ruido leve; mayor densidad general de profesores.
 - **Nivel 10:** el Profesor Principal y varios profesores hostiles adicionales exigen avanzar bajo presión constante.
 
