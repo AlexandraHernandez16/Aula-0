@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Missions.MissionDefinition
   id: mission_cecadec
   title: "CECADEC \u2014 El Edificio de las M\xE1quinas"
-  summary: "Apaga las 4 terminales an\xF3malas en ambas plantas y escapa por la entrada principal."
+  summary: "Apaga las 3 terminales an\xF3malas en ambas plantas y escapa por la entrada principal."
   objectives:
   - id: shutdown_terminals
-    description: "Apaga las 4 terminales maestras an\xF3malas (2 en PB, 2 en PA)"
-    hint: Busca en LAB-IOT, SALA-SRV, LAB-REDES y LAB-CDS; usa E para el minijuego de voltaje.
+    description: "Apaga las 3 terminales maestras an\xF3malas (2 en PB, 1 en PA)"
+    hint: Busca en LAB-IOT, SALA-SRV y LAB-REDES; usa E para el minijuego de voltaje.
     targetLabel: Terminal Maestra
     completedByItemId: 
   - id: return_library

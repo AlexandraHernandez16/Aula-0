@@ -16,13 +16,13 @@ MonoBehaviour:
   displayName: "Cafeter\xEDa"
   sceneName: Level_04_Cafeteria
   mission: {fileID: 11400000, guid: de9b1a4034154403fbb2b07ccd2cdd72, type: 2}
-  teacherCount: 4
+  teacherCount: 2
   isCheckpoint: 0
   isHub: 0
   returnsToHub: 1
   hasReturnPoint: 0
   returnPoint: {x: 0, y: 0, z: 0}
   returnYaw: 0
-  briefingIntro: "Tu hoja de no adeudo necesita el sello de la cafeter\xEDa: apaga la cocina, junta tus tickets y p\xE1galos en la caja. El ruido de los equipos atrae a los profesores."
+  briefingIntro: "Tu hoja de no adeudo necesita el sello de la cafeter\xEDa: junta tus 3 tickets y p\xE1galos en la caja. El ruido de los equipos atrae al profesor."
   briefingTips: 
   completionMessage: "Cuenta pagada: tu hoja de no adeudo ya tiene el sello de la cafeter\xEDa. La biblioteca te espera; cualquier puerta te lleva al siguiente edificio."

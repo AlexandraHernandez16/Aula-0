@@ -33,8 +33,9 @@ namespace Aula0.EditorTools
     ///  - Este: lavamanos con espejo; sureste: la plataforma tiene una muesca (barandal); sur: muro de carga.
     /// Coordenadas: x hacia el este desde el borde oeste de la plataforma, z hacia el norte desde el borde sur, piso en y = 0.
     ///
-    /// Misión: apagar los 5 equipos de la cocina (hacen ruido que atrae a los profesores) → recoger 4 tickets (al azar,
-    /// brillan con la cámara) → salir por el acceso, trabado hasta tener los tickets.
+    /// Misión: recoger 3 tickets (al azar, brillan con la cámara) → pagarlos en la caja → salir por el acceso, trabado
+    /// hasta pagar. Los 5 equipos ruidosos de la cocina siguen como señuelos que atraen a los profesores, pero ya no son
+    /// objetivo. 1 profesor hostil + 1 inofensivo.
     /// </summary>
     public static class Level04Builder
     {
@@ -84,7 +85,7 @@ namespace Aula0.EditorTools
             public GameObject fixtureLit, fixtureDead, extinguisher;
             // Propios del Nivel 4
             public GameObject table, chair, drinksFridge, wallFridge, stove, sinkCounter, washbasin, register, coffee, dishwasher, display, trash, shelf;
-            public GameObject ticket1, ticket2, ticket3, ticket4;
+            public GameObject ticket1, ticket2, ticket3;
         }
 
         // Mesas (posición local y giro). Las dos que chocaban con la barra en L
@@ -483,9 +484,9 @@ namespace Aula0.EditorTools
             EdUtil.EnsureFolder(DataFolder + "/Items"); EdUtil.EnsureFolder(DataFolder + "/Notes");
             EdUtil.EnsureFolder(DataFolder + "/Missions"); EdUtil.EnsureFolder(DataFolder + "/Enemies");
 
-            ticketItems = new ItemDefinition[4];
-            string[] food = { "torta de jamón", "café americano", "chilaquiles", "agua de horchata" };
-            for (int i = 0; i < 4; i++)
+            ticketItems = new ItemDefinition[3];
+            string[] food = { "torta de jamón", "café americano", "chilaquiles" };
+            for (int i = 0; i < 3; i++)
             {
                 var it = EdUtil.LoadOrCreate<ItemDefinition>(DataFolder + $"/Items/Item_Ticket{i + 1}.asset");
                 it.id = "ticket_" + (i + 1); it.displayName = $"Ticket #{i + 1}"; it.persists = false;
@@ -494,11 +495,11 @@ namespace Aula0.EditorTools
                 ticketItems[i] = it;
             }
             AssetDatabase.SaveAssets();
-            K.ticket1 = TicketPrefab(1); K.ticket2 = TicketPrefab(2); K.ticket3 = TicketPrefab(3); K.ticket4 = TicketPrefab(4);
+            K.ticket1 = TicketPrefab(1); K.ticket2 = TicketPrefab(2); K.ticket3 = TicketPrefab(3);
 
             noteA = EdUtil.LoadOrCreate<NoteDefinition>(DataFolder + "/Notes/Note_Cafeteria_A.asset");
             noteA.id = "cafeteria_a"; noteA.title = "Cuentas pendientes (pegado en la caja)"; noteA.optional = true;
-            noteA.body = "ALUMNOS CON ADEUDO:\n— torta de jamón\n— café americano\n— chilaquiles\n— agua de horchata\n\nSin pagar no se sella la hoja de no adeudo.\n\nY apaguen la cocina antes de cobrar: el ruido los trae.";
+            noteA.body = "ALUMNOS CON ADEUDO:\n— torta de jamón\n— café americano\n— chilaquiles\n\nSin pagar no se sella la hoja de no adeudo.\n\nLa cocina hace ruido: apágala si puedes antes de cobrar.";
             noteB = EdUtil.LoadOrCreate<NoteDefinition>(DataFolder + "/Notes/Note_Cafeteria_B.asset");
             noteB.id = "cafeteria_b"; noteB.title = "Reporte de la cocina"; noteB.optional = true;
             noteB.body = "El lavavajillas del fondo arranca solo a las 25:00.\n\nUno de los profesores viene todos los días por café y no hace nada. Los otros sí.";
@@ -506,26 +507,22 @@ namespace Aula0.EditorTools
 
             string hostilePath = DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel4.asset";
             enemyHostile4 = EdUtil.LoadOrCreate<EnemyDefinition>(hostilePath);
-            // Fase de IA 2 (GDD §20), ajustada a un espacio abierto: corren como en el Nivel 3, pero ven menos lejos, con un
-            // campo más estrecho y tardan más en notarte de lejos; y se quedan más tiempo revisando el origen de un ruido
-            // (los equipos de la cocina sirven de señuelo).
-            enemyHostile4.patrolSpeed = 1.45f; enemyHostile4.investigateSpeed = 2.0f; enemyHostile4.chaseSpeed = 3.3f;
-            enemyHostile4.viewDistance = 9f; enemyHostile4.fieldOfView = 85f; enemyHostile4.awarenessPerSecond = 0.85f;
-            enemyHostile4.investigateLookSeconds = 5f; enemyHostile4.searchSeconds = 10f;
+            // Plan de balanceo §3.4 (Nivel 4, Medio): campo de 90°, ve 12 m, nota al jugador en 1 s, corre a 3.2 m/s,
+            // investiga el origen de un ruido 3.5 s y tarda 3.5 s en perderlo. El resto de campos se conserva. Los equipos
+            // de la cocina siguen sirviendo de señuelo (NotifyLoudNoise), aunque ya no son objetivo de la misión.
+            enemyHostile4.patrolSpeed = 1.45f; enemyHostile4.investigateSpeed = 2.0f; enemyHostile4.chaseSpeed = 3.2f;
+            enemyHostile4.viewDistance = 12f; enemyHostile4.fieldOfView = 90f; enemyHostile4.awarenessPerSecond = 1.00f;
+            enemyHostile4.investigateLookSeconds = 3.5f; enemyHostile4.searchSeconds = 10f; enemyHostile4.loseSightSeconds = 3.5f;
             EditorUtility.SetDirty(enemyHostile4);
 
             mission4 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level04.asset");
             mission4.id = "m04_cafeteria";
             mission4.title = "Paga tu cuenta en la cafetería.";
-            mission4.summary = "Tu hoja de no adeudo necesita el sello de la cafetería y tienes 4 consumos sin pagar. Cierra la cocina (su ruido atrae a los profesores), junta tus tickets, págalos en la caja y sal por el acceso.";
+            mission4.summary = "Tu hoja de no adeudo necesita el sello de la cafetería y tienes 3 consumos sin pagar. Junta tus tickets, págalos en la caja y sal por el acceso. Los equipos de la cocina hacen ruido que atrae a los profesores: apágalos si quieres ir más seguro.";
             mission4.objectives = new[]
             {
-                new ObjectiveDefinition { id = "shutdown_kitchen", description = "Cierra la cocina: apaga los 5 EQUIPOS.",
-                    hint = "Su ruido atrae a los profesores: la estufa, la cafetera, dos refrigeradores y el lavavajillas del cuarto del fondo. La cámara los hace brillar.", targetLabel = "" },
-                new ObjectiveDefinition { id = "collect_tickets", description = "Junta tus 4 TICKETS pendientes.",
-                    hint = "Torta, café, chilaquiles y horchata: están sobre las mesas, las barras y la cocina. La cámara los hace brillar.", targetLabel = "" },
-                new ObjectiveDefinition { id = "pay_tickets", description = "Paga en la CAJA.",
-                    hint = "La caja registradora está sobre la barra de cobro. Al pagar, te sella la hoja de no adeudo.", targetLabel = "" },
+                new ObjectiveDefinition { id = "pay_bill", description = "Paga tu cuenta: junta 3 TICKETS y págalos en la CAJA.",
+                    hint = "Torta, café y chilaquiles: están sobre las mesas, las barras y la cocina. La cámara los hace brillar.", targetLabel = "" },
                 new ObjectiveDefinition { id = "return_library", description = "Sal por el acceso de la escalera.",
                     hint = "El acceso está al oeste, por donde entraste. Con el sello de la cafetería ya no está trabado.", targetLabel = "" },
             };
@@ -538,15 +535,15 @@ namespace Aula0.EditorTools
             level4.sceneName = "Level_04_Cafeteria";
             level4.displayName = "Cafetería";
             level4.mission = mission4;
-            level4.teacherCount = 4;
+            level4.teacherCount = 2;
             level4.returnsToHub = true;
             level4.isHub = false;
-            level4.briefingIntro = "Tu hoja de no adeudo necesita el sello de la cafetería: apaga la cocina, junta tus tickets y págalos en la caja. El ruido de los equipos atrae a los profesores.";
+            level4.briefingIntro = "Tu hoja de no adeudo necesita el sello de la cafetería: junta tus 3 tickets y págalos en la caja. El ruido de los equipos atrae al profesor.";
             level4.completionMessage = "Cuenta pagada: tu hoja de no adeudo ya tiene el sello de la cafetería. La biblioteca te espera; cualquier puerta te lleva al siguiente edificio.";
             EditorUtility.SetDirty(level4);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Report.Add("Datos: Nivel 4 (misión de 4 objetivos: cocina → tickets → caja → salida; 4 tickets, 2 notas, enemigo hostil de fase 2).");
+            Report.Add("Datos: Nivel 4 (misión de 2 objetivos: pay_bill → return_library; 3 tickets, 2 notas, 1 hostil + 1 inofensivo, 5 equipos como señuelos).");
         }
 
         // =====================================================================================================
@@ -612,7 +609,7 @@ namespace Aula0.EditorTools
             BuildNavMeshAndTeachers();
 
             Report.Add($"Mesas: {Tables.Length} en pie + 2 volteadas = 12; sillas: {chairCount}; escondites: {hideCount}.");
-            Report.Add($"Equipos ruidosos: {Appliances.Count}. Puntos para tickets: {TicketPoints.Count}.");
+            Report.Add($"Equipos ruidosos (señuelos, no objetivo): {Appliances.Count}. Puntos para tickets: {TicketPoints.Count}.");
             Report.Add($"Luminarias: {litCount} encendidas, {deadCount} apagadas, {flickerCount} parpadeantes.");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -902,7 +899,7 @@ namespace Aula0.EditorTools
             return g.gameObject;
         }
 
-        /// <summary>Convierte una instancia en equipo ruidoso de la misión: collider, brillo con la cámara y zumbido propio.</summary>
+        /// <summary>Convierte una instancia en equipo ruidoso (señuelo, no objetivo): collider, brillo con la cámara y zumbido propio.</summary>
         static NoisyAppliance MakeAppliance(GameObject go, string prompt, float noiseRadius, AudioClip hum, float humVolume)
         {
             if (go.GetComponent<Collider>() == null) AddBoxCollider(go, new Vector3(1f, 1.2f, 1f), new Vector3(0f, 0.6f, 0f));
@@ -979,8 +976,9 @@ namespace Aula0.EditorTools
             var cash = reg.AddComponent<CashRegister>();
             EdUtil.Set(cash, "prompt", "Pagar los tickets");
             EdUtil.Set(cash, "singleUse", true);
-            EdUtil.Set(cash, "requiredObjectiveId", "collect_tickets");
-            EdUtil.Set(cash, "completesObjectiveId", "pay_tickets");
+            SetStrings(cash, "requiredItemIds", new[] { "ticket_1", "ticket_2", "ticket_3" });
+            EdUtil.Set(cash, "progressObjectiveId", "pay_bill");
+            EdUtil.Set(cash, "completesObjectiveId", "pay_bill");
             Inst(K.display, gFurn, 15.6f, 0.95f, (BarZ0 + BarZ1) * 0.5f, 180f);
             var caja = Box(gProps, "Letrero_Caja", new Vector3(1.0f, 0.3f, 0.04f), "M_SignRed", new Vector3(11.6f, 2.6f, BarZ0 + 0.1f), false);
             // KitBuilder.Text deja el texto mirando a +z (lo gira 180°); con rotación cero mira a -z y se lee desde el comedor (sur).
@@ -1226,7 +1224,7 @@ namespace Aula0.EditorTools
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
         }
 
-        // ---------- Puerta del acceso (salida, trabada hasta tener los tickets) ----------
+        // ---------- Puerta del acceso (salida, trabada hasta pagar la cuenta) ----------
         static void BuildExitDoor()
         {
             var group = new GameObject("ExitToLibrary").transform;
@@ -1241,7 +1239,7 @@ namespace Aula0.EditorTools
             var exit = leaf.AddComponent<LevelExitDoor>();
             EdUtil.Set(exit, "prompt", "Volver a la biblioteca");
             EdUtil.Set(exit, "completesObjectiveId", "return_library");
-            EdUtil.Set(exit, "requiredObjectiveId", "pay_tickets");
+            EdUtil.Set(exit, "requiredObjectiveId", "pay_bill");
             EdUtil.Set(exit, "lockedPrompt", "Acceso (trabado)");
             EdUtil.Set(exit, "lockedToast", "No abre. Primero paga tu cuenta en la caja.");
             // Rejas a los lados de la puerta para cerrar el ancho del acceso.
@@ -1259,7 +1257,7 @@ namespace Aula0.EditorTools
             var gate = new GameObject("ExitGate");
             gate.transform.SetParent(gSys, false);
             var og = gate.AddComponent<ObjectiveGate>();
-            EdUtil.Set(og, "objectiveId", "pay_tickets");
+            EdUtil.Set(og, "objectiveId", "pay_bill");
             EdUtil.SetObjects(og, "activate", new UnityEngine.Object[] { glow });
             EdUtil.SetObjects(og, "deactivate", new UnityEngine.Object[0]);
             EdUtil.Set(og, "toast", "El acceso de la escalera ya no está trabado.");
@@ -1291,17 +1289,12 @@ namespace Aula0.EditorTools
             EdUtil.Set(lm, "level", level4);
             EdUtil.Set(lm, "completeWhenMissionEnds", false);
 
-            var goal = sys.AddComponent<ApplianceGoal>();
-            EdUtil.Set(goal, "objectiveId", "shutdown_kitchen");
-            EdUtil.SetObjects(goal, "appliances", Appliances.ConvertAll(a => (UnityEngine.Object)a).ToArray());
-
-            var tickets = sys.AddComponent<MissionItemGoal>();
-            EdUtil.Set(tickets, "objectiveId", "collect_tickets");
-            SetStrings(tickets, "itemIds", new[] { "ticket_1", "ticket_2", "ticket_3", "ticket_4" });
+            // Los equipos de la cocina ya no son objetivo: no se crea ApplianceGoal. Siguen haciendo ruido como señuelos.
+            // El progreso de los tickets lo lleva la propia caja (CashRegister) como paso interno de pay_bill.
             var spawnerGo = new GameObject("TicketSpawner");
             spawnerGo.transform.SetParent(gSys, false);
             var spawner = spawnerGo.AddComponent<SignatureSpawner>();
-            EdUtil.SetObjects(spawner, "signaturePrefabs", new UnityEngine.Object[] { K.ticket1, K.ticket2, K.ticket3, K.ticket4 });
+            EdUtil.SetObjects(spawner, "signaturePrefabs", new UnityEngine.Object[] { K.ticket1, K.ticket2, K.ticket3 });
             EdUtil.Set(spawner, "minSeparation", 6f);
 
             sys.AddComponent<GameUI>();
@@ -1426,27 +1419,19 @@ namespace Aula0.EditorTools
             EdUtil.Set(lnm, "boundsCenter", center);
             EdUtil.Set(lnm, "boundsSize", size);
 
-            // Cada hostil cuida una zona (el salón es abierto: si todos lo barrieran, no habría por dónde pasar).
-            // Hostil A: mitad oeste del comedor (la franja sur al este de x 12 la tapa la mesa volteada).
-            var routeA = MakeRoute("Route_Comedor", OutAndBack(
-                Pt(11.0f, 1.2f), Pt(9.6f, 1.2f), Pt(9.6f, 8.0f), Pt(9.6f, 15.2f), Pt(5.0f, 15.6f), Pt(5.0f, 8.0f), Pt(5.0f, 1.2f)));
-            // Hostil B: pasillo de servicio, cocina y cocina industrial del fondo.
+            // Plan §3.4: 1 hostil + 1 inofensivo. El hostil cuida la cocina y el pasillo de servicio, donde están los
+            // equipos ruidosos que le sirven de señuelo; el comedor queda transitable para poder recoger los tickets.
             var routeB = MakeRoute("Route_Cocina", OutAndBack(
                 Pt(22.5f, 14.5f), Pt(22.5f, 18.6f), Pt(19.0f, 18.9f), Pt(14.0f, 18.9f), Pt(10.2f, 18.9f), Pt(19.0f, 18.9f), Pt(24.0f, BackDoorZ), Pt(26.8f, BackDoorZ),
                 Pt(28.0f, 16.6f), Pt(28.2f, 20.6f)));
-            // Hostil C: lavamanos y el lado este del comedor.
-            var routeC = MakeRoute("Route_Este", OutAndBack(
-                Pt(24.0f, 8.2f), Pt(23.5f, 6.6f), Pt(20.3f, 10.4f), Pt(14.4f, 8.0f), Pt(14.4f, 15.2f), Pt(12.5f, 15.5f)));
             // Inofensivo: «viene por café»; da vueltas por el noroeste del comedor, despacio.
             var routeD = MakeRoute("Route_Inofensivo", OutAndBack(
                 Pt(4.8f, 21.2f), Pt(9.0f, 19.8f), Pt(9.6f, 15.2f), Pt(9.6f, 8.0f), Pt(5.0f, 8.0f), Pt(5.0f, 15.6f)));
 
-            SpawnHostile("Profesor_Hostil_1", routeA.GetPoint(0), routeA);
-            SpawnHostile("Profesor_Hostil_2", routeB.GetPoint(0), routeB);
-            SpawnHostile("Profesor_Hostil_3", routeC.GetPoint(0), routeC);
+            SpawnHostile("Profesor_Hostil_1", routeB.GetPoint(0), routeB);
             SpawnHarmless("Profesor_Inofensivo_1", routeD.GetPoint(0), routeD);
 
-            ValidateNavMesh(data, new[] { routeA, routeB, routeC, routeD });
+            ValidateNavMesh(data, new[] { routeB, routeD });
         }
 
         static void SpawnHostile(string name, Vector3 pos, PatrolRoute route)
@@ -1505,7 +1490,7 @@ namespace Aula0.EditorTools
                 int bad = 0;
                 foreach (var a in Appliances)
                     if (!PathOk(PlayerSpawn, Front(a.transform, 1.0f))) { bad++; Report.Add($"  ERROR: el equipo «{a.name}» no es alcanzable."); }
-                Report.Add($"Equipos: {Appliances.Count}; {bad} inalcanzables desde el inicio.");
+                Report.Add($"Equipos ruidosos (señuelos): {Appliances.Count}; {bad} inalcanzables desde el inicio.");
 
                 bad = 0;
                 // Los tickets están sobre muebles: basta con poder llegar al piso a menos de 2 m (al alcance de la mano).

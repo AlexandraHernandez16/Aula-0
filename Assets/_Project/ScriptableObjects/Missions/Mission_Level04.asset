@@ -14,21 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Missions.MissionDefinition
   id: m04_cafeteria
   title: "Paga tu cuenta en la cafeter\xEDa."
-  summary: "Tu hoja de no adeudo necesita el sello de la cafeter\xEDa y tienes 4 consumos sin pagar. Cierra la cocina (su ruido atrae a los profesores), junta tus tickets, p\xE1galos en la caja y sal por el acceso."
+  summary: "Tu hoja de no adeudo necesita el sello de la cafeter\xEDa y tienes 3 consumos sin pagar. Junta tus tickets, p\xE1galos en la caja y sal por el acceso. Los equipos de la cocina hacen ruido que atrae a los profesores: ap\xE1galos si quieres ir m\xE1s seguro."
   objectives:
-  - id: shutdown_kitchen
-    description: 'Cierra la cocina: apaga los 5 EQUIPOS.'
-    hint: "Su ruido atrae a los profesores: la estufa, la cafetera, dos refrigeradores y el lavavajillas del cuarto del fondo. La c\xE1mara los hace brillar."
-    targetLabel: 
-    completedByItemId: 
-  - id: collect_tickets
-    description: Junta tus 4 TICKETS pendientes.
-    hint: "Torta, caf\xE9, chilaquiles y horchata: est\xE1n sobre las mesas, las barras y la cocina. La c\xE1mara los hace brillar."
-    targetLabel: 
-    completedByItemId: 
-  - id: pay_tickets
-    description: Paga en la CAJA.
-    hint: "La caja registradora est\xE1 sobre la barra de cobro. Al pagar, te sella la hoja de no adeudo."
+  - id: pay_bill
+    description: "Paga tu cuenta: junta 3 TICKETS y p\xE1galos en la CAJA."
+    hint: "Torta, caf\xE9 y chilaquiles: est\xE1n sobre las mesas, las barras y la cocina. La c\xE1mara los hace brillar."
     targetLabel: 
     completedByItemId: 
   - id: return_library
