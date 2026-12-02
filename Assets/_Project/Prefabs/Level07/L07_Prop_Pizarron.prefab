@@ -30,8 +30,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8227278609624761492}
-  - {fileID: 758855737941900509}
-  - {fileID: 7409116913491502750}
+  - {fileID: 4477722202138001191}
+  - {fileID: 7664584647558794282}
   - {fileID: 3084303926283898944}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -160,7 +160,7 @@ Transform:
   - {fileID: 3218040041093220701}
   m_Father: {fileID: 881526172331759496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5417560344285414273
+--- !u!1 &4305853809780042891
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -168,10 +168,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7409116913491502750}
-  - component: {fileID: 7795981019025414498}
-  - component: {fileID: 7444869404119706661}
-  - component: {fileID: 3204905075869088075}
+  - component: {fileID: 7664584647558794282}
+  - component: {fileID: 7237083545094022865}
+  - component: {fileID: 7060146157058829135}
+  - component: {fileID: 1723995783121674437}
   m_Layer: 0
   m_Name: PataPizarron
   m_TagString: Untagged
@@ -179,13 +179,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7409116913491502750
+--- !u!4 &7664584647558794282
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5417560344285414273}
+  m_GameObject: {fileID: 4305853809780042891}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1.4, y: 0, z: -0.06}
@@ -194,21 +194,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 881526172331759496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7795981019025414498
+--- !u!33 &7237083545094022865
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5417560344285414273}
+  m_GameObject: {fileID: 4305853809780042891}
   m_Mesh: {fileID: 4300000, guid: 1c75b1c244352b042ae67b400f3fbfd9, type: 2}
---- !u!23 &7444869404119706661
+--- !u!23 &7060146157058829135
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5417560344285414273}
+  m_GameObject: {fileID: 4305853809780042891}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -251,13 +251,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &3204905075869088075
+--- !u!65 &1723995783121674437
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5417560344285414273}
+  m_GameObject: {fileID: 4305853809780042891}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -272,7 +272,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.06, y: 1.4, z: 0.06}
   m_Center: {x: 0, y: 0.7, z: 0}
---- !u!1 &7311397379025099408
+--- !u!1 &6597887168344656030
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -280,10 +280,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 758855737941900509}
-  - component: {fileID: 4038069895550964071}
-  - component: {fileID: 6001933972259001413}
-  - component: {fileID: 388261373501624523}
+  - component: {fileID: 4477722202138001191}
+  - component: {fileID: 3864966879626948276}
+  - component: {fileID: 6263987907077280685}
+  - component: {fileID: 1429451637565949872}
   m_Layer: 0
   m_Name: PataPizarron
   m_TagString: Untagged
@@ -291,13 +291,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &758855737941900509
+--- !u!4 &4477722202138001191
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7311397379025099408}
+  m_GameObject: {fileID: 6597887168344656030}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -1.4, y: 0, z: -0.06}
@@ -306,21 +306,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 881526172331759496}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &4038069895550964071
+--- !u!33 &3864966879626948276
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7311397379025099408}
+  m_GameObject: {fileID: 6597887168344656030}
   m_Mesh: {fileID: 4300000, guid: 1c75b1c244352b042ae67b400f3fbfd9, type: 2}
---- !u!23 &6001933972259001413
+--- !u!23 &6263987907077280685
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7311397379025099408}
+  m_GameObject: {fileID: 6597887168344656030}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -363,13 +363,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &388261373501624523
+--- !u!65 &1429451637565949872
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7311397379025099408}
+  m_GameObject: {fileID: 6597887168344656030}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
