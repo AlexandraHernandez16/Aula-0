@@ -9,6 +9,7 @@ namespace Aula0.UI
     public class OptionsPage
     {
         readonly Text qualityLabel;
+        readonly Text flashingLabel;
         public GameObject Root { get; }
 
         public OptionsPage(Transform parent, UnityAction onBack)
@@ -18,15 +19,21 @@ namespace Aula0.UI
             Root = rt.gameObject;
             var c = new Vector2(0.5f, 0.5f);
 
-            AddRow(rt, "Sensibilidad del mouse", 170f, 0.1f, 3f, GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
-            AddRow(rt, "Brillo", 90f, 0.5f, 1.5f, GameSettings.Brightness, v => GameSettings.Brightness = v);
-            AddRow(rt, "Volumen de efectos", 10f, 0f, 1f, GameSettings.SfxVolume, v => GameSettings.SfxVolume = v);
-            AddRow(rt, "Volumen de ambiente", -70f, 0f, 1f, GameSettings.AmbientVolume, v => GameSettings.AmbientVolume = v);
+            AddRow(rt, "Sensibilidad del mouse", 210f, 0.1f, 3f, GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
+            AddRow(rt, "Brillo", 130f, 0.5f, 1.5f, GameSettings.Brightness, v => GameSettings.Brightness = v);
+            AddRow(rt, "Volumen de efectos", 50f, 0f, 1f, GameSettings.SfxVolume, v => GameSettings.SfxVolume = v);
+            AddRow(rt, "Volumen de ambiente", -30f, 0f, 1f, GameSettings.AmbientVolume, v => GameSettings.AmbientVolume = v);
 
             qualityLabel = UiFactory.Label(rt, "QualityLabel", "", 28, TextAnchor.MiddleLeft, UiFactory.Ink);
-            UiFactory.Place(qualityLabel.rectTransform, c, new Vector2(-250f, -150f), new Vector2(430f, 44f));
-            UiFactory.MakeButton(rt, "Cambiar calidad", c, new Vector2(230f, -150f), new Vector2(400f, 56f), CycleQuality, 26);
-            UiFactory.MakeButton(rt, "Volver", c, new Vector2(0f, -250f), new Vector2(360f, 60f), onBack);
+            UiFactory.Place(qualityLabel.rectTransform, c, new Vector2(-250f, -110f), new Vector2(430f, 44f));
+            UiFactory.MakeButton(rt, "Cambiar calidad", c, new Vector2(230f, -110f), new Vector2(400f, 56f), CycleQuality, 26);
+
+            // Accesibilidad: el susto de captura cambia el estrobo por un tinte rojo fijo.
+            flashingLabel = UiFactory.Label(rt, "ReduceFlashingLabel", "", 28, TextAnchor.MiddleLeft, UiFactory.Ink);
+            UiFactory.Place(flashingLabel.rectTransform, c, new Vector2(-250f, -185f), new Vector2(430f, 44f));
+            UiFactory.MakeButton(rt, "Cambiar", c, new Vector2(230f, -185f), new Vector2(400f, 56f), ToggleFlashing, 26);
+
+            UiFactory.MakeButton(rt, "Volver", c, new Vector2(0f, -280f), new Vector2(360f, 60f), onBack);
             Refresh();
         }
 
@@ -44,6 +51,16 @@ namespace Aula0.UI
             Refresh();
         }
 
-        public void Refresh() => qualityLabel.text = "Calidad gráfica: " + GameSettings.QualityName;
+        void ToggleFlashing()
+        {
+            GameSettings.ReduceFlashing = !GameSettings.ReduceFlashing;
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            qualityLabel.text = "Calidad gráfica: " + GameSettings.QualityName;
+            flashingLabel.text = "Reducir parpadeos: " + (GameSettings.ReduceFlashing ? "Sí" : "No");
+        }
     }
 }
