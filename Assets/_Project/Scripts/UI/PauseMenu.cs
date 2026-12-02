@@ -119,7 +119,8 @@ namespace Aula0.UI
             int index = lm != null && lm.Level != null ? lm.Level.levelIndex : 1;
             string checkpoint = SaveSystem.Data.checkpointReached ? "checkpoint alcanzado" : $"checkpoint en el Nivel {SaveSystem.CheckpointLevel}: pendiente";
             string name = lm != null && lm.Level != null ? lm.Level.displayName : "";
-            levelText.text = $"Nivel {index} / 10 · {name} · {checkpoint}";
+            int total = LevelCatalog.Instance != null && LevelCatalog.Instance.levels != null ? LevelCatalog.Instance.levels.Length : 8;
+            levelText.text = $"Nivel {index} / {total} · {name} · {checkpoint}";
         }
 
         void RefreshMission()

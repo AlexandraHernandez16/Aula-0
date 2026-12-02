@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Inventory.NoteDefinition
   id: cafeteria_a
   title: Cuentas pendientes (pegado en la caja)
-  body: "ALUMNOS CON ADEUDO:\n\u2014 torta de jam\xF3n\n\u2014 caf\xE9 americano\n\u2014 chilaquiles\n\u2014 agua de horchata\n\nSin pagar no se sella la hoja de no adeudo.\n\nY apaguen la cocina antes de cobrar: el ruido los trae."
+  body: "ALUMNOS CON ADEUDO:\n\u2014 torta de jam\xF3n\n\u2014 caf\xE9 americano\n\u2014 chilaquiles\n\nSin pagar no se sella la hoja de no adeudo.\n\nLa cocina hace ruido: ap\xE1gala si puedes antes de cobrar."
   optional: 1

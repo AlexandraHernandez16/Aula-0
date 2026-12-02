@@ -24,6 +24,8 @@ namespace Aula0.EditorTools
             public GameObject prefab;
             public Mesh mesh, noWheels, cut;
             public float cutZ;
+            /// <summary>Color característico del modelo (vacío en los genéricos).</summary>
+            public string signaturePaint;
         }
 
         static readonly Dictionary<string, CarKind> Cars = new Dictionary<string, CarKind>();
@@ -68,9 +70,10 @@ namespace Aula0.EditorTools
             coneHead = ConeMesh("L07_Cone_Headlight", 11f, 0.09f, 2.3f);
             coneFlash = ConeMesh("L07_Cone_Flashlight", 7.5f, 0.04f, 1.7f);
 
-            foreach (var spec in new[] { Sedan(), Hatch(), Suv(), Van() })
+            foreach (var spec in new[] { Sedan(), Hatch(), Suv(), Van(), GtSedan(), Crossover(), HatchSport() })
             {
                 var kind = new CarKind { name = spec.name, spec = spec };
+                kind.signaturePaint = spec.name == "SedanGT" ? "Yellow" : spec.name == "Crossover" ? "ElectricBlue" : spec.name == "HatchSport" ? "Lime" : null;
                 kind.mesh = CarMesh(spec, spec.name);
                 kind.noWheels = CarMesh(spec, spec.name + "_SinRuedas", false);
                 kind.cutZ = spec.name == "Van" ? 0.4f : spec.name == "SUV" ? 0.1f : -0.1f;

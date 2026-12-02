@@ -22,6 +22,8 @@ namespace Aula0.Levels
             public float cutZ;
             public float halfWidth, frontZ, rearZ, tailY, clearance, roofY;
             public Vector3 lowerCenter, lowerSize, cabinCenter, cabinSize;
+            [Tooltip("Color característico del modelo: si hay, se usa el 80 % de las veces (si no, un color normal).")]
+            public Material[] signaturePaints;
         }
 
         [Header("Bloques")]

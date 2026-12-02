@@ -829,7 +829,8 @@ namespace Aula0.Levels
             if (!doorOpen)
             {
                 var mats = p.renderer.sharedMaterials;
-                mats[0] = kit.paints[rng.Next(kit.paints.Length)];
+                bool signature = kind.signaturePaints != null && kind.signaturePaints.Length > 0 && rng.NextDouble() < 0.8;
+                mats[0] = signature ? kind.signaturePaints[rng.Next(kind.signaturePaints.Length)] : kit.paints[rng.Next(kit.paints.Length)];
                 mats[1] = glassLit ? kit.glassLit : kit.glass;
                 mats[6] = tails ? kit.tailOn : kit.tailOff;
                 if (anomaly == Anomaly.Unloaded) for (int i = 0; i < mats.Length; i++) mats[i] = kit.unloaded;

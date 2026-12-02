@@ -9,7 +9,8 @@ namespace Aula0.Interaction
     /// <summary>
     /// Equipo de cocina encendido (estufa, refrigerador, cafetera, extractor...). Mientras está encendido hace un ruido
     /// intermitente que atrae a los profesores hostiles cercanos (<see cref="TeacherAI.NotifyLoudNoise"/>, sin carrera) y
-    /// tapa sus pasos. El jugador lo apaga una vez con E; lo cuenta <c>ApplianceGoal</c> por el evento <see cref="Switched"/>.
+    /// tapa sus pasos. El jugador puede apagarlo una vez con E para callarlo (en el Nivel 4 ya no es objetivo: es solo un
+    /// señuelo); el evento <see cref="Switched"/> sigue disponible para quien quiera contarlo.
     /// </summary>
     public class NoisyAppliance : Interactable
     {

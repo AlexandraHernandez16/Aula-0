@@ -81,11 +81,11 @@ namespace Aula0.EditorTools
             new LevelRow { level = 5, name = "CECADEC",          hostiles = 1, boss = 0, actions = 5.5f, space = 4, view = 12, alert = 1.00f, chase = 3.3f, loseSight = 3.5f, teachers = 2, enemyAsset = "Enemy_ProfesorHostil_Nivel5",     expected = new[] { 11.1f, 16.0f, 19.5f } },
             new LevelRow { level = 6, name = "Rectoría",         hostiles = 1, boss = 0, actions = 4,   space = 5, view = 14, alert = 1.10f, chase = 3.5f, loseSight = 3.5f, teachers = 3, enemyAsset = "Enemy_ProfesorHostil_Nivel6",     expected = new[] { 13.0f, 18.5f, 22.4f } },
             new LevelRow { level = 7, name = "Estacionamiento",  hostiles = 1, boss = 0, actions = 5,   space = 6, view = 15, alert = 1.10f, chase = 3.5f, loseSight = 3.0f, teachers = 3, enemyAsset = "Enemy_GuardiaCorrupto_Nivel7", expected = new[] { 15.3f, 21.0f, 25.1f } },
-            new LevelRow { level = 8, name = "CDS",              hostiles = 1, boss = 1, actions = 7,   space = 5, view = 16, alert = 1.40f, chase = 3.8f, loseSight = 3.0f, teachers = 3, enemyAsset = "Enemy_ProfesorPrincipal_Nivel10", bossChase = true, expected = new[] { 24.4f, 31.0f, 35.8f } },
+            new LevelRow { level = 8, name = "CDS",              hostiles = 1, boss = 1, actions = 7,   space = 5, view = 16, alert = 1.40f, chase = 3.8f, loseSight = 3.0f, teachers = 3, enemyAsset = "Enemy_ProfesorPrincipal_Nivel8", bossChase = true, expected = new[] { 24.4f, 31.0f, 35.8f } },
         };
 
         // El hostil normal del CDS (el jefe es el «enemigo más fuerte» del ID, §3.4).
-        const string Level8HostileAsset = "Enemy_ProfesorHostil_Nivel10";
+        const string Level8HostileAsset = "Enemy_ProfesorHostil_Nivel8";
         const float Level8HostileView = 14f, Level8HostileAlert = 1.2f, Level8HostileChase = 3.5f, Level8HostileLose = 2.5f;
 
         static readonly string[] DiffNames = { "Fácil", "Medio", "Difícil" };
