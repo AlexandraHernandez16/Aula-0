@@ -21,9 +21,10 @@ namespace Aula0.EditorTools
     /// <summary>
     /// Construye la escena Level_06_Rectoria (menú «Aula 0 > Construir Nivel 6 (Rectoría)»).
     ///
-    /// Rectoría es el checkpoint del juego: oficinas administrativas silenciosas, un solo profesor hostil y documentos que
-    /// parecen cambiar cuando nadie los mira. La misión es leer el registro del Archivo, recoger el expediente 06-R y
-    /// sellarlo en Secretaría para que reaparezca la salida a la biblioteca.
+    /// Rectoría es el checkpoint del juego: oficinas administrativas silenciosas, un profesor hostil, dos inofensivos y
+    /// documentos que parecen cambiar cuando nadie los mira. Misión (plan de balanceo §4): una tarea, <c>stamp_expediente</c>,
+    /// con tres pasos encadenados por bloqueos físicos (<see cref="MissionStepChain"/>: leer el registro del Archivo →
+    /// aparece el expediente 06-R → al recogerlo aparece el sello de Secretaría), y la salida, <c>return_library</c>.
     ///
     /// Distribución (1 unidad = 1 m): vestíbulo y recepción al sur; un pasillo principal este-oeste; Archivo al oeste,
     /// Secretaría al este y Rectoría al norte, comunicada por un pasillo corto. Un pasillo trasero cierra el circuito por
@@ -66,7 +67,7 @@ namespace Aula0.EditorTools
         {
             public GameObject wall1, wall2, wall4, pillar, doorFrame, doorFrameTall, window2, window4;
             public GameObject fixtureFlicker, fixtureLit, fixtureDead, signPlate, tableRect, tableOval, chair, sofa;
-            public GameObject plant, cart, locker, lockerHide, computer, counter, clock, shelf, note, player, teacher;
+            public GameObject plant, cart, locker, lockerHide, computer, counter, clock, shelf, note, player, teacher, teacherHarmless;
             // Propios de Rectoría
             public GameObject deskRector, filingCabinet, framePortrait, frameRecognition, expediente;
         }
@@ -83,7 +84,7 @@ namespace Aula0.EditorTools
         static VolumeProfile profile, vhsProfile;
         static AudioLibrary lib;
         static Volume vhsVolume;
-        static GameObject stampStation;
+        static GameObject stampStation, expedienteInScene, registryGlowing, registryRead;
         static int litCount, deadCount, flickerCount;
 
         static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_build_l6_report.txt");
@@ -155,6 +156,7 @@ namespace Aula0.EditorTools
             K.clock = L(LibraryKit + "/Clock_Stopped.prefab"); K.shelf = L(LibraryKit + "/Shelf_09.prefab");
             K.note = L(InteractFolder + "/Note_Paper.prefab");
             K.player = L(EdUtil.Root + "/Prefabs/Player/Player.prefab"); K.teacher = L(EdUtil.Root + "/Prefabs/Enemies/Teacher_Hostile.prefab");
+            K.teacherHarmless = L(EdUtil.Root + "/Prefabs/Enemies/Teacher_Harmless.prefab"); // compartido (lo genera Level05Builder)
 
             // Estos tres pueden faltar si el Nivel 2 nunca se construyó: se crean en EnsureClassroomFixtures.
             K.doorFrameTall = AssetDatabase.LoadAssetAtPath<GameObject>(ClassroomKit + "/DoorFrame_Tall.prefab");
@@ -542,10 +544,11 @@ namespace Aula0.EditorTools
             var pick = root.AddComponent<PickupItem>();
             EdUtil.Set(pick, "item", expedienteItem);
             EdUtil.Set(pick, "prompt", "Recoger expediente");
-            EdUtil.Set(pick, "completesObjectiveId", "find_expediente");
+            EdUtil.Set(pick, "completesObjectiveId", "");
 
+            // Paso 2 de la tarea principal: brilla mientras el objetivo activo es stamp_expediente (solo se ve al estar activo).
             var target = root.AddComponent<ObjectiveTarget>();
-            EdUtil.Set(target, "objectiveId", "find_expediente");
+            EdUtil.Set(target, "objectiveId", "stamp_expediente");
             EdUtil.Set(target, "label", "Expediente");
             EdUtil.Set(target, "markerOffset", new Vector3(0f, 0.20f, 0f));
             EdUtil.Set(target, "glowColor", new Color(1f, 0.82f, 0.25f) * 1.5f);
@@ -612,9 +615,11 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             enemy6 = EdUtil.LoadOrCreate<EnemyDefinition>(DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel6.asset");
             enemy6.patrolSpeed = 1.25f;
             enemy6.investigateSpeed = 1.85f;
-            enemy6.chaseSpeed = 3.1f;
-            enemy6.viewDistance = 13f;
-            enemy6.awarenessPerSecond = 0.95f;
+            // Plan de balanceo §3.4 (Nivel 6, Medio): visión 14, alerta 1.10, persecución 3.5, pérdida de vista 3.5 s.
+            enemy6.chaseSpeed = 3.5f;
+            enemy6.viewDistance = 14f;
+            enemy6.awarenessPerSecond = 1.10f;
+            enemy6.loseSightSeconds = 3.5f;
             EditorUtility.SetDirty(enemy6);
 
             mission6 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level06.asset");
@@ -623,26 +628,20 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             mission6.summary = "El Archivo guarda tu expediente. Secretaría debe sellarlo antes de que puedas volver a la biblioteca.";
             mission6.objectives = new[]
             {
+                // Una tarea principal con 3 pasos internos (registro → expediente → sello) y la salida explícita.
                 new ObjectiveDefinition
                 {
-                    id = "read_registry",
-                    description = "Lee el REGISTRO de expedientes en el Archivo.",
-                    hint = "Está sobre la mesa de consulta, junto a la entrada del Archivo.",
-                    targetLabel = "Registro"
-                },
-                new ObjectiveDefinition
-                {
-                    id = "find_expediente",
-                    description = "Encuentra tu EXPEDIENTE 06-R.",
-                    hint = "El registro indica el pasillo norte del Archivo. Sigue el brillo.",
+                    id = "stamp_expediente",
+                    description = "Consulta el REGISTRO del Archivo, recoge tu EXPEDIENTE 06-R y séllalo en SECRETARÍA.",
+                    hint = "El registro está en la mesa de consulta del Archivo. Después aparecerá tu expediente; el sello solo funciona con el expediente en mano.",
                     targetLabel = "Expediente"
                 },
                 new ObjectiveDefinition
                 {
-                    id = "stamp_expediente",
-                    description = "Lleva el expediente a SECRETARÍA y séllalo.",
-                    hint = "Secretaría está al otro lado del pasillo principal. El sello solo funciona con el expediente en mano.",
-                    targetLabel = "Sello"
+                    id = "return_library",
+                    description = "Sal por la puerta de la entrada de la Rectoría.",
+                    hint = "Sigue los letreros verdes de SALIDA hasta el vestíbulo.",
+                    targetLabel = "Salida"
                 },
             };
             EditorUtility.SetDirty(mission6);
@@ -655,17 +654,17 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             level6.displayName = "Rectoría";
             level6.sceneName = "Level_06_Rectoria";
             level6.mission = mission6;
-            level6.teacherCount = 1;          // decisión del equipo: un solo profesor en el checkpoint
+            level6.teacherCount = 3;          // plan de balanceo §3.4: 1 hostil + 2 inofensivos
             level6.isCheckpoint = true;
             level6.isHub = false;
             level6.returnsToHub = true;
             level6.hasReturnPoint = false;
-            level6.briefingIntro = "Recoge tu expediente en el Archivo y séllalo en Secretaría. Un profesor vigila la Rectoría: escóndete si te ve.";
+            level6.briefingIntro = "Recoge tu expediente en el Archivo y séllalo en Secretaría. No todos los profesores son peligrosos: escóndete si te ven.";
             level6.completionMessage = "Tu expediente quedó sellado. La biblioteca te espera: cualquier puerta lleva al Nivel 7.";
             EditorUtility.SetDirty(level6);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Report.Add("Datos: Nivel 6 (misión de 3 objetivos, expediente, 3 notas, 1 profesor, checkpoint y regreso al hub).");
+            Report.Add("Datos: Nivel 6 (misión stamp_expediente → return_library con 3 pasos, expediente, 3 notas, 1 hostil + 2 inofensivos, checkpoint y regreso al hub).");
         }
 
         // =====================================================================================================
@@ -920,7 +919,8 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             return root;
         }
 
-        static void PlaceNote(NoteDefinition note, Vector3 pos, float yaw, string prompt, string objectiveId, string label)
+        /// <param name="glowObjectiveId">Si se indica, la nota brilla mientras ese objetivo está activo (no lo completa).</param>
+        static GameObject PlaceNote(NoteDefinition note, Vector3 pos, float yaw, string prompt, string glowObjectiveId, string label)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(K.note, gInter);
             go.name = "Note_" + note.id;
@@ -929,15 +929,16 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             var rn = go.GetComponent<ReadableNote>();
             EdUtil.Set(rn, "note", note);
             EdUtil.Set(rn, "prompt", prompt);
-            EdUtil.Set(rn, "completesObjectiveId", objectiveId ?? "");
-            if (!string.IsNullOrEmpty(objectiveId))
+            EdUtil.Set(rn, "completesObjectiveId", "");
+            if (!string.IsNullOrEmpty(glowObjectiveId))
             {
                 var target = go.AddComponent<ObjectiveTarget>();
-                EdUtil.Set(target, "objectiveId", objectiveId);
+                EdUtil.Set(target, "objectiveId", glowObjectiveId);
                 EdUtil.Set(target, "label", label ?? "Objetivo");
                 EdUtil.Set(target, "markerOffset", new Vector3(0f, 0.16f, 0f));
                 EdUtil.Set(target, "glowColor", new Color(1f, 0.82f, 0.25f) * 1.5f);
             }
+            return go;
         }
 
         static HideSpot MakeHideSpot(GameObject host, Vector3 hidePos, float yaw, Vector3 exitPos, float cameraHeight, string prompt, float lookRange)
@@ -1048,7 +1049,11 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
         {
             // Mesa de consulta con el registro, al sur de las estanterías.
             Desk(gFurn, new Vector3(2.8f, 0f, 13.2f), 0f);
-            PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro", "read_registry", "Registro");
+            // Paso 1: el registro brilla hasta leerlo; entonces se cambia por la misma nota sin brillo (MissionStepChain).
+            registryGlowing = PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro", "stamp_expediente", "Registro");
+            registryRead = PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro", null, null);
+            registryRead.name = "Note_registro_rectoria_leido";
+            registryRead.SetActive(false);
             DeskLamp(new Vector3(3.4f, 0.75f, 12.9f));
             Chair(gFurn, new Vector3(2.8f, 0f, 14.3f), 180f);
 
@@ -1059,7 +1064,9 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
 
             // Mesa del expediente, en el lado este despejado.
             Desk(gFurn, new Vector3(9.3f, 0f, 17.5f), 0f);
-            Inst(K.expediente, gInter, ExpedientePos.x, ExpedientePos.y, ExpedientePos.z, 0f);
+            // Paso 2: el expediente aparece al leer el registro.
+            expedienteInScene = Inst(K.expediente, gInter, ExpedientePos.x, ExpedientePos.y, ExpedientePos.z, 0f);
+            expedienteInScene.SetActive(false);
             Chair(gFurn, new Vector3(9.3f, 0f, 18.6f), 180f);
             PlaceNote(noteAviso, new Vector3(9.85f, 0.757f, 17.25f), -10f, "Leer aviso", null, null);
 
@@ -1282,6 +1289,12 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             leaf.transform.position = ExitDoorPos;
             var exit = leaf.AddComponent<LevelExitDoor>();
             EdUtil.Set(exit, "prompt", "Volver a la biblioteca");
+            EdUtil.Set(exit, "completesObjectiveId", "return_library");
+            var exitTarget = leaf.AddComponent<ObjectiveTarget>();
+            EdUtil.Set(exitTarget, "objectiveId", "return_library");
+            EdUtil.Set(exitTarget, "label", "Salida");
+            EdUtil.Set(exitTarget, "glow", false);
+            EdUtil.Set(exitTarget, "markerOffset", new Vector3(0f, 1.2f, 0f));
             var sign = Box(door.transform, "Sign_Biblioteca", new Vector3(0.9f, 0.22f, 0.03f), "M_ExitGreen", new Vector3(ExitDoorPos.x, 2.2f, 0.115f), false);
             KitBuilder.Text(sign.transform, "BIBLIOTECA", 0.075f, Color.white, new Vector3(0f, 0.11f, 0.02f));
             var glow = new GameObject("ExitGlow");
@@ -1334,15 +1347,32 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             vhsVolume.weight = 0f;
             vhsVolume.sharedProfile = vhsProfile;
 
-            // El sello de Secretaría aparece cuando el jugador ya lleva el expediente.
-            var gateGo = new GameObject("StampGate");
-            gateGo.transform.SetParent(gSys, false);
-            var gate = gateGo.AddComponent<ObjectiveGate>();
-            EdUtil.Set(gate, "objectiveId", "find_expediente");
-            EdUtil.SetObjects(gate, "activate", new UnityEngine.Object[] { stampStation });
-            EdUtil.SetObjects(gate, "deactivate", new UnityEngine.Object[0]);
-            EdUtil.Set(gate, "toast", "Lleva el expediente a Secretaría y séllalo.");
-            EdUtil.Set(gate, "doorSound", false);
+            // Pasos internos de stamp_expediente: registro → expediente → sello (bloqueos físicos, no objetivos).
+            var chainGo = new GameObject("ExpedienteSteps");
+            chainGo.transform.SetParent(gSys, false);
+            var chain = chainGo.AddComponent<MissionStepChain>();
+            EdUtil.Set(chain, "objectiveId", "stamp_expediente");
+            EdUtil.Set(chain, "totalSteps", 3);
+            var so = new SerializedObject(chain);
+            var stepsProp = so.FindProperty("steps");
+            stepsProp.arraySize = 2;
+            void SetStep(int i, string label, string noteId, string itemId, GameObject[] on, GameObject[] off, string toast)
+            {
+                var e = stepsProp.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("label").stringValue = label;
+                e.FindPropertyRelative("noteId").stringValue = noteId;
+                e.FindPropertyRelative("itemId").stringValue = itemId;
+                var a = e.FindPropertyRelative("activate"); a.arraySize = on.Length;
+                for (int k = 0; k < on.Length; k++) a.GetArrayElementAtIndex(k).objectReferenceValue = on[k];
+                var d = e.FindPropertyRelative("deactivate"); d.arraySize = off.Length;
+                for (int k = 0; k < off.Length; k++) d.GetArrayElementAtIndex(k).objectReferenceValue = off[k];
+                e.FindPropertyRelative("toast").stringValue = toast;
+            }
+            SetStep(0, "Leer el registro", noteRegistry.id, "", new[] { expedienteInScene, registryRead }, new[] { registryGlowing },
+                "El registro indica el pasillo norte del Archivo. Busca tu expediente.");
+            SetStep(1, "Recoger el expediente", "", expedienteItem.id, new[] { stampStation }, new GameObject[0],
+                "Lleva el expediente a Secretaría y séllalo.");
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void BuildPlayer()
@@ -1419,7 +1449,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             Report.Add($"Light Probes: {pts.Count}. Reflection Probes: 2 (horneadas).");
         }
 
-        // ---------- NavMesh y el único profesor ----------
+        // ---------- NavMesh y profesores (1 hostil + 2 inofensivos) ----------
         static PatrolRoute MakeRoute(string name, params Vector2[] points)
         {
             var go = new GameObject(name);
@@ -1465,7 +1495,19 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
                 new Vector2(28f, 9.5f));
 
             SpawnTeacher("Profesor_Rectoria", new Vector3(28f, 0f, 9.5f), route);
-            ValidateNavMesh(data, route);
+
+            // Plan de balanceo §3.4: 2 profesores inofensivos con ruta propia (prefab compartido Teacher_Harmless).
+            // A: vestíbulo ↔ pasillo principal (oeste). B: Rectoría ↔ pasillo trasero ↔ Secretaría.
+            var routeA = MakeRoute("Route_Inofensivo_Vestibulo",
+                new Vector2(3.5f, 3.0f), new Vector2(8.5f, 3.0f), new Vector2(8.5f, 6.5f), new Vector2(6f, 9.5f),
+                new Vector2(13f, 9.5f), new Vector2(6f, 9.5f), new Vector2(3.5f, 6.5f));
+            var routeB = MakeRoute("Route_Inofensivo_Rectoria",
+                new Vector2(15f, 17.5f), new Vector2(17.45f, 19.5f), new Vector2(17.45f, 22.5f), new Vector2(20.45f, 22.5f),
+                new Vector2(20.45f, 18.5f), new Vector2(22f, 15f), new Vector2(20.45f, 18.5f), new Vector2(20.45f, 22.5f),
+                new Vector2(12f, 22.5f), new Vector2(17.45f, 22.5f), new Vector2(17.45f, 19.5f));
+            SpawnHarmless("Profesor_Inofensivo_Vestibulo", new Vector3(3.5f, 0f, 3.0f), routeA);
+            SpawnHarmless("Profesor_Inofensivo_Rectoria", new Vector3(15f, 0f, 17.5f), routeB);
+            ValidateNavMesh(data, route, routeA, routeB);
         }
 
         static void SpawnTeacher(string name, Vector3 pos, PatrolRoute route)
@@ -1478,6 +1520,27 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             EdUtil.Set(ai, "route", route);
         }
 
+        static void SpawnHarmless(string name, Vector3 pos, PatrolRoute route)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(K.teacherHarmless, gEnemies);
+            go.name = name;
+            go.transform.position = pos;
+            var ai = go.GetComponent<HarmlessTeacherAI>();
+            if (ai == null) { Report.Add("ERROR: " + name + " no tiene HarmlessTeacherAI."); return; }
+            EdUtil.Set(ai, "route", route);
+            EdUtil.Set(ai, "walkSpeed", 1.0f);
+            // RF-26: andar calmado y sin tics (ajustes en la instancia; el prefab compartido no se toca).
+            var visual = go.GetComponentInChildren<TeacherVisual>(true);
+            if (visual != null)
+            {
+                foreach (var (f, val) in new[] { ("armSwingDegrees", 14f), ("legSwingDegrees", 20f), ("ticThreshold", 1f), ("ticAmount", 0f), ("torsoLean", 2f), ("neckTilt", 3f) })
+                {
+                    var so = new SerializedObject(visual);
+                    if (so.FindProperty(f) != null) EdUtil.Set(visual, f, val);
+                }
+            }
+        }
+
         static bool PathOk(Vector3 a, Vector3 b)
         {
             if (!NavMesh.SamplePosition(a, out NavMeshHit ha, 1.5f, NavMesh.AllAreas)) return false;
@@ -1486,7 +1549,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             return NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
         }
 
-        static void ValidateNavMesh(NavMeshData data, PatrolRoute route)
+        static void ValidateNavMesh(NavMeshData data, params PatrolRoute[] routes)
         {
             var inst = NavMesh.AddNavMeshData(data);
             try
@@ -1514,10 +1577,13 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
                     }
                 Report.Add($"Puntos de misión: {checks.Length}; {unreachable} inalcanzables.");
 
-                int bad = 0;
-                for (int i = 0; i < route.Count; i++)
-                    if (!PathOk(route.GetPoint(0), route.GetPoint(i))) bad++;
-                Report.Add($"Ruta {route.name}: {route.Count} puntos, {bad} fuera de la red.");
+                foreach (var route in routes)
+                {
+                    int bad = 0;
+                    for (int i = 0; i < route.Count; i++)
+                        if (!PathOk(route.GetPoint(0), route.GetPoint(i))) bad++;
+                    Report.Add((bad == 0 ? "" : "ERROR: ") + $"Ruta {route.name}: {route.Count} puntos, {bad} fuera de la red.");
+                }
 
                 bool exitOk = PathOk(new Vector3(15f, 0f, 9.5f), new Vector3(6f, 0f, 1.5f));
                 Report.Add(exitOk ? "La puerta de salida es alcanzable desde el pasillo." : "ERROR: la puerta de salida no es alcanzable.");

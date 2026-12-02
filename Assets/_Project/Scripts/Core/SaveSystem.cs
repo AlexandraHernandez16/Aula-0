@@ -26,8 +26,9 @@ namespace Aula0.Core
     }
 
     /// <summary>
-    /// Autoguardado en JSON. GDD: el único checkpoint real es el Nivel 6; atrapado antes se reinicia en el Nivel 1,
-    /// atrapado después se reinicia en el 6. La lógica ya está lista aunque el Nivel 6 aún no exista.
+    /// Autoguardado en JSON. El único checkpoint es el Nivel 6 (Rectoría) y se marca al ENTRAR a él
+    /// (<see cref="SetCurrentLevel"/>, plan de balanceo §7): atrapado antes se reinicia en el Nivel 1 con el equipo
+    /// inicial; atrapado dentro de Rectoría o después, se reinicia en el 6 conservando el equipo. Lo verifica Level06PlayTest.
     /// </summary>
     public static class SaveSystem
     {

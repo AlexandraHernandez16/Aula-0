@@ -16,18 +16,13 @@ MonoBehaviour:
   title: "Recoge tu expediente y s\xE9llalo en Secretar\xEDa."
   summary: "El Archivo guarda tu expediente. Secretar\xEDa debe sellarlo antes de que puedas volver a la biblioteca."
   objectives:
-  - id: read_registry
-    description: Lee el REGISTRO de expedientes en el Archivo.
-    hint: "Est\xE1 sobre la mesa de consulta, junto a la entrada del Archivo."
-    targetLabel: Registro
-    completedByItemId: 
-  - id: find_expediente
-    description: Encuentra tu EXPEDIENTE 06-R.
-    hint: El registro indica el pasillo norte del Archivo. Sigue el brillo.
+  - id: stamp_expediente
+    description: "Consulta el REGISTRO del Archivo, recoge tu EXPEDIENTE 06-R y s\xE9llalo en SECRETAR\xCDA."
+    hint: "El registro est\xE1 en la mesa de consulta del Archivo. Despu\xE9s aparecer\xE1 tu expediente; el sello solo funciona con el expediente en mano."
     targetLabel: Expediente
     completedByItemId: 
-  - id: stamp_expediente
-    description: "Lleva el expediente a SECRETAR\xCDA y s\xE9llalo."
-    hint: "Secretar\xEDa est\xE1 al otro lado del pasillo principal. El sello solo funciona con el expediente en mano."
-    targetLabel: Sello
+  - id: return_library
+    description: "Sal por la puerta de la entrada de la Rector\xEDa."
+    hint: "Sigue los letreros verdes de SALIDA hasta el vest\xEDbulo."
+    targetLabel: Salida
     completedByItemId: 

@@ -213,8 +213,11 @@ namespace Aula0.EditorTools
                 enemy7.hearingMultiplier = 1.1f; enemy7.lightNoticeRange = 22f;
                 enemy7.investigateLookSeconds = 2.5f; enemy7.loseSightSeconds = 3.0f; enemy7.searchSeconds = 10f; enemy7.searchRadius = 9f; enemy7.catchDistance = 1.2f;
                 enemy7.waypointWait = new Vector2(0.3f, 1.6f); enemy7.randomWaypointChance = 0.3f;
-                EditorUtility.SetDirty(enemy7);
             }
+            // Plan de balanceo §3.4 (Nivel 7, Medio): se aplican siempre, también sobre un asset existente.
+            enemy7.viewDistance = 15f; enemy7.awarenessPerSecond = 1.10f; enemy7.chaseSpeed = 3.5f;
+            enemy7.loseSightSeconds = 3.0f; enemy7.lightNoticeRange = 18f;
+            EditorUtility.SetDirty(enemy7);
 
             mission7 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level07.asset");
             mission7.id = "m07_estacionamiento";
