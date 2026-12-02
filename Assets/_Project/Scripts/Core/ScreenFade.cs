@@ -8,6 +8,9 @@ namespace Aula0.Core
     /// Fundido a negro entre escenas. El velo vive en un canvas que sobrevive al cambio de escena: así no hay un
     /// destello entre la escena que se cierra y la que se abre. Quien carga la escena pide el fundido de entrada
     /// con <see cref="RequestFadeIn"/> y la escena nueva lo consume con <see cref="ConsumeFadeIn"/>.
+    /// Como el velo sobrevive al cambio de escena, una escena que arranca SIN fundido pendiente debe quitarlo
+    /// (<see cref="Clear"/>; lo hace <c>LevelManager.Start</c>): si no, un fundido a negro interrumpido (p. ej. ser atrapado
+    /// durante el fundido de una puerta) deja la pantalla negra para siempre tras reiniciar.
     /// </summary>
     public static class ScreenFade
     {
@@ -16,6 +19,12 @@ namespace Aula0.Core
         static bool pendingFadeIn;
 
         public static void RequestFadeIn() => pendingFadeIn = true;
+
+        /// <summary>Opacidad actual del velo (0 = no hay velo). Lo usan las pruebas para detectar una pantalla negra que se quedó puesta.</summary>
+        public static float VeilAlpha => veil != null ? veil.color.a : 0f;
+
+        /// <summary>Hay un fundido de entrada pedido que la escena nueva todavía no consume.</summary>
+        public static bool FadeInPending => pendingFadeIn;
 
         public static bool ConsumeFadeIn()
         {

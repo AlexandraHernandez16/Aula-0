@@ -45,7 +45,7 @@ namespace Aula0.EditorTools
         static string RandomKind()
         {
             double r = rng.NextDouble();
-            return r < 0.42 ? "Sedan" : r < 0.68 ? "Hatch" : r < 0.88 ? "SUV" : "Van";
+            return r < 0.32 ? "Sedan" : r < 0.5 ? "Hatch" : r < 0.66 ? "SUV" : r < 0.75 ? "Van" : r < 0.84 ? "SedanGT" : r < 0.93 ? "Crossover" : "HatchSport";
         }
 
         static Transform Group(string name, Transform parent = null)
@@ -122,7 +122,9 @@ namespace Aula0.EditorTools
         {
             var go = Clone(Cars[kind].prefab, parent, pos, Quaternion.Euler(0f, yaw, 0f));
             var body = go.transform.Find("Body").GetComponent<MeshRenderer>();
-            var mats = CarMaterials(paint ?? RandomPaint());
+            // Los modelos con identidad casi siempre llevan su color característico.
+            string sig = Cars[kind].signaturePaint;
+            var mats = CarMaterials(paint ?? (sig != null && rng.NextDouble() < 0.8 ? sig : RandomPaint()));
             if (tails) mats[SubTail] = M("M_L07_TailOn");
             body.sharedMaterials = mats;
             if (tails) EdUtil.Set(go.GetComponent<CarLights>(), "taillightsOnAtStart", true);
@@ -973,7 +975,9 @@ namespace Aula0.EditorTools
             kit = EdUtil.LoadOrCreate<ParkingKit>(PrefabFolder + "/L07_ParkingKit.asset");
             kit.chunkSize = ChunkSize;
             var kinds = new List<ParkingKit.CarKind>();
-            foreach (var (name, weight) in new[] { ("Sedan", 0.42f), ("Hatch", 0.26f), ("SUV", 0.2f), ("Van", 0.12f) })
+            // El sedán va primero (ParkingWorld usa el tipo 0 para el sedán con la puerta abierta). Los tres últimos son los
+            // modelos con identidad y color característico (~28 % de los autos entre los tres).
+            foreach (var (name, weight) in new[] { ("Sedan", 0.32f), ("Hatch", 0.18f), ("SUV", 0.16f), ("Van", 0.09f), ("SedanGT", 0.09f), ("Crossover", 0.1f), ("HatchSport", 0.09f) })
             {
                 var k = Cars[name];
                 var boxes = k.prefab.GetComponents<BoxCollider>();
@@ -982,6 +986,7 @@ namespace Aula0.EditorTools
                     name = name, prefab = k.prefab, weight = weight, mesh = k.mesh, noWheels = k.noWheels, cut = k.cut, cutZ = k.cutZ,
                     halfWidth = k.spec.halfWidth, frontZ = k.spec.frontZ, rearZ = k.spec.rearZ, tailY = k.spec.tailY, clearance = k.spec.clearance, roofY = k.spec.RoofY,
                     lowerCenter = boxes[0].center, lowerSize = boxes[0].size, cabinCenter = boxes[1].center, cabinSize = boxes[1].size,
+                    signaturePaints = k.signaturePaint != null ? new[] { M("M_L07_Paint_" + k.signaturePaint) } : new Material[0],
                 });
             }
             kit.cars = kinds.ToArray();

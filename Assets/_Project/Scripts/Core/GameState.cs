@@ -10,6 +10,12 @@ namespace Aula0.Core
     {
         static int uiLocks;
 
+        /// <summary>
+        /// Atenuación global de halos y charcos de luz que usa el Nivel 7 durante el temblor (<c>HeadlightGuide</c>). Es un valor
+        /// global de shader: sobrevive a la recarga de escena si el nivel se cierra a media animación (p. ej. al ser atrapado).
+        /// </summary>
+        static readonly int HaloDimId = Shader.PropertyToID("_Aula0HaloDim");
+
         public static bool Paused { get; private set; }
         public static bool Captured { get; private set; }
         public static bool UiLocked => uiLocks > 0;
@@ -25,6 +31,9 @@ namespace Aula0.Core
             // tras ser atrapado), se quedarían encendidos (viñeta, grano, distorsión y sacudida).
             GameEvents.ChaseIntensity = 0f;
             GameEvents.CameraShake = 0f;
+            // Estáticos que sobreviven a la recarga y no son de ningún objeto de la escena nueva.
+            Shader.SetGlobalFloat(HaloDimId, 0f);
+            AudioListener.pause = false;
             Time.timeScale = 1f;
             ApplyCursor();
         }
