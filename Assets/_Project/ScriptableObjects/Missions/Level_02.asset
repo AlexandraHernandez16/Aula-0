@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Docencia 1
   sceneName: Level_02_Docencia1
   mission: {fileID: 11400000, guid: 5ea40339a4a833c40b88a6ae41547e59, type: 2}
-  teacherCount: 2
+  teacherCount: 1
   isCheckpoint: 0
   isHub: 0
   returnsToHub: 1

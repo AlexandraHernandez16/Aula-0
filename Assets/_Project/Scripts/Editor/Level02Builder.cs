@@ -99,7 +99,7 @@ namespace Aula0.EditorTools
         static System.Random rng;
         static readonly List<string> Report = new List<string>();
         static Transform gWalls, gFloors, gCeil, gFurn, gProps, gInter, gLights, gAudio, gSys, gEnemies, gProbes, gSpawn, gHide;
-        static readonly List<(string label, Vector3 pos)> SigPoints = new List<(string, Vector3)>();
+        static readonly List<(string label, Vector3 pos, Quaternion rot, GameObject go)> SigPoints = new List<(string, Vector3, Quaternion, GameObject)>();
         static LevelDefinition level2;
         static MissionDefinition mission2;
         static EnemyDefinition enemy2;
@@ -497,14 +497,12 @@ namespace Aula0.EditorTools
             EditorUtility.SetDirty(noteA); EditorUtility.SetDirty(noteB);
 
             string enemyPath = DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel2.asset";
-            bool enemyIsNew = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(enemyPath) == null;
             enemy2 = EdUtil.LoadOrCreate<EnemyDefinition>(enemyPath);
-            if (enemyIsNew)
-            {
-                enemy2.patrolSpeed = 1.35f; enemy2.investigateSpeed = 1.9f; enemy2.chaseSpeed = 3.2f;
-                enemy2.viewDistance = 13f; enemy2.awarenessPerSecond = 1.0f;
-                EditorUtility.SetDirty(enemy2);
-            }
+            // Valores del Nivel 2 según docs/PLAN_BALANCEO.md §3.4 (el más suave: 1 hostil). Se escriben en cada construcción
+            // para que el verificador de la curva (Aula 0 > Verificar curva de dificultad) y el juego lean siempre lo mismo.
+            enemy2.patrolSpeed = 1.2f; enemy2.investigateSpeed = 1.8f; enemy2.chaseSpeed = 3.0f;
+            enemy2.viewDistance = 11f; enemy2.awarenessPerSecond = 0.85f; enemy2.loseSightSeconds = 3.5f;
+            EditorUtility.SetDirty(enemy2);
 
             mission2 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level02.asset");
             mission2.id = "m02_docencia1";
@@ -526,11 +524,11 @@ namespace Aula0.EditorTools
             if (level2 == null) throw new Exception("El catálogo no tiene el Nivel 2.");
             level2.sceneName = "Level_02_Docencia1";
             level2.mission = mission2;
-            level2.teacherCount = 2;
+            level2.teacherCount = 1;
             level2.returnsToHub = true;
             level2.isHub = false;
             level2.briefingIntro = "Encuentra las 2 firmas de tus profesores. Brillan con la cámara. Si te ven, te persiguen: escóndete.";
-            level2.completionMessage = "Tienes las dos firmas. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 3, que todavía no está disponible.\n\nAquí termina esta parte de la demostración.";
+            level2.completionMessage = "Tienes las dos firmas. La biblioteca te espera: ahora cualquier puerta lleva al Nivel 3, Docencia 4.";
             EditorUtility.SetDirty(level2);
 
             // Nivel 1: la biblioteca es el hub (las puertas llevan al siguiente nivel) y las instrucciones son breves.
@@ -916,7 +914,7 @@ namespace Aula0.EditorTools
                 Vector3 offset = Quaternion.Euler(0f, r.FaceYaw, 0f) * new Vector3(0.30f, 0.775f, 0.10f);
                 SigPoint("Pupitre " + r.number, dp + offset, Quaternion.Euler(0f, r.FaceYaw + 8f, 0f));
             }
-            if (!r.start) SigPoint("Piso del salón " + r.number, r.Local(-2.6f, 2.0f) + Vector3.up * 0.006f, Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f));
+            if (!r.start && r.variant != "lone") SigPoint("Piso del salón " + r.number, r.Local(-2.6f, 2.0f) + Vector3.up * 0.006f, Quaternion.Euler(0f, (float)(rng.NextDouble() * 360.0), 0f));
         }
 
         static void TeacherDesk(Room r)
@@ -1146,7 +1144,7 @@ namespace Aula0.EditorTools
             go.transform.SetPositionAndRotation(pos, rot);
             var sp = go.AddComponent<ItemSpawnPoint>();
             EdUtil.Set(sp, "label", label);
-            SigPoints.Add((label, pos));
+            SigPoints.Add((label, pos, rot, go));
         }
 
         /// <summary>Firma pegada a una pared: la hoja mira hacia la normal (nx, nz).</summary>
@@ -1169,8 +1167,10 @@ namespace Aula0.EditorTools
             WallSig("Pared del pasillo", 26.0f, 1.45f, ZM1 - 0.1f, 0f, -1f);
             WallSig("Pared del pasillo", 5.0f, 1.45f, ZN0 + 0.1f, 0f, 1f);
             WallSig("Pared del pasillo", 5.0f, 1.45f, ZN1 - 0.1f, 0f, -1f);
-            WallSig("Pared del conector", XMin + 0.1f, 1.45f, 14f, 1f, 0f);
-            WallSig("Pared del conector", XMax - 0.1f, 1.45f, 24f, -1f, 0f);
+            // En los conectores los casilleros ocupan z = 14 (oeste) y z = 24 (este): las firmas van a otra altura del muro,
+            // nunca a la misma z (antes coincidían y quedaban detrás del casillero, sin poder verse).
+            WallSig("Pared del conector", XMin + 0.1f, 1.45f, 11.6f, 1f, 0f);
+            WallSig("Pared del conector", XMax - 0.1f, 1.45f, 22.0f, -1f, 0f);
 
             // En los muros de ladrillo de algunos salones (cara hacia el oeste).
             foreach (var (row, col, z) in new[] { (0, 2, 3.5f), (3, 1, 34.1f), (2, 0, 23.9f) })
@@ -1178,6 +1178,65 @@ namespace Aula0.EditorTools
                 float x = col * RoomSize + RoomSize - 0.1f;
                 WallSig("Pared de ladrillo", x, 1.3f, z, -1f, 0f);
             }
+        }
+
+        /// <summary>
+        /// Una firma que queda detrás de un casillero, dentro de un muro o tapada por un mueble no se ve nunca y el jugador
+        /// no puede terminar el nivel. Cada punto debe (1) no tener ningún collider donde va la hoja y (2) verse a ojo de jugador
+        /// desde varios sitios del NavMesh. Los que fallan se descartan (no llegan a la escena) y se listan en el informe.
+        /// </summary>
+        static void ValidateSignatureVisibility()
+        {
+            const int MinViews = 4;
+            var discarded = new List<string>();
+            for (int i = SigPoints.Count - 1; i >= 0; i--)
+            {
+                var (label, pos, rot, go) = SigPoints[i];
+                Vector3 n = rot * Vector3.up;
+                Vector3 target = pos + n * 0.07f;   // por encima de la hoja (su collider mide 5 cm) y del collider simplificado del soporte
+
+                // (1) La hoja (≈ 21 × 30 cm) no debe atravesar ni quedar bajo nada: se comprueba una losa fina justo encima de su soporte.
+                var hits = Physics.OverlapBox(pos + n * 0.07f, new Vector3(0.12f, 0.012f, 0.16f), rot, ~0, QueryTriggerInteraction.Ignore);
+                string blockedBy = null;
+                foreach (var h in hits) { blockedBy = h.transform.root == h.transform ? h.name : h.transform.root.name + "/" + h.name; break; }
+
+                // (2) Vistas libres desde puntos del NavMesh, a la altura de los ojos y de frente a la hoja.
+                int views = 0, probes = 0;
+                var blockers = new Dictionary<string, int>();
+                if (blockedBy == null)
+                    foreach (float radius in new[] { 1.0f, 1.7f, 2.5f, 3.5f })
+                        for (int a = 0; a < 360; a += 30)
+                        {
+                            var probe = new Vector3(pos.x, 0f, pos.z) + Quaternion.Euler(0f, a, 0f) * Vector3.forward * radius;   // el NavMesh está a nivel del suelo
+                            if (!NavMesh.SamplePosition(probe, out NavMeshHit nh, 0.4f, NavMesh.AllAreas)) continue;
+                            var eye = nh.position + Vector3.up * 1.6f;
+                            Vector3 to = eye - target;
+                            float dist = to.magnitude;
+                            if (Vector3.Dot(to / dist, n) < 0.25f) continue;      // la hoja no se ve de canto ni por detrás
+                            probes++;
+                            if (!Physics.Linecast(eye, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore) || hit.distance > dist - 0.08f) views++;
+                            else { string bn = hit.collider.name; blockers[bn] = blockers.TryGetValue(bn, out int c) ? c + 1 : 1; }
+                        }
+
+                if (blockedBy != null || views < MinViews)
+                {
+                    discarded.Add($"{label} ({pos.x:0.0}, {pos.y:0.00}, {pos.z:0.0}): " + (blockedBy != null ? "tapada por «" + blockedBy + "»" : $"solo {views} vistas libres de {probes} puntos de observación" + DescribeBlockers(blockers)));
+                    if (go != null) UnityEngine.Object.DestroyImmediate(go);
+                    SigPoints.RemoveAt(i);
+                }
+            }
+            discarded.Reverse();
+            foreach (var d in discarded) Report.Add("  ERROR de diseño: firma oculta, se descarta -> " + d);
+            Report.Add($"Visibilidad de las firmas: {SigPoints.Count} puntos con ≥ {MinViews} vistas libres; {discarded.Count} descartados por quedar ocultos.");
+            if (SigPoints.Count < 10) Report.Add("ERROR: quedan menos de 10 puntos de firma visibles; revisa el plano.");
+        }
+
+        static string DescribeBlockers(Dictionary<string, int> blockers)
+        {
+            if (blockers.Count == 0) return "";
+            var parts = new List<string>();
+            foreach (var kv in blockers) parts.Add(kv.Key + " ×" + kv.Value);
+            return " (tapan: " + string.Join(", ", parts) + ")";
         }
 
         // ---------- Sistemas, jugador, audio y sondas ----------
@@ -1320,20 +1379,19 @@ namespace Aula0.EditorTools
             EdUtil.Set(lnm, "boundsCenter", new Vector3(21f, 1.75f, 18.8f));
             EdUtil.Set(lnm, "boundsSize", new Vector3(54f, 6f, 42f));
 
-            // Rutas: un anillo al sur y otro al norte, con desvíos a algunos salones.
-            var south = MakeRoute("Route_Sur",
+            // Un solo profesor hostil (Nivel 2 = el más suave): una ronda que recorre el anillo sur y el norte,
+            // con desvíos a algunos salones, y vuelve por el conector oeste.
+            var patrol = MakeRoute("Route_Unica",
                 new Vector2(-1.6f, 8.6f), new Vector2(10.5f, 8.6f), new Vector2(10.5f, 13.5f), new Vector2(10.5f, 8.6f), new Vector2(21f, 8.6f),
                 new Vector2(31.5f, 8.6f), new Vector2(31.5f, 3.5f), new Vector2(31.5f, 8.6f), new Vector2(43.6f, 8.6f),
-                new Vector2(43.6f, 18.8f), new Vector2(21f, 18.8f), new Vector2(-1.6f, 18.8f));
-            var north = MakeRoute("Route_Norte",
-                new Vector2(-1.6f, 18.8f), new Vector2(3.5f, 18.8f), new Vector2(3.5f, 24f), new Vector2(3.5f, 18.8f), new Vector2(21f, 18.8f),
-                new Vector2(43.6f, 18.8f), new Vector2(43.6f, 29f), new Vector2(31.5f, 29f), new Vector2(31.5f, 24f), new Vector2(31.5f, 29f),
-                new Vector2(10.5f, 29f), new Vector2(10.5f, 34f), new Vector2(10.5f, 29f), new Vector2(-1.6f, 29f));
+                new Vector2(43.6f, 18.8f), new Vector2(21f, 18.8f), new Vector2(3.5f, 18.8f), new Vector2(3.5f, 24f), new Vector2(3.5f, 18.8f),
+                new Vector2(21f, 18.8f), new Vector2(43.6f, 18.8f),
+                new Vector2(43.6f, 29f), new Vector2(31.5f, 29f), new Vector2(31.5f, 24f), new Vector2(31.5f, 29f),
+                new Vector2(10.5f, 29f), new Vector2(10.5f, 34f), new Vector2(10.5f, 29f), new Vector2(-1.6f, 29f), new Vector2(-1.6f, 18.8f));
 
-            SpawnTeacher("Profesor_1", new Vector3(43.6f, 0f, 12f), south);
-            SpawnTeacher("Profesor_2", new Vector3(-1.6f, 0f, 25f), north);
+            SpawnTeacher("Profesor_1", new Vector3(43.6f, 0f, 12f), patrol);
 
-            ValidateNavMesh(data, south, north);
+            ValidateNavMesh(data, patrol);
         }
 
         static void SpawnTeacher(string name, Vector3 pos, PatrolRoute route)
@@ -1354,7 +1412,7 @@ namespace Aula0.EditorTools
             return NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
         }
 
-        static void ValidateNavMesh(NavMeshData data, PatrolRoute south, PatrolRoute north)
+        static void ValidateNavMesh(NavMeshData data, PatrolRoute patrol)
         {
             var inst = NavMesh.AddNavMeshData(data);
             try
@@ -1367,15 +1425,16 @@ namespace Aula0.EditorTools
                 Report.Add(spawnOk ? "Jugador: aparece sobre el NavMesh." : "ERROR: el punto de aparición del jugador no está sobre el NavMesh.");
 
                 int unreachable = 0;
-                foreach (var (label, pos) in SigPoints)
+                foreach (var (label, pos, _, _) in SigPoints)
                     if (!PathOk(PlayerSpawn, new Vector3(pos.x, 0f, pos.z)))
                     {
                         unreachable++;
                         Report.Add($"  ERROR: la firma '{label}' ({pos.x:0.0}, {pos.z:0.0}) no es alcanzable desde el inicio.");
                     }
                 Report.Add($"Puntos de firma: {SigPoints.Count}; {unreachable} inalcanzables.");
+                ValidateSignatureVisibility();
 
-                foreach (var route in new[] { south, north })
+                foreach (var route in new[] { patrol })
                 {
                     int bad = 0;
                     for (int i = 0; i < route.Count; i++)

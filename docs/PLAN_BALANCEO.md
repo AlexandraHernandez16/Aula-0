@@ -236,6 +236,8 @@ Brazos de 1.6 m (0.8 + 0.8), manos de palma de 0.12 m y 4 dedos de 0.28 m con 3 
 5. **`DetectionProbe`** (editor): coloca un profesor y al jugador a distancias crecientes y mide a qué distancia empieza la alerta por dificultad. Informe en `Logs/`.
 6. **`CurveVerifier`** (menú `Aula 0 > Verificar curva de dificultad`), **independiente**: lleva su propia copia de las tablas §3.3, §3.4 y §5. Calcula el ID de §3.1 y comprueba §3.2 en las tres dificultades. Además lee los `EnemyDefinition` y `LevelDefinition.teacherCount` reales y lista cada diferencia contra la tabla como «pendiente» (informativo: no falla). Comprueba que solo `Level_06` tiene `isCheckpoint` y que coincide con `SaveSystem.CheckpointLevel`. Informe en `Logs/aula0_curva.txt`.
 
+**Estado: HECHA (2026-12-01).** `DifficultyInfo.Profile(Difficulty)` / `CurrentProfile`, `TeacherAI.Effective` (aplicado en `Awake`), `PlayerStamina`, `Flashlight`, resumen del menú, Nivel 2 con 1 hostil (`Route_Unica`; visión 11, alerta 0.85, persecución 3.0, pérdida 3.5 s), `DetectionProbe` (`Aula 0 > Medir detección por dificultad`, `Logs/aula0_detection.txt`) y `CurveVerifier` (`Logs/aula0_curva.txt`: pasa con márgenes 1.9 / 2.5 / 2.6 y lista 30 valores pendientes de las fases 2-5). Además, `Level02Builder` valida la visibilidad de cada punto de firma (`ValidateSignatureVisibility`) y se corrigieron las firmas de los conectores que quedaban detrás de los casilleros.
+
 **Hecho cuando:** `DetectionProbe` muestra ×0.65 / ×1 / ×1.25 de la visión de cada nivel, `CurveVerifier` pasa con los márgenes de §3.3 y `Level02PlayTest` está en verde con 1 hostil.
 `Core/Difficulty.cs` y `TeacherAI.cs` son de alto riesgo: avisar antes de tocarlos.
 
