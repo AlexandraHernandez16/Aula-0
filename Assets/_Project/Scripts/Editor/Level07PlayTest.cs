@@ -20,7 +20,7 @@ namespace Aula0.EditorTools
 {
     /// <summary>
     /// Prueba automática en Play del Nivel 7 (Estacionamiento infinito), en dificultad FÁCIL:
-    /// menú → biblioteca → (niveles 1-5 superados; el 6 no existe) una puerta carga el Nivel 7 → ambiente (cielo, niebla,
+    /// menú → biblioteca → (niveles 1-6 superados) una puerta carga el Nivel 7 → ambiente (cielo, niebla,
     /// plano lejano) → el estacionamiento se generó alrededor del jugador (pieza de inicio, bloques, NavMesh) → una sola firma,
     /// lejos, visible con la cámara → guardia hostil + 2 inofensivos con rutas que siguen al jugador → caminar con el
     /// CharacterController → el guardia patrulla, investiga (ruido y radio), persigue, busca y vuelve → escondite bajo una
@@ -260,9 +260,9 @@ namespace Aula0.EditorTools
                         if (InState < 2.2) return; // termina el fundido de entrada
                         Shot("00_menu_principal");
                     }
-                    // Partida de prueba: fácil (cámara, linterna y hoja) y niveles 1-5 superados. El 6 no existe todavía.
+                    // Partida de prueba: fácil (cámara, linterna y hoja) y niveles 1-6 superados: la siguiente puerta es el Nivel 7.
                     SaveSystem.NewGame(Difficulty.Easy);
-                    SaveSystem.Data.levelsCompleted = 5;
+                    SaveSystem.Data.levelsCompleted = 6;
                     SaveSystem.Save();
                     LevelManager.LoadLevel(1);
                     State = "hub";
@@ -273,7 +273,7 @@ namespace Aula0.EditorTools
                 {
                     if (Scene != "Level_01_Library" || LevelManager.Instance == null || Player == null || GameUI.Instance == null || InState < 2.5) return;
                     if (GameUI.Instance.BriefingOpen) GameUI.Instance.DismissBriefing();
-                    Check(LevelManager.Instance.PortalsOpen, "Con 5 niveles superados, la biblioteca está resuelta: las puertas son portales");
+                    Check(LevelManager.Instance.PortalsOpen, "Con 6 niveles superados, la biblioteca está resuelta: las puertas son portales");
                     var door = FirstDoor();
                     if (door == null) { Say("FALLA no hay puertas normales en la biblioteca"); Finish(); return; }
                     door.Interact(Player.Interactor);
@@ -286,7 +286,7 @@ namespace Aula0.EditorTools
                     if (Scene != SceneName || LevelManager.Instance == null || Player == null || GameUI.Instance == null || InState < 2.5) return;
                     if (!GameUI.Instance.BriefingOpen && InState < 25) return;
                     if (Spawner == null || Spawner.SpawnedCount < 1) { if (InState < 20) return; }
-                    Check(true, "El Nivel 6 no existe todavía: la puerta de la biblioteca salta al Nivel 7 (Estacionamiento)");
+                    Check(true, "Con los niveles 1-6 superados, la puerta de la biblioteca lleva al Nivel 7 (Estacionamiento)");
                     var lvl = LevelManager.Instance.Level;
                     Check(lvl != null && lvl.levelIndex == 7 && lvl.returnsToHub && !lvl.isHub, "Level_07: índice 7, devuelve a la biblioteca");
                     Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight") && Player.Inventory.HasItem("no_adeudo"), "El equipo pasó al Nivel 7");
@@ -623,7 +623,7 @@ namespace Aula0.EditorTools
                     // Flujo global sin cambios: al entrar a un nivel >= 6 se marca el checkpoint del Nivel 6 (SaveSystem.SetCurrentLevel).
                     Check(SaveSystem.Data.checkpointReached && SaveSystem.RestartLevelIndex == SaveSystem.CheckpointLevel && SaveSystem.Data.currentLevel == SaveSystem.CheckpointLevel,
                         $"La captura reinicia desde el checkpoint del Nivel 6 (nivel guardado {SaveSystem.Data.currentLevel}, checkpoint {SaveSystem.Data.checkpointReached})");
-                    Check(SaveSystem.Data.levelsCompleted == 5 && SaveSystem.HasItem("camera"), $"Con checkpoint se conservan el equipo y el progreso (superados {SaveSystem.Data.levelsCompleted})");
+                    Check(SaveSystem.Data.levelsCompleted == 6 && SaveSystem.HasItem("camera"), $"Con checkpoint se conservan el equipo y el progreso (superados {SaveSystem.Data.levelsCompleted})");
                     Shot("07_pantalla_de_captura");
                     LevelManager.Instance.RestartAfterCapture();
                     State = "after_capture";
@@ -657,7 +657,7 @@ namespace Aula0.EditorTools
                 {
                     if (!LevelManager.Instance.PortalsOpen) return;
                     if (HandCamera.Instance != null && HandCamera.Instance.IsOn) HandCamera.Instance.Toggle();
-                    SaveSystem.Data.levelsCompleted = 5;
+                    SaveSystem.Data.levelsCompleted = 6;
                     SaveSystem.Save();
                     FirstDoor().Interact(Player.Interactor);
                     State = "to_l7_again";

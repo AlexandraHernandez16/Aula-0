@@ -16,7 +16,7 @@ namespace Aula0.Levels
     ///    puerta se convierte en un portal: se cierra sola y empieza el siguiente nivel.
     ///  - Los niveles con <see cref="LevelDefinition.returnsToHub"/> (Nivel 2 en adelante) terminan devolviendo al jugador a
     ///    la misma sala de la biblioteca por la que entró, y desde ahí cualquier puerta lleva al nivel siguiente.
-    /// Reutilizable en los 10 niveles.
+    /// Reutilizable en todos los niveles.
     /// </summary>
     [DefaultExecutionOrder(-900)] // antes que ItemSpawner (-500) y que el resto de sistemas
     public class LevelManager : MonoBehaviour
@@ -62,9 +62,18 @@ namespace Aula0.Levels
 
         void Start()
         {
+            // El velo del fundido vive fuera de la escena. Si quien cargó esta escena pidió fundido, se hace; si no, se quita
+            // cualquier velo que haya quedado de la escena anterior (fundido interrumpido por una captura, una escena que no
+            // llegó a consumirlo...). Antes de la comprobación de "level": también aplica a una escena sin LevelDefinition.
+            if (ScreenFade.ConsumeFadeIn()) StartCoroutine(ScreenFade.FadeIn(1.1f));
+            else ScreenFade.Clear();
+
             if (level == null) return;
             SaveSystem.SetCurrentLevel(level.levelIndex);
-            if (ScreenFade.ConsumeFadeIn()) StartCoroutine(ScreenFade.FadeIn(1.1f));
+
+            // Biblioteca: restablece lo que otros niveles pueden dejar alterado al volver (color de la linterna, ambiente).
+            // Normalmente viene en la escena (objeto _LibraryFigures); si no, se añade aquí y toma la primera visita como referencia.
+            if (level.isHub && FindAnyObjectByType<LibraryLookGuard>() == null) gameObject.AddComponent<LibraryLookGuard>();
 
             var mm = MissionManager.Instance;
             if (mm != null && level.mission != null)
@@ -310,6 +319,9 @@ namespace Aula0.Levels
         {
             // Reiniciar desde el Nivel 1 devuelve el equipo inicial de la dificultad; desde el checkpoint se conserva.
             if (!SaveSystem.Data.checkpointReached) SaveSystem.RestartRun();
+            // La pantalla de captura deja la imagen casi negra: la escena del reinicio entra con fundido desde negro
+            // (y, si algo dejó el velo puesto, ese fundido lo retira).
+            ScreenFade.RequestFadeIn();
             LoadLevel(SaveSystem.RestartLevelIndex);
         }
 

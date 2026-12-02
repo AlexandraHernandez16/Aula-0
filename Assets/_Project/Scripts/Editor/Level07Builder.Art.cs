@@ -323,7 +323,7 @@ namespace Aula0.EditorTools
         static readonly Color FogColor = new Color(0.14f, 0.215f, 0.39f);
         static readonly Color WarmWhite = new Color(1f, 0.86f, 0.68f);
 
-        static readonly string[] PaintNames = { "White", "Silver", "Gray", "Black", "Red", "Blue", "Beige", "Green" };
+        static readonly string[] PaintNames = { "White", "Silver", "Gray", "Black", "Red", "Blue", "Beige", "Green", "Yellow", "ElectricBlue", "Lime" };
 
         static void BuildMaterials()
         {
@@ -340,8 +340,10 @@ namespace Aula0.EditorTools
             Lit("M_L07_RedFaded", new Color(0.36f, 0.09f, 0.08f), 0.15f);
             Lit("M_L07_DarkSoil", new Color(0.06f, 0.05f, 0.04f), 0.05f);
 
+            // Los tres últimos son los colores característicos de los modelos con identidad (amarillo, azul eléctrico y verde lima).
             var paints = new[] { new Color(0.74f, 0.75f, 0.74f), new Color(0.5f, 0.52f, 0.55f), new Color(0.26f, 0.27f, 0.29f), new Color(0.035f, 0.035f, 0.04f),
-                                 new Color(0.4f, 0.05f, 0.05f), new Color(0.1f, 0.17f, 0.32f), new Color(0.55f, 0.5f, 0.4f), new Color(0.13f, 0.22f, 0.18f) };
+                                 new Color(0.4f, 0.05f, 0.05f), new Color(0.1f, 0.17f, 0.32f), new Color(0.55f, 0.5f, 0.4f), new Color(0.13f, 0.22f, 0.18f),
+                                 new Color(0.9f, 0.62f, 0.02f), new Color(0.03f, 0.24f, 0.66f), new Color(0.5f, 0.78f, 0.04f) };
             for (int i = 0; i < PaintNames.Length; i++) Lit("M_L07_Paint_" + PaintNames[i], paints[i], 0.72f, i == 1 ? 0.55f : 0.1f);
             Lit("M_L07_Unloaded", new Color(0.5f, 0.5f, 0.5f), 0f);
             Lit("M_L07_CarGlass", new Color(0.015f, 0.022f, 0.035f), 0.95f);

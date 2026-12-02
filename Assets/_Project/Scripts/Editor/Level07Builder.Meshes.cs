@@ -314,6 +314,17 @@ namespace Aula0.EditorTools
             public float[] doorSeams; // z de las juntas de puertas
             public float headY, tailY, frontZ, rearZ, beltY, hoodY;
             public bool suv;
+            // Rasgos de los modelos con identidad propia (sedán GT, crossover, hatch deportivo). Todo apagado por defecto: los
+            // autos genéricos no cambian.
+            public bool twoToneRoof;   // techo y postes negros
+            public bool cladding;      // molduras negras en arcos y faldones
+            public bool bigGrille;     // parrilla grande trapezoidal con patrón de celdas
+            public bool chromeGrille;  // celdas de la parrilla cromadas (si no, negras)
+            public bool slimLights;    // faros delgados y alargados
+            public bool boomerang;     // luz diurna vertical bajo el faro
+            public bool silverSkid;    // protector plateado bajo la defensa
+            public bool spoiler;       // alerón sobre el medallón
+            public bool lightBar;      // calaveras unidas por una barra
             public float Length => frontZ - rearZ;
             public float RoofY { get { float m = 0; foreach (var p in cabin) m = Mathf.Max(m, p.y); return m; } }
         }
@@ -352,6 +363,39 @@ namespace Aula0.EditorTools
                             new Vector2(-2.4f, 1.05f), new Vector2(-2.45f, 0.6f), new Vector2(-2.42f, 0.25f), new Vector2(-2.2f, 0.22f) },
             cabin = new[] { new Vector2(2.42f, 1.0f), new Vector2(1.95f, 1.95f), new Vector2(-2.36f, 2.0f), new Vector2(-2.42f, 1.05f) },
             doorSeams = new[] { 1.5f, 0.6f, -0.9f }, headY = 0.72f, tailY = 0.85f, frontZ = 2.48f, rearZ = -2.45f, beltY = 1.0f, hoodY = 1.0f,
+        };
+
+        /// <summary>Sedán deportivo bajo de techo inclinado (estilo de los sedanes GT amarillos).</summary>
+        static CarSpec GtSedan() => new CarSpec
+        {
+            name = "SedanGT", halfWidth = 0.92f, cabinHalfBelt = 0.82f, cabinHalfRoof = 0.64f, clearance = 0.15f, wheelR = 0.32f, wheelBase = 2.68f, wheelX = 0.8f, wheelW = 0.24f,
+            lower = new[] { new Vector2(2.15f, 0.15f), new Vector2(2.32f, 0.2f), new Vector2(2.37f, 0.4f), new Vector2(2.3f, 0.6f), new Vector2(2.02f, 0.72f), new Vector2(0.8f, 0.85f),
+                            new Vector2(-1.55f, 0.9f), new Vector2(-2.22f, 0.86f), new Vector2(-2.33f, 0.7f), new Vector2(-2.37f, 0.42f), new Vector2(-2.3f, 0.2f), new Vector2(-2.15f, 0.15f) },
+            cabin = new[] { new Vector2(0.8f, 0.85f), new Vector2(-0.1f, 1.36f), new Vector2(-0.85f, 1.38f), new Vector2(-1.9f, 0.9f) },
+            doorSeams = new[] { 0.85f, -0.35f, -1.4f }, headY = 0.62f, tailY = 0.76f, frontZ = 2.37f, rearZ = -2.37f, beltY = 0.85f, hoodY = 0.78f,
+            bigGrille = true, slimLights = true, lightBar = true,
+        };
+
+        /// <summary>Crossover compacto y alto con techo negro y molduras (estilo de los crossovers azules).</summary>
+        static CarSpec Crossover() => new CarSpec
+        {
+            name = "Crossover", halfWidth = 0.89f, cabinHalfBelt = 0.84f, cabinHalfRoof = 0.72f, clearance = 0.25f, wheelR = 0.34f, wheelBase = 2.5f, wheelX = 0.77f, wheelW = 0.24f,
+            lower = new[] { new Vector2(1.85f, 0.25f), new Vector2(1.98f, 0.3f), new Vector2(2.0f, 0.6f), new Vector2(1.95f, 0.88f), new Vector2(1.74f, 0.98f), new Vector2(0.78f, 1.05f),
+                            new Vector2(-1.85f, 1.06f), new Vector2(-1.98f, 0.98f), new Vector2(-2.0f, 0.6f), new Vector2(-1.97f, 0.3f), new Vector2(-1.85f, 0.25f) },
+            cabin = new[] { new Vector2(0.78f, 1.05f), new Vector2(0.08f, 1.55f), new Vector2(-1.55f, 1.58f), new Vector2(-1.95f, 1.08f) },
+            doorSeams = new[] { 0.85f, -0.3f, -1.3f }, headY = 0.86f, tailY = 0.95f, frontZ = 2.0f, rearZ = -2.0f, beltY = 1.05f, hoodY = 0.98f,
+            twoToneRoof = true, cladding = true, bigGrille = true, chromeGrille = true, slimLights = true, boomerang = true, silverSkid = true,
+        };
+
+        /// <summary>Hatchback compacto deportivo con alerón y bajos negros (estilo de los hatch verde lima).</summary>
+        static CarSpec HatchSport() => new CarSpec
+        {
+            name = "HatchSport", halfWidth = 0.87f, cabinHalfBelt = 0.8f, cabinHalfRoof = 0.66f, clearance = 0.17f, wheelR = 0.31f, wheelBase = 2.55f, wheelX = 0.75f,
+            lower = new[] { new Vector2(1.9f, 0.17f), new Vector2(2.05f, 0.22f), new Vector2(2.08f, 0.46f), new Vector2(2.0f, 0.68f), new Vector2(1.78f, 0.8f), new Vector2(0.78f, 0.9f),
+                            new Vector2(-1.95f, 0.95f), new Vector2(-2.05f, 0.88f), new Vector2(-2.08f, 0.5f), new Vector2(-2.03f, 0.22f), new Vector2(-1.9f, 0.17f) },
+            cabin = new[] { new Vector2(0.78f, 0.9f), new Vector2(-0.05f, 1.42f), new Vector2(-1.5f, 1.44f), new Vector2(-1.98f, 0.95f) },
+            doorSeams = new[] { 0.85f, -0.35f, -1.4f }, headY = 0.68f, tailY = 0.84f, frontZ = 2.08f, rearZ = -2.08f, beltY = 0.9f, hoodY = 0.82f,
+            cladding = true, slimLights = true, spoiler = true,
         };
 
         /// <summary>Recorta un polígono 2D (z,y) y se queda con la parte z >= cutZ (autos "cortados").</summary>
@@ -432,7 +476,7 @@ namespace Aula0.EditorTools
                 Extrude(mb, cabin, cabinW, SubGlass, i =>
                 {
                     Vector2 a = cabin[i], b = cabin[(i + 1) % cabinCount];
-                    if (Mathf.Abs(a.y - roofY) < 0.06f && Mathf.Abs(b.y - roofY) < 0.06f) return SubBody; // techo
+                    if (Mathf.Abs(a.y - roofY) < 0.06f && Mathf.Abs(b.y - roofY) < 0.06f) return c.twoToneRoof ? SubTrim : SubBody; // techo
                     if (a.y < c.beltY + 0.05f && b.y < c.beltY + 0.05f) return SubBody;                 // base oculta
                     return SubGlass;
                 }, cut ? cutZ : float.NegativeInfinity);
@@ -452,7 +496,7 @@ namespace Aula0.EditorTools
                         var b = new Vector3(sx * wt, roofY - 0.01f, zTop - width * 0.5f);
                         var cc = new Vector3(sx * wt, roofY - 0.01f, zTop + width * 0.5f);
                         var d = new Vector3(sx * wb, c.beltY, zBase + width * 0.5f);
-                        mb.Quad(SubBody, a, b, cc, d, new Vector3(sx, 0.2f, 0f));
+                        mb.Quad(c.twoToneRoof ? SubTrim : SubBody, a, b, cc, d, new Vector3(sx, 0.2f, 0f));
                     }
                     if (baseFront > float.MinValue && roofFront > float.MinValue)
                     {
@@ -482,7 +526,7 @@ namespace Aula0.EditorTools
                         for (int k = 0; k < 8; k++)
                         {
                             float t0 = Mathf.PI * k / 8f, t1 = Mathf.PI * (k + 1) / 8f;
-                            float r0 = c.wheelR + 0.03f, r1 = c.wheelR + 0.11f;
+                            float r0 = c.wheelR + 0.03f, r1 = c.wheelR + (c.cladding ? 0.17f : 0.11f);
                             var p0 = new Vector3(sideX, c.wheelR + Mathf.Sin(t0) * r0, wz + Mathf.Cos(t0) * r0);
                             var p1 = new Vector3(sideX, c.wheelR + Mathf.Sin(t1) * r0, wz + Mathf.Cos(t1) * r0);
                             var q0 = new Vector3(sideX, c.wheelR + Mathf.Sin(t0) * r1, wz + Mathf.Cos(t0) * r1);
@@ -513,15 +557,18 @@ namespace Aula0.EditorTools
                 }
             }
             float frontFaceZ = c.frontZ - 0.01f;
-            foreach (float sx in new[] { -1f, 1f })
-                mb.Box(SubHead, new Vector3(sx * (c.halfWidth - 0.24f), c.headY, frontFaceZ - 0.01f), new Vector3(0.34f, c.suv ? 0.15f : 0.12f, 0.05f));
-            mb.Box(SubTrim, new Vector3(0f, c.headY - 0.02f, frontFaceZ), new Vector3(c.halfWidth * 0.75f, 0.13f, 0.03f));
+            if (!c.slimLights)
+                foreach (float sx in new[] { -1f, 1f })
+                    mb.Box(SubHead, new Vector3(sx * (c.halfWidth - 0.24f), c.headY, frontFaceZ - 0.01f), new Vector3(0.34f, c.suv ? 0.15f : 0.12f, 0.05f));
+            if (!c.bigGrille) mb.Box(SubTrim, new Vector3(0f, c.headY - 0.02f, frontFaceZ), new Vector3(c.halfWidth * 0.75f, 0.13f, 0.03f));
+            StyleDetails(mb, c, frontFaceZ, cut, cutZ);
             mb.Box(SubPlate, new Vector3(0f, c.clearance + 0.2f, c.frontZ + 0.012f), new Vector3(0.34f, 0.11f, 0.012f));
             if (!cut || c.rearZ > cutZ)
             {
                 foreach (float sx in new[] { -1f, 1f })
                     mb.Box(SubTail, new Vector3(sx * (c.halfWidth - 0.2f), c.tailY, c.rearZ + 0.02f), new Vector3(0.3f, c.suv ? 0.18f : 0.11f, 0.05f));
                 mb.Box(SubPlate, new Vector3(0f, c.tailY - 0.2f, c.rearZ - 0.012f), new Vector3(0.34f, 0.11f, 0.012f));
+                if (c.lightBar) mb.Box(SubTail, new Vector3(0f, c.tailY + 0.03f, c.rearZ + 0.012f), new Vector3(c.halfWidth * 1.5f, 0.035f, 0.04f));
             }
 
             // Bajos de la camioneta: largueros y escape (se ven al esconderse debajo).
@@ -534,6 +581,50 @@ namespace Aula0.EditorTools
             }
 
             return SaveMesh(mb.ToMesh("L07_Car_" + meshName));
+        }
+
+        /// <summary>
+        /// Rasgos de los modelos con identidad (sedán GT, crossover, hatch deportivo): faros delgados en ángulo, parrilla grande
+        /// con patrón de celdas, luces diurnas, molduras, protector plateado y alerón. Sin logotipos ni nombres de marca.
+        /// </summary>
+        static void StyleDetails(MB mb, CarSpec c, float frontFaceZ, bool cut, float cutZ)
+        {
+            if (c.slimLights)
+                foreach (float sx in new[] { -1f, 1f })
+                    mb.Box(SubHead, new Vector3(sx * (c.halfWidth - 0.3f), c.headY + 0.06f, frontFaceZ - 0.02f), new Vector3(0.46f, 0.055f, 0.05f), Quaternion.Euler(0f, 0f, sx * -7f));
+            if (c.boomerang)
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    mb.Box(SubHead, new Vector3(sx * (c.halfWidth - 0.1f), c.headY - 0.17f, frontFaceZ - 0.015f), new Vector3(0.045f, 0.24f, 0.04f));
+                    mb.Box(SubHead, new Vector3(sx * (c.halfWidth - 0.17f), c.headY - 0.3f, frontFaceZ - 0.015f), new Vector3(0.16f, 0.04f, 0.04f));
+                }
+            if (c.bigGrille)
+            {
+                // Base negra trapezoidal y una cuadrícula de celdas inclinadas (cromadas o negras) que sugiere el patrón hexagonal.
+                float gy = c.headY - 0.16f, gh = 0.34f, gw = c.halfWidth * 1.15f;
+                mb.Taper(SubVoid, new Vector3(0f, gy - gh * 0.5f, frontFaceZ - 0.01f), gw * 0.82f, 0.05f, gw, 0.05f, gh, Quaternion.identity);
+                int sub = c.chromeGrille ? SubRim : SubTrim;
+                for (int row = 0; row < 4; row++)
+                    for (int col = 0; col < 9; col++)
+                    {
+                        float t = row / 3f;
+                        float x = (col - 4 + (row % 2) * 0.5f) * gw * Mathf.Lerp(0.085f, 0.1f, t);
+                        float y = gy - gh * 0.38f + row * gh * 0.24f;
+                        mb.Box(sub, new Vector3(x, y, frontFaceZ + 0.02f), new Vector3(0.06f, 0.035f, 0.012f), Quaternion.Euler(0f, 0f, (row + col) % 2 == 0 ? 25f : -25f));
+                    }
+                mb.Box(SubTrim, new Vector3(0f, c.clearance + 0.12f, frontFaceZ + 0.005f), new Vector3(c.halfWidth * 1.35f, 0.09f, 0.04f));
+            }
+            if (c.silverSkid) mb.Box(SubRim, new Vector3(0f, c.clearance + 0.04f, frontFaceZ - 0.04f), new Vector3(c.halfWidth * 1.25f, 0.07f, 0.14f), Quaternion.Euler(-20f, 0f, 0f));
+            if (c.cladding)
+                foreach (float sx in new[] { -1f, 1f })
+                    mb.Box(SubTrim, new Vector3(sx * (c.halfWidth + 0.008f), c.clearance + 0.1f, (c.frontZ + c.rearZ) * 0.5f), new Vector3(0.02f, 0.13f, c.wheelBase - c.wheelR * 2.2f));
+            if (c.spoiler)
+            {
+                float roofRear = float.MaxValue, roofY = c.RoofY;
+                foreach (var p in c.cabin) if (Mathf.Abs(p.y - roofY) < 0.06f) roofRear = Mathf.Min(roofRear, p.x);
+                if (!cut || roofRear > cutZ)
+                    mb.Box(SubTrim, new Vector3(0f, roofY - 0.01f, roofRear - 0.12f), new Vector3(c.cabinHalfRoof * 2.05f, 0.04f, 0.32f), Quaternion.Euler(8f, 0f, 0f));
+            }
         }
 
         // =====================================================================================================

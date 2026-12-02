@@ -16,7 +16,7 @@ MonoBehaviour:
   cars:
   - name: Sedan
     prefab: {fileID: 2371522818789807443, guid: 88c162cbeba8c9140ac80dcc73885555, type: 3}
-    weight: 0.42
+    weight: 0.32
     mesh: {fileID: 4300000, guid: 3f3da248248c4184cb939c0aa8d5489c, type: 2}
     noWheels: {fileID: 4300000, guid: d415af6c5844f794a8dd4ed3c8e5b074, type: 2}
     cut: {fileID: 4300000, guid: 26f9e670597eceb48b034b174c727ebb, type: 2}
@@ -31,9 +31,10 @@ MonoBehaviour:
     lowerSize: {x: 1.76, y: 0.82, z: 4.5}
     cabinCenter: {x: 0, y: 1.12, z: -0.23500001}
     cabinSize: {x: 1.6, y: 0.59999996, z: 2.17}
+    signaturePaints: []
   - name: Hatch
     prefab: {fileID: 3424376091676588767, guid: 78725ea480a2c794b9b4a3096a25e99e, type: 3}
-    weight: 0.26
+    weight: 0.18
     mesh: {fileID: 4300000, guid: 2032a38cef8e581429ed3109cb2e479a, type: 2}
     noWheels: {fileID: 4300000, guid: 708e3c5c3c6d6d34197bfc0a74f10069, type: 2}
     cut: {fileID: 4300000, guid: 29201993479541e4d8654fcfda65ca19, type: 2}
@@ -48,9 +49,10 @@ MonoBehaviour:
     lowerSize: {x: 1.7, y: 0.8, z: 4}
     cabinCenter: {x: 0, y: 1.125, z: -0.575}
     cabinSize: {x: 1.56, y: 0.65000004, z: 2.65}
+    signaturePaints: []
   - name: SUV
     prefab: {fileID: 3016945070146942726, guid: b826b573db14ff2499a11d82649467a9, type: 3}
-    weight: 0.2
+    weight: 0.16
     mesh: {fileID: 4300000, guid: 9635de2af2d2adc47b783c401c1f4216, type: 2}
     noWheels: {fileID: 4300000, guid: e6f27dbbd87dd514fb49c95791dd85e2, type: 2}
     cut: {fileID: 4300000, guid: 731993ce0b9329a48a0678e3777cabbc, type: 2}
@@ -65,9 +67,10 @@ MonoBehaviour:
     lowerSize: {x: 1.92, y: 1.2, z: 4.8}
     cabinCenter: {x: 0, y: 1.55, z: -0.6}
     cabinSize: {x: 1.8, y: 0.6999999, z: 3.3}
+    signaturePaints: []
   - name: Van
     prefab: {fileID: 4906002900405042646, guid: d29b1611ba15c26439591d1aa9b4104f, type: 3}
-    weight: 0.12
+    weight: 0.09
     mesh: {fileID: 4300000, guid: 42578d58101862d408fb2f9fd62865e3, type: 2}
     noWheels: {fileID: 4300000, guid: c49dcce392644fe4593c476ba0ec1249, type: 2}
     cut: {fileID: 4300000, guid: 6dd9ed2086632a34591685c6dbea99f1, type: 2}
@@ -82,6 +85,64 @@ MonoBehaviour:
     lowerSize: {x: 1.9, y: 1, z: 4.9300003}
     cabinCenter: {x: 0, y: 1.5, z: 0}
     cabinSize: {x: 1.84, y: 1, z: 4.84}
+    signaturePaints: []
+  - name: SedanGT
+    prefab: {fileID: 6249209515969054821, guid: c67a00c00f61a3047acd78a741e1dd4a, type: 3}
+    weight: 0.09
+    mesh: {fileID: 4300000, guid: 99c787a77b8cdc249945489f717b8e9f, type: 2}
+    noWheels: {fileID: 4300000, guid: 9ec4c79dc2825eb4fabd42754cd5a692, type: 2}
+    cut: {fileID: 4300000, guid: 0efc641278758d64098b6914de4938d1, type: 2}
+    cutZ: -0.1
+    halfWidth: 0.92
+    frontZ: 2.37
+    rearZ: -2.37
+    tailY: 0.76
+    clearance: 0.15
+    roofY: 1.38
+    lowerCenter: {x: 0, y: 0.39, z: 0}
+    lowerSize: {x: 1.84, y: 0.78, z: 4.74}
+    cabinCenter: {x: 0, y: 1.0799999, z: -0.54999995}
+    cabinSize: {x: 1.64, y: 0.6, z: 2.7}
+    signaturePaints:
+    - {fileID: 2100000, guid: 899d54a5b77381a408b66b8b498de94a, type: 2}
+  - name: Crossover
+    prefab: {fileID: 3577706879912767004, guid: 9115baf23ce4461419f43b2e4995b080, type: 3}
+    weight: 0.1
+    mesh: {fileID: 4300000, guid: 6a5019cdfc462814ca05f629241fc518, type: 2}
+    noWheels: {fileID: 4300000, guid: ed9aed89263014f408b14a4d4b32bc3c, type: 2}
+    cut: {fileID: 4300000, guid: 8f14e5d664ef17547bbfe097e6b0007c, type: 2}
+    cutZ: -0.1
+    halfWidth: 0.89
+    frontZ: 2
+    rearZ: -2
+    tailY: 0.95
+    clearance: 0.25
+    roofY: 1.58
+    lowerCenter: {x: 0, y: 0.49, z: 0}
+    lowerSize: {x: 1.78, y: 0.98, z: 4}
+    cabinCenter: {x: 0, y: 1.28, z: -0.58500004}
+    cabinSize: {x: 1.68, y: 0.6, z: 2.73}
+    signaturePaints:
+    - {fileID: 2100000, guid: bb744aeadf7154e45b24cd37f9483f2c, type: 2}
+  - name: HatchSport
+    prefab: {fileID: 4138132788269510007, guid: 703316378d2559943bf2547d2a2b26bd, type: 3}
+    weight: 0.09
+    mesh: {fileID: 4300000, guid: a98cf7c096ce1084d923ae7d88b4a93d, type: 2}
+    noWheels: {fileID: 4300000, guid: b362244080aa02a42a20b0f09437d213, type: 2}
+    cut: {fileID: 4300000, guid: d915a07255d8c0642bcdf0b6c4cd9636, type: 2}
+    cutZ: -0.1
+    halfWidth: 0.87
+    frontZ: 2.08
+    rearZ: -2.08
+    tailY: 0.84
+    clearance: 0.17
+    roofY: 1.44
+    lowerCenter: {x: 0, y: 0.41, z: 0}
+    lowerSize: {x: 1.74, y: 0.82, z: 4.16}
+    cabinCenter: {x: 0, y: 1.13, z: -0.6}
+    cabinSize: {x: 1.6, y: 0.62000006, z: 2.76}
+    signaturePaints:
+    - {fileID: 2100000, guid: f3b9adf7fe3c9c1408b96ca4b14b976f, type: 2}
   suvHide: {fileID: 1674779096177805678, guid: 5754277cd72183942abfd5cb07c5fc56, type: 3}
   sedanDoorOpen: {fileID: 6812394920335704179, guid: 99ccf01e8325f044abd8637a785b4337, type: 3}
   paints:

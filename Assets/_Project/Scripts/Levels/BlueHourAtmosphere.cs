@@ -40,7 +40,11 @@ namespace Aula0.Levels
 
         void OnDestroy()
         {
-            if (baseDensity > 0f) RenderSettings.fogDensity = baseDensity;
+            // RenderSettings siempre es el de la escena ACTIVA: al cambiar de escena (p. ej. volver a la biblioteca) este
+            // OnDestroy puede correr con la escena nueva ya activa y le pondría la niebla del estacionamiento. Solo se
+            // restaura si esta escena sigue siendo la activa.
+            if (baseDensity > 0f && gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetActiveScene())
+                RenderSettings.fogDensity = baseDensity;
         }
 
         void Configure()

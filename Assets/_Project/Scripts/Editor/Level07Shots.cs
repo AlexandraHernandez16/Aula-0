@@ -194,6 +194,25 @@ namespace Aula0.EditorTools
             Shot("20_avenida_encendida", exit + new Vector3(0f, 1.65f, 30f), exit + new Vector3(0f, 1.8f, 0f));
             log.Add($"Faros encendidos en el pasillo: {lit}; avenida: {world.ExitAvenue.Count}");
 
+            // Los tres modelos con identidad (sedán GT amarillo, crossover azul y hatch verde lima), en el pasillo iluminado.
+            var showcase = new GameObject("Muestra_Modelos");
+            int shown = 0;
+            foreach (var (prefabName, paint, x) in new[] { ("L07_Car_SedanGT", "Yellow", 28.5f), ("L07_Car_Crossover", "ElectricBlue", 34.6f), ("L07_Car_HatchSport", "Lime", 40.7f) })
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Level07/" + prefabName + ".prefab");
+                var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Level07/M_L07_Paint_" + paint + ".mat");
+                if (prefab == null || mat == null) { log.Add("Falta el modelo " + prefabName); continue; }
+                var car = Object.Instantiate(prefab, showcase.transform);
+                car.transform.SetPositionAndRotation(new Vector3(x, 0f, 1.2f), Quaternion.Euler(0f, 270f, 0f));
+                var body = car.transform.Find("Body").GetComponent<MeshRenderer>();
+                var mats = body.sharedMaterials; mats[0] = mat; body.sharedMaterials = mats;
+                shown++;
+            }
+            Shot("25_modelos_nuevos_de_frente", new Vector3(23.5f, 1.35f, -2.2f), new Vector3(31f, 0.75f, 1.2f));
+            Shot("26_modelos_nuevos_de_lado", new Vector3(34.6f, 1.45f, -3.1f), new Vector3(34.6f, 0.8f, 1.2f));
+            Object.DestroyImmediate(showcase);
+            log.Add($"Modelos nuevos en la muestra: {shown}/3");
+
             // Comparación: las mismas vistas tal cual, sin halos (billboards de luminarias y faros) y sin halos ni bloom.
             // Se conservan las luces reales y los charcos de luz en el suelo.
             var compare = new (string name, Vector3 pos, Vector3 target)[]
