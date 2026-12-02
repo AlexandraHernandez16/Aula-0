@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf6df60df8199bb43b4538c9f9c8293c, type: 3}
-  m_Name: Enemy_ProfesorHostil_Nivel10
+  m_Name: Enemy_ProfesorHostil_Nivel8
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.AI.EnemyDefinition
   patrolSpeed: 1.35
   investigateSpeed: 1.9
-  chaseSpeed: 3.2
-  viewDistance: 13
+  chaseSpeed: 3.5
+  viewDistance: 14
   fieldOfView: 100
   instantDetectRange: 2.5
-  awarenessPerSecond: 1
+  awarenessPerSecond: 1.2
   lightMultiplier: 2
   crouchMultiplier: 0.55
   runMultiplier: 1.5

@@ -18,12 +18,12 @@ using Aula0.UI;
 namespace Aula0.EditorTools
 {
     /// <summary>
-    /// Construye la escena Level_10_CDS (menú «Aula 0 > Construir Nivel 10 (CDS)»).
+    /// Construye la escena Level_08_CDS (menú «Aula 0 > Construir Nivel 8 (CDS)»). Último nivel del juego (PLAN_BALANCEO §1).
     ///
     /// Al igual que <see cref="Level02Builder"/>, reutiliza el kit de la biblioteca y el del salón, y solo escribe lo propio del
     /// CDS: materiales/texturas, prefabs (islas de 4 escritorios, oficinas con vidrio esmerilado, estantería de figurines,
     /// cafeteras, letrero de cumpleaños del mes, pared de cumpleaños, panel de recordatorios, garrafón, mini refri, mesa de
-    /// juntas), misión con 5 firmas + panel + puerta oculta, y 1 docente hostil.
+    /// juntas), misión con 5 firmas + panel + puerta oculta, y 3 docentes: hostil + inofensivo + Profesor Principal (jefe).
     ///
     /// Distribución (1 m = 1 unidad): hall 50 × 26 m con franja norte 50 × 8 m (sala de juntas + CDS Food + entrada clausurada
     /// + hueco de escaleras). Pared este con 9 oficinas (abandonada en la esquina sur; Stamfer, Rogel, Carsimax, Bahena, Coker,
@@ -31,10 +31,10 @@ namespace Aula0.EditorTools
     /// agua, letrero de cumpleaños del mes y panel de recordatorios. Pared sur: pared de cumpleaños con guirnalda colorida;
     /// detrás, oculta por un <c>ObjectiveGate</c>, la puerta real de salida del juego (victoria final).
     /// </summary>
-    public static class Level10Builder
+    public static class Level08Builder
     {
-        public const string SceneFolder = EdUtil.Root + "/Scenes/Levels/Level_10_CDS";
-        public const string ScenePath = SceneFolder + "/Level_10_CDS.unity";
+        public const string SceneFolder = EdUtil.Root + "/Scenes/Levels/Level_08_CDS";
+        public const string ScenePath = SceneFolder + "/Level_08_CDS.unity";
 
         const string KitFolder = EdUtil.Root + "/Prefabs/Environment/CdsKit";
         const string InteractFolder = EdUtil.Root + "/Prefabs/Interactables";
@@ -95,7 +95,7 @@ namespace Aula0.EditorTools
         class Kit10
         {
             public GameObject wall1, wall2, wall4, pillar, doorFrame, window2, window4;
-            public GameObject fixtureFlicker, signPlate, chair, plant, locker, lockerHide, note, player, teacher;
+            public GameObject fixtureFlicker, signPlate, chair, plant, locker, lockerHide, note, player, teacher, teacherHarmless;
             public GameObject deskStudent, whiteboard, fixtureLit, fixtureDead, doorFrameTall;      // del ClassroomKit
             // Propios del CDS
             public GameObject island, officeDoor, officeDesk, officeChair, shelfFunkos, dirtyDishes, paperStack, meetingTable, miniFridge, waterJug, cabinet, reminderBoard, birthdayWall, coffeeMaker, birthdayMonthSign, firma1, firma2, firma3, firma4, firma5;
@@ -106,8 +106,8 @@ namespace Aula0.EditorTools
         static readonly List<string> Report = new List<string>();
         static Transform gWalls, gFloors, gCeil, gFurn, gProps, gInter, gLights, gAudio, gSys, gEnemies, gProbes, gSpawn, gHide;
         static readonly List<(string label, Vector3 pos)> SigPoints = new List<(string, Vector3)>();
-        static LevelDefinition level10;
-        static MissionDefinition mission10;
+        static LevelDefinition level8;
+        static MissionDefinition mission8;
         static EnemyDefinition enemyHostile, enemyBoss;
         static ItemDefinition firmaItem1, firmaItem2, firmaItem3, firmaItem4, firmaItem5;
         static NoteDefinition noteReminder, noteMonitorA, noteMonitorB;
@@ -116,12 +116,12 @@ namespace Aula0.EditorTools
         static Volume vhsVolume;
         static int litCount, deadCount, flickerCount;
 
-        static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_build_l10_report.txt");
+        static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_build_l8_report.txt");
 
         // =====================================================================================================
         // Punto de entrada
         // =====================================================================================================
-        [MenuItem("Aula 0/Construir Nivel 10 (CDS)")]
+        [MenuItem("Aula 0/Construir Nivel 8 (CDS)")]
         public static void Build()
         {
             if (Lightmapping.isRunning) Lightmapping.Cancel();
@@ -130,7 +130,7 @@ namespace Aula0.EditorTools
             litCount = deadCount = flickerCount = 0;
             try
             {
-                Report.Add("== Aula 0: construcción del Nivel 10 (CDS) ==");
+                Report.Add("== Aula 0: construcción del Nivel 8 (CDS) ==");
                 for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 {
                     var open = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
@@ -179,6 +179,7 @@ namespace Aula0.EditorTools
             K.locker = L(LibraryKitFolder + "/Locker.prefab"); K.lockerHide = L(InteractFolder + "/Locker_Hide.prefab");
             K.note = L(InteractFolder + "/Note_Paper.prefab");
             K.player = L(EdUtil.Root + "/Prefabs/Player/Player.prefab"); K.teacher = L(EdUtil.Root + "/Prefabs/Enemies/Teacher_Hostile.prefab");
+            K.teacherHarmless = L(EdUtil.Root + "/Prefabs/Enemies/Teacher_Harmless.prefab");
 
             // Del kit del salón (ClassroomKit)
             K.deskStudent = L(ClassroomKitFolder + "/StudentDesk.prefab");
@@ -204,7 +205,7 @@ namespace Aula0.EditorTools
         }
 
         // =====================================================================================================
-        // Texturas y materiales propios del Nivel 10
+        // Texturas y materiales propios del Nivel 8
         // =====================================================================================================
         static void BuildTexturesAndMaterials()
         {
@@ -754,7 +755,7 @@ namespace Aula0.EditorTools
         }
 
         // =====================================================================================================
-        // Datos: objetos, notas, misión, enemigos y ajustes del Nivel 10
+        // Datos: objetos, notas, misión, enemigos y ajustes del Nivel 8
         // =====================================================================================================
         static void BuildData()
         {
@@ -798,53 +799,61 @@ namespace Aula0.EditorTools
             noteMonitorB.body = "ERROR 0: alumno no encontrado\nERROR 0: alumno no encontrado\nERROR 0: alumno no encontrado\n\n(El cursor parpadea sobre tu nombre.)";
             EditorUtility.SetDirty(noteReminder); EditorUtility.SetDirty(noteMonitorA); EditorUtility.SetDirty(noteMonitorB);
 
-            // Hostil propio del Nivel 10 (clona los valores del Nivel 2 pero con loseSightSeconds bajado para dar margen a huir).
-            // Decisión 2026-11-20: al perder línea de visión, el docente pierde al jugador en 2.5 s (antes 3.5 s) — tiempo suficiente
-            // para que el jugador alcance un casillero, gabinete o esquina. No se toca el Nivel 2 para no afectar otros niveles.
-            var base2 = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel2.asset");
-            if (base2 == null) throw new Exception("Falta Enemy_ProfesorHostil_Nivel2.asset; ejecuta antes «Construir Nivel 2 (Docencia 1)».");
-            string hostilPath = DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel10.asset";
+            // Hostil del CDS: valores explícitos (PLAN_BALANCEO §3.4). No se derivan del Nivel 2: el CDS es el último nivel y necesita
+            // su propia IA sin arrastrar cambios de otros niveles. Loseight 2.5 s da ventana de escape al romper visión.
+            string hostilPath = DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel8.asset";
             enemyHostile = EdUtil.LoadOrCreate<EnemyDefinition>(hostilPath);
-            enemyHostile.patrolSpeed = base2.patrolSpeed;
-            enemyHostile.investigateSpeed = base2.investigateSpeed;
-            enemyHostile.chaseSpeed = base2.chaseSpeed;
-            enemyHostile.viewDistance = base2.viewDistance;
-            enemyHostile.fieldOfView = base2.fieldOfView;
-            enemyHostile.instantDetectRange = base2.instantDetectRange;
-            enemyHostile.awarenessPerSecond = base2.awarenessPerSecond;
-            enemyHostile.lightMultiplier = base2.lightMultiplier;
-            enemyHostile.crouchMultiplier = base2.crouchMultiplier;
-            enemyHostile.runMultiplier = base2.runMultiplier;
-            enemyHostile.hearingMultiplier = base2.hearingMultiplier;
-            enemyHostile.lightNoticeRange = base2.lightNoticeRange;
-            enemyHostile.investigateLookSeconds = base2.investigateLookSeconds;
-            enemyHostile.loseSightSeconds = 2.5f;                 // ← cambio clave: da ventana de escape al romper visión
-            enemyHostile.searchSeconds = base2.searchSeconds;
-            enemyHostile.searchRadius = base2.searchRadius;
-            enemyHostile.catchDistance = base2.catchDistance;
-            enemyHostile.waypointWait = base2.waypointWait;
-            enemyHostile.randomWaypointChance = base2.randomWaypointChance;
+            enemyHostile.patrolSpeed = 1.35f;
+            enemyHostile.investigateSpeed = 1.9f;
+            enemyHostile.chaseSpeed = 3.5f;
+            enemyHostile.viewDistance = 14f;
+            enemyHostile.fieldOfView = 100f;
+            enemyHostile.instantDetectRange = 2.5f;
+            enemyHostile.awarenessPerSecond = 1.2f;
+            enemyHostile.lightMultiplier = 2f;
+            enemyHostile.crouchMultiplier = 0.55f;
+            enemyHostile.runMultiplier = 1.5f;
+            enemyHostile.hearingMultiplier = 1f;
+            enemyHostile.lightNoticeRange = 14f;
+            enemyHostile.investigateLookSeconds = 2.5f;
+            enemyHostile.loseSightSeconds = 2.5f;
+            enemyHostile.searchSeconds = 8f;
+            enemyHostile.searchRadius = 6f;
+            enemyHostile.catchDistance = 1.1f;
+            enemyHostile.waypointWait = new Vector2(0.6f, 2.2f);
+            enemyHostile.randomWaypointChance = 0.2f;
             EditorUtility.SetDirty(enemyHostile);
 
-            // Profesor Principal: más rápido, mayor visión y conciencia; es el jefe del Nivel 10 (GDD §13 Fase 4).
-            string bossPath = DataFolder + "/Enemies/Enemy_ProfesorPrincipal_Nivel10.asset";
-            bool bossIsNew = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(bossPath) == null;
+            // Profesor Principal (jefe, PLAN_BALANCEO §3.4): más rápido, mayor visión y conciencia que el hostil normal.
+            // El único profesor que supera 3.5 m/s (jugador corre a 3.5).
+            string bossPath = DataFolder + "/Enemies/Enemy_ProfesorPrincipal_Nivel8.asset";
             enemyBoss = EdUtil.LoadOrCreate<EnemyDefinition>(bossPath);
-            if (bossIsNew)
-            {
-                enemyBoss.patrolSpeed = 1.8f;
-                enemyBoss.investigateSpeed = 2.4f;
-                enemyBoss.chaseSpeed = 4.0f;
-                enemyBoss.viewDistance = 16f;
-                enemyBoss.awarenessPerSecond = 1.5f;
-                EditorUtility.SetDirty(enemyBoss);
-            }
+            enemyBoss.patrolSpeed = 1.8f;
+            enemyBoss.investigateSpeed = 2.4f;
+            enemyBoss.chaseSpeed = 3.8f;
+            enemyBoss.viewDistance = 16f;
+            enemyBoss.fieldOfView = 100f;
+            enemyBoss.instantDetectRange = 2.5f;
+            enemyBoss.awarenessPerSecond = 1.4f;
+            enemyBoss.lightMultiplier = 2f;
+            enemyBoss.crouchMultiplier = 0.55f;
+            enemyBoss.runMultiplier = 1.5f;
+            enemyBoss.hearingMultiplier = 1f;
+            enemyBoss.lightNoticeRange = 14f;
+            enemyBoss.investigateLookSeconds = 2.5f;
+            enemyBoss.loseSightSeconds = 3f;
+            enemyBoss.searchSeconds = 8f;
+            enemyBoss.searchRadius = 6f;
+            enemyBoss.catchDistance = 1.1f;
+            enemyBoss.waypointWait = new Vector2(0.6f, 2.2f);
+            enemyBoss.randomWaypointChance = 0.2f;
+            EditorUtility.SetDirty(enemyBoss);
 
-            mission10 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level10.asset");
-            mission10.id = "m10_cds";
-            mission10.title = "Encuentra la salida real del CDS.";
-            mission10.summary = "Reúne las 5 firmas repartidas por el CDS, lee el panel de recordatorios y cruza la puerta oculta detrás de la pared de cumpleaños.";
-            mission10.objectives = new[]
+            mission8 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level08.asset");
+            mission8.id = "m08_cds";
+            mission8.title = "Encuentra la salida real del CDS.";
+            mission8.summary = "Reúne las 5 firmas repartidas por el CDS, lee el panel de recordatorios y cruza la puerta oculta detrás de la pared de cumpleaños.";
+            mission8.objectives = new[]
             {
                 new ObjectiveDefinition { id = "collect_signatures_cds", description = "Encuentra las 5 FIRMAS del CDS.",
                     hint = "Están repartidas entre las oficinas y la sala de juntas. Brillan en verde con la cámara.", targetLabel = "" },
@@ -853,25 +862,27 @@ namespace Aula0.EditorTools
                 new ObjectiveDefinition { id = "reach_exit", description = "Cruza la puerta real del CDS.",
                     hint = "La salida está oculta detrás de la pared de cumpleaños.", targetLabel = "" },
             };
-            EditorUtility.SetDirty(mission10);
+            EditorUtility.SetDirty(mission8);
 
             var catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(EdUtil.Root + "/Resources/LevelCatalog.asset");
             if (catalog == null) throw new Exception("No existe Resources/LevelCatalog.asset. Ejecuta antes «Construir Nivel 1 (todo)».");
 
-            level10 = catalog.Get(10);
-            if (level10 == null) throw new Exception("El catálogo no tiene el Nivel 10.");
-            level10.sceneName = "Level_10_CDS";
-            level10.mission = mission10;
-            level10.teacherCount = 1;       // Decisión del equipo: solo 1 docente. Δ GDD §7 (pedía 9-10).
-            level10.returnsToHub = false;    // nivel final: no vuelve a la biblioteca
-            level10.isHub = false;
-            level10.isCheckpoint = false;
-            level10.briefingIntro = "Encuentra la salida real del CDS. Reúne las 5 firmas y cruza la puerta oculta.";
-            level10.completionMessage = "Cruzaste la puerta real del CDS.\n\nEl campus respira tranquilo otra vez. Volviste a casa.\n\nFin de Aula 0.";
-            EditorUtility.SetDirty(level10);
+            level8 = catalog.Get(8);
+            if (level8 == null) throw new Exception("El catálogo no tiene el Nivel 8 (CDS).");
+            level8.levelIndex = 8;
+            level8.displayName = "CDS";
+            level8.sceneName = "Level_08_CDS";
+            level8.mission = mission8;
+            level8.teacherCount = 3;        // PLAN_BALANCEO §3.4: hostil + inofensivo + Profesor Principal.
+            level8.returnsToHub = false;    // nivel final: no vuelve a la biblioteca
+            level8.isHub = false;
+            level8.isCheckpoint = false;
+            level8.briefingIntro = "Encuentra la salida real del CDS. Reúne las 5 firmas y cruza la puerta oculta.";
+            level8.completionMessage = "Cruzaste la puerta real del CDS.\n\nEl campus respira tranquilo otra vez. Volviste a casa.\n\nFin de Aula 0.";
+            EditorUtility.SetDirty(level8);
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Report.Add("Datos del Nivel 10 listos (5 firmas, 3 notas, misión de 3 objetivos, hostil del Nivel 2 + jefe pendiente de uso).");
+            Report.Add("Datos del Nivel 8 listos (5 firmas, 3 notas, misión de 3 objetivos, hostil + jefe con valores explícitos).");
         }
 
         // =====================================================================================================
@@ -1579,7 +1590,7 @@ namespace Aula0.EditorTools
             EdUtil.Set(audio, "library", lib);
             sys.AddComponent<MissionManager>();
             var lm = sys.AddComponent<LevelManager>();
-            EdUtil.Set(lm, "level", level10);
+            EdUtil.Set(lm, "level", level8);
             EdUtil.Set(lm, "completeWhenMissionEnds", false);
             var goal = sys.AddComponent<MissionItemGoal>();
             EdUtil.Set(goal, "objectiveId", "collect_signatures_cds");
@@ -1703,7 +1714,7 @@ namespace Aula0.EditorTools
             var boundsSize = new Vector3(54f, 6f, 40f);
             var bounds = new Bounds(boundsCenter, boundsSize);
             var data = LevelNavMesh.Build(bounds);
-            string path = SceneFolder + "/Level_10_NavMesh.asset";
+            string path = SceneFolder + "/Level_08_NavMesh.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(data, path);
 
@@ -1714,18 +1725,39 @@ namespace Aula0.EditorTools
             EdUtil.Set(lnm, "boundsCenter", boundsCenter);
             EdUtil.Set(lnm, "boundsSize", boundsSize);
 
-            // Decisión 2026-11-17: cambio al HOSTIL del Nivel 2 (chaseSpeed 3.2 vs 4.0 del jefe). Más indulgente, el jugador
-            // tiene margen para huir y esconderse. El Profesor Principal (jefe) queda para una futura iteración.
-            var docenteRoute = MakeRoute("Route_Docente",
+            // 3 docentes (PLAN_BALANCEO §3.4): 1 hostil + 1 inofensivo + Profesor Principal.
+            //
+            // Hostil: patrulla fija por el hall principal (cubre islas y zona de oficinas).
+            // Aparición: esquina SW, a ~34 m de PlayerSpawn (25, 30.5).
+            var hostilRoute = MakeRoute("Route_ProfesorHostil",
                 new Vector2(25f, 2f), new Vector2(15f, 7f), new Vector2(25f, 11f), new Vector2(35f, 7f),
                 new Vector2(25f, 2f), new Vector2(15f, 16f), new Vector2(25f, 20f), new Vector2(35f, 16f));
-            // Spawnea en la esquina SW, lejos del PlayerSpawn (25, 30.5). Distancia inicial: sqrt((25-5)² + (30.5-3)²) ≈ 34 m.
-            SpawnTeacher("Profesor", new Vector3(5f, 0f, 3f), docenteRoute, enemyHostile);
+            SpawnHostile("ProfesorHostil", new Vector3(5f, 0f, 3f), hostilRoute, enemyHostile);
 
-            ValidateNavMesh(data, docenteRoute);
+            // Inofensivo: ronda la franja norte entre sala de juntas, CDS Food y el pasillo de oficinas.
+            // Aparición: norte del hall, sobre el divisor central con el pasillo frente a oficinas.
+            var harmlessRoute = MakeRoute("Route_ProfesorInofensivo",
+                new Vector2(7f, 30f), new Vector2(21f, 30f), new Vector2(45f, 24.5f),
+                new Vector2(35f, 16f), new Vector2(45f, 8f), new Vector2(35f, 4f));
+            SpawnHarmless("ProfesorInofensivo", new Vector3(12f, 0f, 30f), harmlessRoute);
+
+            // Profesor Principal (jefe): usa DynamicPatrolRoute (radio 4-10 m, se recoloca cada 25 s) para "conocer la posición
+            // aproximada del jugador" sin tocar TeacherAI (PLAN_BALANCEO §6.1 Fase 5). Aparece a >30 m del jugador.
+            // Spawn: (45, 0, 3) → sqrt((25-45)² + (30.5-3)²) ≈ 34 m.
+            var bossRoute = MakeRoute("Route_ProfesorPrincipal",
+                new Vector2(45f, 3f), new Vector2(45f, 12f), new Vector2(45f, 20f), new Vector2(35f, 22f),
+                new Vector2(25f, 20f), new Vector2(15f, 15f));
+            var bossAgent = SpawnHostile("ProfesorPrincipal", new Vector3(45f, 0f, 3f), bossRoute, enemyBoss);
+            var dyn = bossRoute.gameObject.AddComponent<DynamicPatrolRoute>();
+            EdUtil.Set(dyn, "radius", new Vector2(4f, 10f));
+            EdUtil.Set(dyn, "recenterDistance", 10f);
+            EdUtil.Set(dyn, "recenterSeconds", 25f);
+            bossAgent.transform.localScale = Vector3.one * 1.25f;   // El jefe es visualmente más grande.
+
+            ValidateNavMesh(data, hostilRoute, harmlessRoute, bossRoute);
         }
 
-        static void SpawnTeacher(string name, Vector3 pos, PatrolRoute route, EnemyDefinition def)
+        static GameObject SpawnHostile(string name, Vector3 pos, PatrolRoute route, EnemyDefinition def)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(K.teacher, gEnemies);
             go.name = name;
@@ -1733,8 +1765,17 @@ namespace Aula0.EditorTools
             var ai = go.GetComponent<TeacherAI>();
             EdUtil.Set(ai, "definition", def);
             EdUtil.Set(ai, "route", route);
-            // El jefe es visualmente más grande (escala 1.25).
-            if (def == enemyBoss) go.transform.localScale = Vector3.one * 1.25f;
+            return go;
+        }
+
+        static GameObject SpawnHarmless(string name, Vector3 pos, PatrolRoute route)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(K.teacherHarmless, gEnemies);
+            go.name = name;
+            go.transform.position = pos;
+            var ai = go.GetComponent<HarmlessTeacherAI>();
+            EdUtil.Set(ai, "route", route);
+            return go;
         }
 
         static bool PathOk(Vector3 a, Vector3 b)
@@ -1814,14 +1855,14 @@ namespace Aula0.EditorTools
                 if (scenes[i].path == ScenePath) { scenes[i] = new EditorBuildSettingsScene(ScenePath, true); found = true; }
             if (!found) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = scenes.ToArray();
-            Report.Add("Build Settings: Nivel 10 añadido y habilitado (el resto se conserva).");
+            Report.Add("Build Settings: Nivel 8 añadido y habilitado (el resto se conserva).");
         }
 
         static void StartBake()
         {
             try
             {
-                string path = SceneFolder + "/Level_10_LightingSettings.lighting";
+                string path = SceneFolder + "/Level_08_LightingSettings.lighting";
                 AssetDatabase.DeleteAsset(path);
 #pragma warning disable CS0618
                 var ls = new LightingSettings
@@ -1896,14 +1937,14 @@ namespace Aula0.EditorTools
         }
     }
 
-    /// <summary>Permite lanzar la construcción del Nivel 10 sin tocar el editor: crea Library/aula0_build_l10.request.</summary>
+    /// <summary>Permite lanzar la construcción del Nivel 8 sin tocar el editor: crea Library/aula0_build_l8.request.</summary>
     [InitializeOnLoad]
-    static class Level10AutoBuild
+    static class Level08AutoBuild
     {
         static double nextPoll;
-        static string RequestFile => Path.Combine(Directory.GetCurrentDirectory(), "Library", "aula0_build_l10.request");
+        static string RequestFile => Path.Combine(Directory.GetCurrentDirectory(), "Library", "aula0_build_l8.request");
 
-        static Level10AutoBuild() => EditorApplication.update += Poll;
+        static Level08AutoBuild() => EditorApplication.update += Poll;
 
         static void Poll()
         {
@@ -1912,7 +1953,7 @@ namespace Aula0.EditorTools
             if (!File.Exists(RequestFile)) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
             File.Delete(RequestFile);
-            Level10Builder.Build();
+            Level08Builder.Build();
         }
     }
 }
