@@ -165,8 +165,8 @@ Tabla consolidada del GDD §7, §9 y §20 con las decisiones del equipo hasta 20
 | 1 | Biblioteca / Centro de información | Estanterías con libros de materias inexistentes; pasillos angostos | 0 hostiles (Δ GDD) + figuras inmóviles extrañas (RF-74) | Hub: reunir cámara, linterna y hoja | ✅ jugable (hub) |
 | 2 | Docencia 1 | Salones numerados sin lógica (205→340), fluorescentes parpadeantes | 1 hostil (hoy 2) | 2 firmas (Difícil 3) + salida | ✅ jugable |
 | 3 | Docencia 4 | Réplica del edificio real (2 plantas, pasillo único, escalera en U con ventanal al bosque, salas de cómputo, auditorio, sala de internet, Soporte técnico, baños, «salida» falsa al oeste) | 1 hostil + 1 inofensivo (hoy 2 + 1) | 3 monitores + salida; el apagón y el chispazo se disparan al cumplirlos | 🟡 construido; hoy pide 12 monitores + breaker y cambia en la Fase 2 |
-| 4 | Cafetería | «El Balcón»: plataforma elevada, 12 mesas largas, barra en L, cocina y cocina industrial | 1 hostil + 1 inofensivo (hoy 3 + 1) | «Paga tu cuenta»: 3 tickets y pagar + salida; los 5 equipos ruidosos quedan como señuelos | 🟡 construido; hoy pide 5 equipos + 4 tickets + pagar y cambia en la Fase 3 |
-| 5 | CECADEC | Edificio de 2 pisos; terminales anómalas con minijuego de cortacircuitos | 1 hostil + 1 inofensivo | 3 terminales (hoy 4) + salida | ✅ construido |
+| 4 | Cafetería | «El Balcón»: plataforma elevada, 12 mesas largas, barra en L, cocina y cocina industrial | 1 hostil + 1 inofensivo | «Paga tu cuenta»: 3 tickets y pagar + salida; los 5 equipos ruidosos quedan como señuelos | ✅ reconstruido con la Fase 3; `Level04PlayTest` en verde |
+| 5 | CECADEC | Edificio de 2 pisos; terminales anómalas con minijuego de cortacircuitos | 1 hostil + 1 inofensivo | 3 terminales + salida | 🟡 reconstruido con la Fase 3 (informe de NavMesh sin errores); falta el recorrido manual |
 | 6 | Rectoría (**checkpoint**) | Oficinas silenciosas; documentos y fotos que cambian al no mirarlos | 1 hostil + 2 inofensivos (hoy solo el hostil; §10 #20 y #25) | Consultar el registro, recoger el expediente 06-R y sellarlo en Secretaría (3 pasos; en Difícil un 4.º: la llave del archivero) + salida | 🟡 construido; falta validar en Unity y su prueba (RF-76) |
 | 7 | Estacionamiento infinito | Mundo infinito generado por bloques, hora azul, autos ajenos | 1 guardia hostil + 2 inofensivos (§10 #17) | 4 firmas + salida | ✅ construido (§10 #19) |
 | 8 | CDS (**final**) | Estaciones de desarrollo con código que se modifica solo; confrontación final | 1 hostil + 1 inofensivo + Profesor Principal | 5 firmas + panel de recordatorios + salida real | 🟡 jugable; en código aún es el Nivel 10 y **no tiene al Profesor Principal** (Fase 5) |
@@ -182,8 +182,8 @@ Estado al 2026-12-01:
 - **Nivel 1** (Biblioteca / hub) — ✅ jugable.
 - **Nivel 2** (Docencia 1) — ✅ jugable.
 - **Nivel 3** (Docencia 4) — ✅ construido y prueba de flujo en verde; cambia su misión (Fase 2).
-- **Nivel 4** (Cafetería) — ✅ construido y prueba de flujo en verde; cambia su misión y baja a 1 hostil + 1 inofensivo (Fase 3).
-- **Nivel 5** (CECADEC) — ✅ construido.
+- **Nivel 4** (Cafetería) — ✅ reconstruido con la Fase 3: misión `pay_bill` (3 tickets + pagar) + `return_library`, 1 hostil + 1 inofensivo y 5 equipos como señuelos; `Level04PlayTest` en verde.
+- **Nivel 5** (CECADEC) — 🟡 reconstruido con la Fase 3: 3 terminales maestras (2 en PB, 1 en PA) y hostil con IA de §3.4; informe de construcción sin errores (3 terminales alcanzables). Falta completarlo a mano.
 - **Nivel 6** (Rectoría/checkpoint) — 🟡 escena y misión construidas; falta validar en Unity y crear su prueba.
 - **Nivel 7** (Estacionamiento infinito) — ✅ construido y prueba de flujo.
 - **Nivel 8** (CDS, final) — 🟡 construido con `Level10Builder` (en código todavía es el Nivel 10): **1 profesor hostil** patrulla el pasillo central; **el Profesor Principal aún no está en la escena** (Fase 5). Victoria al cruzar la puerta oculta tras la pared de cumpleaños.

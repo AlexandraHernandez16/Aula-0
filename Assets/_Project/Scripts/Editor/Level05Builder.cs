@@ -37,13 +37,13 @@ namespace Aula0.EditorTools
     ///     * Planta Baja Norte: LAB-IOT (Terminal Maestra 1), LAB-C1 (Cómputo), SALA-SRV (Site de Servidores - Terminal Maestra 2).
     ///     * Planta Baja Sur: SANITARIOS (azulejo azul cobalto, escondites), ESCALERA PRINCIPAL, COORDINACIÓN ACADÉMICA.
     ///     * Planta Alta Norte: LAB-REDES (TI / Redes - Terminal Maestra 3), AULA-DOBLE (Capacitación), SALA DE MAESTROS.
-    ///     * Planta Alta Sur: LAB-ROBÓTICA (Club de Robótica LEGO «I ♥ Robots»), ESCALERA (desembarco), LAB-CDS (Software - Terminal Maestra 4).
+    ///     * Planta Alta Sur: LAB-ROBÓTICA (Club de Robótica LEGO «I ♥ Robots»), ESCALERA (desembarco), LAB-CDS (Software).
     /// - Sistema de puertas 100% limpio y libre de bloqueos:
     ///     * Vanos de 1.2 m de ancho totalmente despejados sin ningún obstáculo físico.
     ///     * Pizarrón blanco (Whiteboard) montado en la pared del fondo del aula, NUNCA en la puerta.
     ///     * Placas de aula sobre el dintel sin colisión.
     ///     * Franjas de vinil colocadas sobre los paneles de vidrio fijos.
-    /// - Minijuego interactivo de cortacircuitos para apagar las 4 terminales anómalas.
+    /// - Minijuego interactivo de cortacircuitos para apagar las 3 terminales anómalas (2 en PB, 1 en PA).
     /// </summary>
     public static class Level05Builder
     {
@@ -118,7 +118,7 @@ namespace Aula0.EditorTools
             new Room { floor = 1, isNorth = true,  x0 = 15f, x1 = 24f, doorX = 19.5f, number = "AULA-DOBLE",  bannerTitle = "AULA DE CAPACITACIÓN · Aula doble · Prohibido introducir alimentos", variant = "comp_lab", board = "while (true) {\n  compilar_sombra();\n}" },
             new Room { floor = 1, isNorth = true,  x0 = 24f, x1 = 33f, doorX = 28.5f, number = "SALA-MAESTROS",bannerTitle = "SALA DE MAESTROS · Personal Autorizado", variant = "office", board = "NO MIRES\nLAS PANTALLAS" },
             new Room { floor = 1, isNorth = false, x0 = 6f,  x1 = 14f, doorX = 10.0f, number = "LAB-ROBÓTICA",bannerTitle = "I ♥ Robots · LEGO · IEEE · Club de Robótica CECADEC", variant = "robotics_lego", board = "I ♥ ROBOTS\nSENSORES: 100% ACTIVOS" },
-            new Room { floor = 1, isNorth = false, x0 = 22f, x1 = 33f, doorX = 27.5f, number = "LAB-CDS",     bannerTitle = "Centro de Desarrollo de Software (CDS) · Planta Alta", variant = "comp_lab", board = "PROYECTO: AULA_0\nMODIFICÁNDOSE SOLO", hasObjectiveTerminal = true, terminalLabel = "Terminal Compiladora LAB-CDS (Planta Alta)" },
+            new Room { floor = 1, isNorth = false, x0 = 22f, x1 = 33f, doorX = 27.5f, number = "LAB-CDS",     bannerTitle = "Centro de Desarrollo de Software (CDS) · Planta Alta", variant = "comp_lab", board = "PROYECTO: AULA_0\nMODIFICÁNDOSE SOLO" },
         };
 
         static Kit K;
@@ -646,34 +646,44 @@ namespace Aula0.EditorTools
             EdUtil.EnsureFolder(DataFolder + "/Enemies");
             EdUtil.EnsureFolder(DataFolder + "/Notes");
 
-            level5 = EdUtil.LoadOrCreate<LevelDefinition>(DataFolder + "/Levels/Level_05.asset");
+            // El catálogo es la fuente de verdad (DataAssetBuilder crea los LevelDefinition en ScriptableObjects/Missions).
+            // Los demás constructores usan catalog.Get; antes este escribía en un duplicado de /Levels que el juego no lee.
+            var catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(EdUtil.Root + "/Resources/LevelCatalog.asset");
+            if (catalog == null) throw new Exception("No existe Resources/LevelCatalog.asset.");
+            level5 = catalog.Get(5);
+            if (level5 == null) throw new Exception("El catálogo no tiene el Nivel 5.");
             level5.levelIndex = 5;
             level5.sceneName = "Level_05_CECADEC";
             level5.displayName = "Nivel 5 — CECADEC";
-            level5.briefingIntro = "Edificio real CECADEC UTEZ (2 pisos). Apaga las 4 terminales maestras anómalas y sal por el vestíbulo.";
+            level5.briefingIntro = "Edificio real CECADEC UTEZ (2 pisos). Apaga las 3 terminales maestras anómalas y sal por el vestíbulo.";
             level5.briefingTips = "Usa el minijuego de disyuntores (E) para estabilizar el voltaje sin generar chispas.";
             level5.completionMessage = "Has sobrevivido a CECADEC y restaurado el flujo de energía.";
-            level5.teacherCount = 1;
+            level5.teacherCount = 2; // 1 hostil + 1 inofensivo (sin cambio respecto a la escena actual)
             level5.returnsToHub = true;
 
             mission5 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level05.asset");
             mission5.id = "mission_cecadec";
             mission5.title = "CECADEC — El Edificio de las Máquinas";
-            mission5.summary = "Apaga las 4 terminales anómalas en ambas plantas y escapa por la entrada principal.";
+            mission5.summary = "Apaga las 3 terminales anómalas en ambas plantas y escapa por la entrada principal.";
             mission5.objectives = new[]
             {
-                new ObjectiveDefinition { id = "shutdown_terminals", description = "Apaga las 4 terminales maestras anómalas (2 en PB, 2 en PA)", hint = "Busca en LAB-IOT, SALA-SRV, LAB-REDES y LAB-CDS; usa E para el minijuego de voltaje.", targetLabel = "Terminal Maestra" },
+                new ObjectiveDefinition { id = "shutdown_terminals", description = "Apaga las 3 terminales maestras anómalas (2 en PB, 1 en PA)", hint = "Busca en LAB-IOT, SALA-SRV y LAB-REDES; usa E para el minijuego de voltaje.", targetLabel = "Terminal Maestra" },
                 new ObjectiveDefinition { id = "return_library", description = "Usa la llave en la puerta de cristal al fondo oeste del pasillo", hint = "Ya tienes la llave. Ve a la puerta de cristal en el extremo oeste de Planta Baja.", targetLabel = "Salida CECADEC" },
             };
             EditorUtility.SetDirty(mission5);
             level5.mission = mission5;
             EditorUtility.SetDirty(level5);
+            EditorUtility.SetDirty(catalog);
 
             enemy5 = EdUtil.LoadOrCreate<EnemyDefinition>(DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel5.asset");
+            // Plan de balanceo §3.4 (Nivel 5, Medio): ve 12 m con campo de 90°, nota al jugador en 1 s, persigue a 3.3 m/s
+            // (antes 4.2: más rápido que el jugador corriendo) y tarda 3.5 s en perderlo. El resto de campos se conserva.
             enemy5.patrolSpeed = 1.8f;
-            enemy5.chaseSpeed = 4.2f;
-            enemy5.viewDistance = 14f;
-            enemy5.fieldOfView = 85f;
+            enemy5.chaseSpeed = 3.3f;
+            enemy5.viewDistance = 12f;
+            enemy5.fieldOfView = 90f;
+            enemy5.awarenessPerSecond = 1.00f;
+            enemy5.loseSightSeconds = 3.5f;
             EditorUtility.SetDirty(enemy5);
 
             noteA = EdUtil.LoadOrCreate<NoteDefinition>(DataFolder + "/Notes/Note_Cecadec_A.asset");
@@ -1485,12 +1495,12 @@ namespace Aula0.EditorTools
             var exit = leaf.AddComponent<LevelExitDoor>();
             EdUtil.Set(exit, "requiredObjectiveId", "shutdown_terminals");
             EdUtil.Set(exit, "lockedPrompt", "Puerta de cristal (Cerrada — Necesitas la llave)");
-            EdUtil.Set(exit, "lockedToast", "Está cerrada con llave. Apaga las 4 terminales maestras para obtener la llave de salida.");
+            EdUtil.Set(exit, "lockedToast", "Está cerrada con llave. Apaga las 3 terminales maestras para obtener la llave de salida.");
             EdUtil.Set(exit, "prompt", "Usar llave y salir de CECADEC");
             EdUtil.Set(exit, "completesObjectiveId", "return_library");
             AttachCameraReveal(leaf, 1.25f);
 
-            // Indicador luminoso que se enciende en verde cuando consigues la llave al apagar las 4 terminales
+            // Indicador luminoso que se enciende en verde cuando consigues la llave al apagar las 3 terminales
             var unlockedVisuals = new GameObject("ExitUnlockedVisuals");
             unlockedVisuals.transform.SetParent(door.transform, false);
             var sign = Box(unlockedVisuals.transform, "Sign_Biblioteca", new Vector3(0.04f, 0.28f, 1.5f), "M_ExitGreen", new Vector3(0.14f, 2.45f, 0f), false);
@@ -1696,6 +1706,8 @@ namespace Aula0.EditorTools
                     }
                 }
                 Report.Add($"Terminales maestras verificadas: {ObjectiveTerminalPositions.Count}; inalcanzables: {unreachable}.");
+                if (ObjectiveTerminalPositions.Count != 3)
+                    Report.Add($"ERROR: el Nivel 5 debe tener 3 terminales maestras, hay {ObjectiveTerminalPositions.Count}.");
             }
             finally { inst.Remove(); }
         }
@@ -1773,10 +1785,11 @@ namespace Aula0.EditorTools
         {
             try
             {
-                EdUtil.EnsureFolder(Path.GetDirectoryName(ReportFile));
+                // ReportFile es una ruta absoluta del proyecto: EnsureFolder espera rutas de Assets/ y falla en silencio.
+                Directory.CreateDirectory(Path.GetDirectoryName(ReportFile));
                 File.WriteAllLines(ReportFile, Report);
             }
-            catch {}
+            catch (Exception e) { Debug.LogWarning("[Aula0 N5] No se pudo escribir el informe: " + e.Message); }
         }
 
         static void Finish()

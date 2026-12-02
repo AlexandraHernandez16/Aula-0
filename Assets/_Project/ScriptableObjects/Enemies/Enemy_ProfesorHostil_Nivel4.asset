@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.AI.EnemyDefinition
   patrolSpeed: 1.45
   investigateSpeed: 2
-  chaseSpeed: 3.3
-  viewDistance: 9
-  fieldOfView: 85
+  chaseSpeed: 3.2
+  viewDistance: 12
+  fieldOfView: 90
   instantDetectRange: 2.5
-  awarenessPerSecond: 0.85
+  awarenessPerSecond: 1
   lightMultiplier: 2
   crouchMultiplier: 0.55
   runMultiplier: 1.5
   hearingMultiplier: 1
   lightNoticeRange: 14
-  investigateLookSeconds: 5
+  investigateLookSeconds: 3.5
   loseSightSeconds: 3.5
   searchSeconds: 10
   searchRadius: 6

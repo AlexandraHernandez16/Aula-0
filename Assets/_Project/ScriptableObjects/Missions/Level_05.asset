@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Level_05
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Levels.LevelDefinition
   levelIndex: 5
-  displayName: CECADEC
+  displayName: "Nivel 5 \u2014 CECADEC"
   sceneName: Level_05_CECADEC
   mission: {fileID: 11400000, guid: 50505050a4a833c40b88a6ae41547e05, type: 2}
-  teacherCount: 5
+  teacherCount: 2
   isCheckpoint: 0
   isHub: 0
   returnsToHub: 1
   hasReturnPoint: 0
   returnPoint: {x: 0, y: 0, z: 0}
   returnYaw: 0
-  briefingIntro: "Las computadoras en los 2 pisos de CECADEC se encienden solas con c\xF3digo ajeno. Apaga las 4 terminales maestras (2 en Planta Baja y 2 en Planta Alta)."
-  briefingTips: 
-  completionMessage: "Apagaste las terminales de Planta Baja y Planta Alta de CECADEC.\n\nDe vuelta en la biblioteca, el campus sigue distorsion\xE1ndose."
+  briefingIntro: "Edificio real CECADEC UTEZ (2 pisos). Apaga las 3 terminales maestras an\xF3malas y sal por el vest\xEDbulo."
+  briefingTips: Usa el minijuego de disyuntores (E) para estabilizar el voltaje sin generar chispas.
+  completionMessage: "Has sobrevivido a CECADEC y restaurado el flujo de energ\xEDa."

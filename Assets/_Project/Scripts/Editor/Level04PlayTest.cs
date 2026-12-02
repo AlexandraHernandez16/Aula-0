@@ -18,10 +18,10 @@ namespace Aula0.EditorTools
 {
     /// <summary>
     /// Prueba automática en Play del Nivel 4 (Cafetería), en dificultad FÁCIL (equipo completo):
-    /// menú → Nivel 4 (con 3 niveles superados) → profesores (3 hostiles + 1 inofensivo) → 5 equipos ruidosos que brillan
-    /// con la cámara → su ruido atrae a los hostiles → 4 tickets al azar → el acceso está trabado → un ticket antes de tiempo
-    /// no adelanta la misión y la caja no cobra → apagar los 5 equipos → juntar los tickets → pagar en la caja → el acceso
-    /// se destraba → salir → biblioteca
+    /// menú → Nivel 4 (con 3 niveles superados) → profesores (1 hostil + 1 inofensivo) → 5 equipos ruidosos que brillan
+    /// con la cámara (señuelos, ya no son objetivo) → su ruido atrae al hostil → 3 tickets al azar → el acceso está trabado →
+    /// un ticket antes de tiempo no adelanta la misión y la caja no cobra sin los 3 → juntar los tickets → pagar en la caja →
+    /// el acceso se destraba → salir → biblioteca
     /// (niveles superados = 4).
     ///
     /// Se lanza con «Aula 0 > Prueba de flujo Nivel 4 (Play)» o creando Library/aula0_playtest_l4.request.
@@ -152,22 +152,23 @@ namespace Aula0.EditorTools
                     Check(true, "Se carga el Nivel 4 (Cafetería «El Balcón»)");
                     Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight"), "El equipo pasó al Nivel 4");
                     Check(LevelManager.Instance.Level != null && LevelManager.Instance.Level.returnsToHub, "El Nivel 4 devuelve a la biblioteca al terminar");
-                    Check(TeacherAI.All.Count == 3, $"Hay 3 profesores hostiles (hay {TeacherAI.All.Count})");
+                    Check(TeacherAI.All.Count == 1, $"Hay 1 profesor hostil (hay {TeacherAI.All.Count})");
                     int harmless = UnityEngine.Object.FindObjectsByType<HarmlessTeacherAI>().Length;
                     Check(harmless == 1, $"Hay 1 profesor inofensivo (hay {harmless})");
-                    var goal = UnityEngine.Object.FindAnyObjectByType<ApplianceGoal>();
-                    int n = goal != null && goal.Appliances != null ? goal.Appliances.Length : 0;
-                    Check(n == 5, $"Hay 5 equipos ruidosos en la cocina (hay {n})");
+                    var appliances = UnityEngine.Object.FindObjectsByType<NoisyAppliance>();
+                    int n = appliances.Length;
+                    Check(n == 5, $"Hay 5 equipos ruidosos en la cocina como señuelos (hay {n})");
+                    Check(UnityEngine.Object.FindAnyObjectByType<ApplianceGoal>() == null, "Apagar equipos ya no es objetivo (no hay ApplianceGoal)");
                     int glow = 0;
-                    if (goal != null) foreach (var a in goal.Appliances) { var r = a.GetComponent<CameraRevealable>(); if (r != null && r.enabled) glow++; }
-                    Check(glow == n && n > 0, $"Los equipos brillan con la cámara ({glow}/{n})");
+                    foreach (var a in appliances) { var r = a.GetComponent<CameraRevealable>(); if (r != null && r.enabled) glow++; }
+                    Check(glow == n && n > 0, $"Los equipos señuelo brillan con la cámara ({glow}/{n})");
                     int tickets = Tickets().Count;
-                    Check(tickets == 4, $"Aparecieron 4 tickets al azar (hay {tickets})");
+                    Check(tickets == 3, $"Aparecieron 3 tickets al azar (hay {tickets})");
                     int tglow = 0;
                     foreach (var t in Tickets()) if (t.GetComponent<CameraRevealable>() != null) tglow++;
                     Check(tglow == tickets && tickets > 0, "Los tickets brillan con la cámara");
                     Check(GameUI.Instance.BriefingOpen, "El Nivel 4 muestra sus instrucciones");
-                    Check(CurrentObjective() == "shutdown_kitchen", "El primer objetivo es apagar la cocina");
+                    Check(CurrentObjective() == "pay_bill", "La tarea principal es pagar la cuenta (pay_bill)");
                     var exit = ExitDoor();
                     Check(exit != null && exit.gameObject.activeInHierarchy && exit.Prompt.Contains("trabado"), $"La puerta del acceso se ve pero está trabada («{(exit != null ? exit.Prompt : "")}»)");
                     State = "l4_shot";
@@ -196,45 +197,28 @@ namespace Aula0.EditorTools
                     if (InState < 0.8) return;
                     int drawn = 0;
                     foreach (var t in TeacherAI.All) if (t.State == TeacherState.Investigate || t.State == TeacherState.Search) drawn++;
-                    Check(drawn >= 1, $"El ruido de la estufa atrae a los profesores hostiles ({drawn} de {TeacherAI.All.Count} acuden)");
+                    Check(drawn >= 1, $"El ruido de la estufa atrae al profesor hostil ({drawn} de {TeacherAI.All.Count} acuden)");
                     // Para el resto de la prueba se retiran los profesores (el comedor es abierto y te verían).
                     foreach (var t in new List<TeacherAI>(TeacherAI.All)) t.gameObject.SetActive(false);
                     var exit = ExitDoor();
                     if (exit != null) exit.Interact(Player.Interactor);
                     Check(Scene == SceneName && !MissionManager.Instance.IsCompleted("return_library"), "El acceso trabado no te saca del nivel antes de tiempo");
-                    // Un ticket antes de apagar la cocina: cuenta, pero no adelanta la misión.
+                    // Un ticket antes de tiempo: cuenta para el progreso, pero no completa la tarea ni abre la salida.
                     var first = Tickets()[0];
                     first.Interact(Player.Interactor);
-                    Check(CurrentObjective() == "shutdown_kitchen", "Un ticket recogido antes de tiempo no adelanta la misión");
+                    Check(CurrentObjective() == "pay_bill", "Un ticket recogido antes de tiempo no adelanta la misión");
+                    Check(MissionManager.Instance.ProgressSuffix("pay_bill").Trim() == "(1/3)", $"El primer ticket actualiza el contador de pay_bill («{MissionManager.Instance.ProgressSuffix("pay_bill").Trim()}»)");
                     var reg = UnityEngine.Object.FindAnyObjectByType<CashRegister>();
                     Check(reg != null, "Hay una caja registradora para pagar");
                     if (reg != null) reg.Interact(Player.Interactor);
-                    Check(!MissionManager.Instance.IsCompleted("pay_tickets"), "Sin los tickets la caja no cobra");
-                    State = "l4_kitchen";
+                    Check(!MissionManager.Instance.IsCompleted("pay_bill"), "Sin los 3 tickets la caja no cobra");
+                    State = "l4_tickets";
                     return;
                 }
 
-                case "l4_kitchen":
+                case "l4_tickets":
                 {
                     if (InState < 0.5) return;
-                    var goal = UnityEngine.Object.FindAnyObjectByType<ApplianceGoal>();
-                    var list = new List<NoisyAppliance>(goal.Appliances);
-                    list[0].Interact(Player.Interactor);
-                    string suffix = MissionManager.Instance.ProgressSuffix("shutdown_kitchen");
-                    Check(suffix.Trim() == "(1/5)", $"Apagar un equipo muestra el avance «{suffix.Trim()}»");
-                    Check(list[0].IsOff && !list[0].CanInteract(Player.Interactor), "Un equipo apagado no se puede apagar otra vez");
-                    var reveal = list[0].GetComponent<CameraRevealable>();
-                    Check(reveal == null || !reveal.enabled, "Un equipo apagado deja de brillar con la cámara");
-                    for (int i = 1; i < list.Count; i++) list[i].Interact(Player.Interactor);
-                    State = "l4_kitchen_done";
-                    return;
-                }
-
-                case "l4_kitchen_done":
-                {
-                    if (CurrentObjective() == "shutdown_kitchen" && InState < 3) return;
-                    Check(CurrentObjective() == "collect_tickets", "Con los 5 equipos apagados el objetivo pasa a «juntar los tickets»");
-                    Check(ExitDoor().Prompt.Contains("trabado"), "El acceso sigue trabado hasta tener los tickets");
                     Tp(new Vector3(4.2f, 0.1f, 12f), 90f);
                     State = "l4_shot_room";
                     return;
@@ -249,8 +233,10 @@ namespace Aula0.EditorTools
 
                 case "l4_tickets_done":
                 {
-                    if (CurrentObjective() != "pay_tickets" && InState < 3) return;
-                    Check(CurrentObjective() == "pay_tickets", "Con los 4 tickets el objetivo pasa a «pagar en la caja»");
+                    string suffix = MissionManager.Instance.ProgressSuffix("pay_bill").Trim();
+                    if (suffix != "(3/3)" && InState < 3) return;
+                    Check(suffix == "(3/3)", $"Los 3 tickets completan el contador de pay_bill («{suffix}»)");
+                    Check(CurrentObjective() == "pay_bill", "Recoger los tickets no completa la tarea: falta pagar en la caja");
                     Check(ExitDoor().Prompt.Contains("trabado"), "El acceso sigue trabado hasta pagar");
                     var reg = UnityEngine.Object.FindAnyObjectByType<CashRegister>();
                     Check(reg.Prompt == "Pagar los tickets", $"La caja ya ofrece cobrar («{reg.Prompt}»)");
@@ -266,7 +252,7 @@ namespace Aula0.EditorTools
                 case "l4_door":
                     if (InState < 1.0) return;
                     Shot("puerta_del_acceso");
-                    BeginEscCheck("Nivel 4 (con los tickets)", "l4_exit");
+                    BeginEscCheck("Nivel 4 (con la cuenta pagada)", "l4_exit");
                     return;
 
                 case "l4_exit":
