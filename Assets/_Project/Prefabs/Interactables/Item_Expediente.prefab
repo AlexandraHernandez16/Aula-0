@@ -163,7 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Interaction.PickupItem
   prompt: Recoger expediente
-  completesObjectiveId: find_expediente
+  completesObjectiveId: 
   requiresFlashlight: 0
   singleUse: 0
   item: {fileID: 11400000, guid: e237e73156a554adeae224ee60623608, type: 2}
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1432dc9a9d5e1d42953dd19180f0b6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Interaction.ObjectiveTarget
-  objectiveId: find_expediente
+  objectiveId: stamp_expediente
   label: Expediente
   markerOffset: {x: 0, y: 0.2, z: 0}
   glow: 1

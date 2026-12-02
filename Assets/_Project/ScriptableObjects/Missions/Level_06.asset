@@ -16,13 +16,13 @@ MonoBehaviour:
   displayName: "Rector\xEDa"
   sceneName: Level_06_Rectoria
   mission: {fileID: 11400000, guid: 23cbe86284f0a4238b44ad420bd9743a, type: 2}
-  teacherCount: 1
+  teacherCount: 3
   isCheckpoint: 1
   isHub: 0
   returnsToHub: 1
   hasReturnPoint: 0
   returnPoint: {x: 0, y: 0, z: 0}
   returnYaw: 0
-  briefingIntro: "Recoge tu expediente en el Archivo y s\xE9llalo en Secretar\xEDa. Un profesor vigila la Rector\xEDa: esc\xF3ndete si te ve."
+  briefingIntro: "Recoge tu expediente en el Archivo y s\xE9llalo en Secretar\xEDa. No todos los profesores son peligrosos: esc\xF3ndete si te ven."
   briefingTips: 
   completionMessage: "Tu expediente qued\xF3 sellado. La biblioteca te espera: cualquier puerta lleva al Nivel 7."

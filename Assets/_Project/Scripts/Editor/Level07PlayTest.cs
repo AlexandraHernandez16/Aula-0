@@ -633,12 +633,13 @@ namespace Aula0.EditorTools
                 case "after_capture":
                 {
                     if (LevelManager.Instance == null || Player == null || GameUI.Instance == null || InState < 2.5) return;
-                    if (Scene != "Level_01_Library" && Scene != "Level_06_Rectoria" && InState < 30) return;
-                    bool six = Application.CanStreamedLevelBeLoaded(LevelCatalog.Instance.Get(6).sceneName ?? "");
-                    Check(six ? LevelManager.Instance.Level.levelIndex == 6 : Scene == "Level_01_Library",
-                        six ? "«Reintentar» carga el checkpoint (Nivel 6)" : "«Reintentar» va al checkpoint del Nivel 6; como aún no existe, LevelManager carga la biblioteca (Nivel 1)");
+                    if (Scene != "Level_06_Rectoria" && InState < 30) return;
+                    // El Nivel 6 (Rectoría) existe: «Reintentar» debe cargar el checkpoint, nunca la biblioteca.
+                    Check(Scene == "Level_06_Rectoria" && LevelManager.Instance.Level.levelIndex == SaveSystem.CheckpointLevel,
+                        $"«Reintentar» carga el checkpoint (Nivel 6, Rectoría); escena cargada: {Scene}");
                     Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight"), "Se reinicia con el equipo");
-                    if (six) { Say("  ·    El Nivel 6 ya existe: el resto de la prueba vuelve por la biblioteca."); LevelManager.LoadLevel(1); }
+                    Say("  ·    El resto de la prueba vuelve por la biblioteca.");
+                    LevelManager.LoadLevel(1);
                     State = "after_capture_hub";
                     return;
                 }
