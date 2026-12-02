@@ -17,20 +17,20 @@ using Aula0.UI;
 namespace Aula0.EditorTools
 {
     /// <summary>
-    /// Prueba automática en Play del Nivel 3 (Docencia 4), en dificultad MEDIA:
-    /// menú → biblioteca → equipo reunido → (se marcan los niveles 1 y 2 como superados) → puerta → Nivel 3 →
-    /// profesores (2 hostiles + 1 inofensivo) → breaker sin energía no hace nada → escalera (sube caminando de verdad) →
-    /// apagar 12 monitores elegidos al azar (4 por sala, brillan con la cámara) → breaker: apagón y chispazo que atrae
-    /// a los profesores → la puerta de entrada (visible desde el inicio) se destraba → señales → salir → biblioteca (niveles superados = 3).
+    /// Prueba automática en Play del Nivel 3 (Docencia 4), en la dificultad indicada (por defecto MEDIA):
+    /// menú → Nivel 3 → profesores (1 hostil + 1 inofensivo) y perfil de dificultad →
+    /// breaker decorativo (sin función) y puerta trabada → escalera (sube caminando de verdad) →
+    /// apagar 3 monitores elegidos al azar (1 por sala, brillan con la cámara) → apagón y chispazo con el último monitor
+    /// que atrae al profesor → la puerta de entrada (visible desde el inicio) se destraba → señales → salir → biblioteca (niveles superados = 3).
     ///
-    /// Se lanza con «Aula 0 > Prueba de flujo Nivel 3 (Play)» o creando Library/aula0_playtest_l3.request.
+    /// Se lanza con «Aula 0 > Prueba de flujo Nivel 3 (Play)» o creando Library/aula0_playtest_l3.request (con easy, medium o hard).
     /// Resultado en Logs/aula0_playtest_l3.txt. Respalda y restaura tu partida guardada.
     /// El estado vive en SessionState porque entrar a Play recarga el dominio.
     /// </summary>
     [InitializeOnLoad]
     static class Level03PlayTest
     {
-        const string StateKey = "a0_l3t_state", StartKey = "a0_l3t_start", LinesKey = "a0_l3t_lines", ErrKey = "a0_l3t_err", SaveBackupKey = "a0_l3t_savebackup", RampKey = "a0_l3t_ramp";
+        const string StateKey = "a0_l3t_state", StartKey = "a0_l3t_start", LinesKey = "a0_l3t_lines", ErrKey = "a0_l3t_err", SaveBackupKey = "a0_l3t_savebackup", RampKey = "a0_l3t_ramp", ModeKey = "a0_l3t_mode";
         const string SceneName = "Level_03_Docencia4";
         static string RequestFile => Path.Combine(Directory.GetCurrentDirectory(), "Library", "aula0_playtest_l3.request");
         static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_playtest_l3.txt");
@@ -39,6 +39,8 @@ namespace Aula0.EditorTools
 
         static string State { get => SessionState.GetString(StateKey, ""); set { SessionState.SetString(StateKey, value); SessionState.SetFloat(StartKey, (float)EditorApplication.timeSinceStartup); } }
         static double InState => EditorApplication.timeSinceStartup - SessionState.GetFloat(StartKey, 0f);
+        static string Mode => SessionState.GetString(ModeKey, "medium");
+        static Difficulty Diff => (Mode == "easy" || Mode == "flash") ? Difficulty.Easy : Mode == "hard" ? Difficulty.Hard : Difficulty.Medium;
 
         static Level03PlayTest()
         {
@@ -59,6 +61,45 @@ namespace Aula0.EditorTools
 
         static void Say(string line) => SessionState.SetString(LinesKey, SessionState.GetString(LinesKey, "") + line + "\n");
         static void Check(bool ok, string what) => Say((ok ? "  OK   " : "  FALLA ") + what);
+
+        static void StartLevel3TestSave()
+        {
+            SaveSystem.NewGame(Diff);
+            SaveSystem.Data.levelsCompleted = 2;
+            foreach (var id in new[] { DifficultyInfo.CameraId, DifficultyInfo.FlashlightId, DifficultyInfo.SheetId })
+                if (!SaveSystem.Data.items.Contains(id)) SaveSystem.Data.items.Add(id);
+            SaveSystem.Save();
+        }
+
+        static void CheckDifficultyProfile()
+        {
+            var p = DifficultyInfo.Profile(Diff);
+            const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+
+            // Visión del hostil del Nivel 3: 11 m × multiplicador de la dificultad, entre 6 y 20 m.
+            float expectedView = Mathf.Clamp(11f * p.viewMul, DifficultyInfo.MinViewDistance, DifficultyInfo.MaxViewDistance);
+            if (TeacherAI.All.Count > 0)
+            {
+                var stats = (TeacherAI.Stats)typeof(TeacherAI).GetField("stats", Priv).GetValue(TeacherAI.All[0]);
+                Check(Mathf.Abs(stats.viewDistance - expectedView) < 0.01f, $"La visión del profesor aplica la dificultad ({DifficultyInfo.Label(Diff)}): {stats.viewDistance:0.0} m (esperado {expectedView:0.0} m)");
+                Check(stats.chaseSpeed <= DifficultyInfo.MaxChaseSpeed + 0.001f, $"La persecución no supera {DifficultyInfo.MaxChaseSpeed} m/s ({stats.chaseSpeed:0.00})");
+            }
+
+            if (Player != null)
+            {
+                var stamina = Player.GetComponentInChildren<PlayerStamina>();
+                if (stamina != null)
+                {
+                    float run = (float)typeof(PlayerStamina).GetField("effectiveRunSeconds", Priv).GetValue(stamina);
+                    Check(Mathf.Abs(run - p.runSeconds) < 0.01f, $"El aguante al correr aplica la dificultad: {run:0.#} s (esperado {p.runSeconds:0.#} s)");
+                }
+                if (Flashlight.Instance != null)
+                {
+                    float drain = (float)typeof(Flashlight).GetField("drainMultiplier", Priv).GetValue(Flashlight.Instance);
+                    Check(Mathf.Abs(drain - p.batteryDrainMul) < 0.001f, $"El consumo de la linterna aplica la dificultad: ×{drain:0.0#} (esperado ×{p.batteryDrainMul:0.0#})");
+                }
+            }
+        }
 
         static string Scene => SceneManager.GetActiveScene().name;
         static PlayerRoot Player => PlayerRoot.Instance;
@@ -103,6 +144,9 @@ namespace Aula0.EditorTools
             if (state == "")
             {
                 if (!File.Exists(RequestFile) || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                string mode = File.ReadAllText(RequestFile).Trim().ToLowerInvariant();
+                if (string.IsNullOrEmpty(mode) || mode == "go") mode = "medium";
+                SessionState.SetString(ModeKey, mode);
                 File.Delete(RequestFile);
                 // En modo edición CanStreamedLevelBeLoaded(nombre) puede dar falso aunque la escena esté en Build Settings: se consulta por ruta.
                 if (UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath("Assets/_Project/Scenes/Levels/Level_03_Docencia4/Level_03_Docencia4.unity") < 0)
@@ -112,7 +156,7 @@ namespace Aula0.EditorTools
                     return;
                 }
                 BackupSave();
-                SessionState.SetString(LinesKey, "== Prueba de flujo del Nivel 3 (dificultad: medio) ==\n");
+                SessionState.SetString(LinesKey, $"== Prueba de flujo del Nivel 3 (dificultad: {DifficultyInfo.Label(Diff)}) ==\n");
                 SessionState.SetString(ErrKey, "");
                 State = "menu";
                 EditorApplication.isPlaying = true;
@@ -148,9 +192,7 @@ namespace Aula0.EditorTools
                     // Si Play arrancó directamente en el Nivel 3 (sin «Play desde el menú principal»), se recarga con la partida de prueba.
                     if (Scene == SceneName && LevelManager.Instance != null && InState > 1.5)
                     {
-                        SaveSystem.NewGame(Difficulty.Easy);
-                        SaveSystem.Data.levelsCompleted = 2;
-                        SaveSystem.Save();
+                        StartLevel3TestSave();
                         LevelManager.LoadLevel(3);
                         State = "to_l3";
                         return;
@@ -169,9 +211,7 @@ namespace Aula0.EditorTools
                     if (InState < 1.0) return;
                     // Atajo: se entra directo al Nivel 3, con el equipo completo y la biblioteca ya superada. Así esta prueba no
                     // depende de la biblioteca (que cubre la prueba del Nivel 1-2).
-                    SaveSystem.NewGame(Difficulty.Easy);
-                    SaveSystem.Data.levelsCompleted = 2;
-                    SaveSystem.Save();
+                    StartLevel3TestSave();
                     LevelManager.LoadLevel(3);
                     State = "to_l3";
                     return;
@@ -213,23 +253,24 @@ namespace Aula0.EditorTools
                     Check(true, "Con 2 niveles superados, una puerta de la biblioteca carga el Nivel 3 (Docencia 4)");
                     Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight") && Player.Inventory.HasItem("no_adeudo"), "El equipo pasó al Nivel 3");
                     Check(LevelManager.Instance.Level != null && LevelManager.Instance.Level.returnsToHub, "El Nivel 3 devuelve a la biblioteca al terminar");
-                    Check(TeacherAI.All.Count == 2, $"Hay 2 profesores hostiles (hay {TeacherAI.All.Count})");
+                    Check(TeacherAI.All.Count == 1, $"Hay 1 profesor hostil (hay {TeacherAI.All.Count})");
                     int harmless = UnityEngine.Object.FindObjectsByType<HarmlessTeacherAI>().Length;
                     Check(harmless == 1, $"Hay 1 profesor inofensivo (hay {harmless}) y no cuenta como hostil");
                     var hostile = TeacherAI.All.Count > 0 ? TeacherAI.All[0] : null;
                     Check(hostile != null && UnityEngine.Object.FindAnyObjectByType<HarmlessTeacherAI>() != null && hostile.gameObject != UnityEngine.Object.FindAnyObjectByType<HarmlessTeacherAI>().gameObject, "El inofensivo no lleva TeacherAI");
+                    CheckDifficultyProfile();
                     var picker = UnityEngine.Object.FindAnyObjectByType<MonitorMissionPicker>();
                     Check(picker != null, "Hay un selector de monitores al azar (MonitorMissionPicker)");
                     if (picker != null)
                     {
                         Check(picker.Candidates.Count == 36, $"Hay 36 monitores candidatos en las salas de islas (hay {picker.Candidates.Count})");
-                        Check(picker.Chosen.Count == 12, $"La misión eligió 12 monitores (eligió {picker.Chosen.Count})");
+                        Check(picker.Chosen.Count == 3, $"La misión eligió 3 monitores (eligió {picker.Chosen.Count})");
                         var perRoom = new Dictionary<string, int>();
                         foreach (var m in picker.Chosen) perRoom[m.RoomId] = (perRoom.TryGetValue(m.RoomId, out int c) ? c : 0) + 1;
-                        bool four = perRoom.Count == 3;
+                        bool onePerRoom = perRoom.Count == 3;
                         var detail = new List<string>();
-                        foreach (var kv in perRoom) { four &= kv.Value == 4; detail.Add(kv.Key + ": " + kv.Value); }
-                        Check(four, $"Son 4 por sala en 3 salas ({string.Join(", ", detail)})");
+                        foreach (var kv in perRoom) { onePerRoom &= kv.Value == 1; detail.Add(kv.Key + ": " + kv.Value); }
+                        Check(onePerRoom, $"Es 1 por sala en 3 salas ({string.Join(", ", detail)})");
                         int badDecor = 0, badReveal = 0;
                         foreach (var m in picker.Candidates)
                         {
@@ -268,9 +309,7 @@ namespace Aula0.EditorTools
                 case "l3_early_breaker":
                 {
                     var breaker = UnityEngine.Object.FindAnyObjectByType<BreakerSwitch>();
-                    Check(breaker != null, "Hay un breaker en el auditorio");
-                    if (breaker != null) breaker.Interact(Player.Interactor);
-                    Check(!MissionManager.Instance.IsCompleted("pull_breaker") && CurrentObjective() == "shutdown_monitors", "Con los monitores encendidos, el breaker no hace nada");
+                    Check(breaker == null, "El breaker del auditorio es decorado (sin BreakerSwitch)");
                     var exitEarly = ExitDoor();
                     if (exitEarly != null) exitEarly.Interact(Player.Interactor);
                     Check(Scene == SceneName && !MissionManager.Instance.IsCompleted("return_library"), "La puerta trabada no te saca del nivel antes de tiempo");
@@ -313,31 +352,13 @@ namespace Aula0.EditorTools
                     monitors.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                     monitors[0].Interact(Player.Interactor);
                     string suffix = MissionManager.Instance.ProgressSuffix("shutdown_monitors");
-                    Check(suffix.Trim() == "(1/12)", $"Apagar un monitor muestra el avance «{suffix.Trim()}»");
+                    Check(suffix.Trim() == "(1/3)", $"Apagar un monitor muestra el avance «{suffix.Trim()}»");
                     Check(monitors[0].IsOff && !monitors[0].CanInteract(Player.Interactor), "Un monitor apagado no se puede apagar otra vez");
-                    Check(CurrentObjective() == "shutdown_monitors", "Con 1 de 12 el objetivo sigue siendo apagar monitores");
+                    Check(CurrentObjective() == "shutdown_monitors", "Con 1 de 3 el objetivo sigue siendo apagar monitores");
+                    var exitMid = ExitDoor();
+                    Check(exitMid != null && exitMid.Prompt.Contains("trabada"), "La puerta de salida sigue trabada antes de apagar los 3 monitores");
                     for (int i = 1; i < monitors.Count; i++) monitors[i].Interact(Player.Interactor);
-                    State = "l3_breaker";
-                    return;
-                }
-
-                case "l3_breaker":
-                {
-                    if (CurrentObjective() != "pull_breaker") return;
-                    Check(true, "Con los 12 monitores apagados el objetivo pasa a «bajar el breaker»");
-                    var exit = ExitDoor();
-                    Check(exit != null && exit.Prompt.Contains("trabada"), "La puerta de salida sigue trabada hasta bajar el breaker");
-                    Tp(new Vector3(19.8f, 0.1f, 15.4f), 90f);
-                    State = "l3_pull";
-                    return;
-                }
-
-                case "l3_pull":
-                {
-                    if (InState < 0.8) return;
-                    Shot("breaker");
-                    UnityEngine.Object.FindAnyObjectByType<BreakerSwitch>().Interact(Player.Interactor);
-                    // Lejos del breaker (sala de maestros, arriba): los profesores acuden al chispazo, no deben ver al jugador.
+                    // Lejos del auditorio (sala de maestros, arriba): el profesor acude al chispazo, no debe ver al jugador.
                     Tp(new Vector3(3.5f, 3.9f, 8.6f), 90f);
                     State = "l3_blackout";
                     return;
@@ -347,7 +368,7 @@ namespace Aula0.EditorTools
                 {
                     if (InState < 1.6) return;
                     var blackout = UnityEngine.Object.FindAnyObjectByType<BlackoutController>();
-                    Check(blackout != null && blackout.IsActive && blackout.Level > 0.9f, $"Al bajar el breaker hay apagón (oscuridad {(blackout != null ? blackout.Level : 0f):0.00})");
+                    Check(blackout != null && blackout.IsActive && blackout.Level > 0.9f, $"Al apagar los 3 monitores hay apagón (oscuridad {(blackout != null ? blackout.Level : 0f):0.00})");
                     Check(Flashlight.Instance != null && Flashlight.Instance.IntensityMultiplier > 1f, "La linterna gana intensidad durante el apagón");
                     var picker = UnityEngine.Object.FindAnyObjectByType<MonitorMissionPicker>();
                     int on = 0;
@@ -375,14 +396,14 @@ namespace Aula0.EditorTools
                 {
                     var exit = ExitDoor();
                     if (exit == null || !exit.gameObject.activeInHierarchy) return;
-                    Check(CurrentObjective() == "return_library", "Al bajar el breaker el objetivo pasa a «regresar a la biblioteca»");
-                    Check(!exit.Prompt.Contains("trabada"), $"Al bajar el breaker la puerta de entrada se destraba («{exit.Prompt}»)");
+                    Check(CurrentObjective() == "return_library", "Al apagar los 3 monitores el objetivo pasa a «regresar a la biblioteca»");
+                    Check(!exit.Prompt.Contains("trabada"), $"Al apagar los 3 monitores la puerta de entrada se destraba («{exit.Prompt}»)");
                     Transform guide = null;
                     foreach (var tr in Resources.FindObjectsOfTypeAll<Transform>())
                         if (tr.name == "ExitGuide" && tr.gameObject.scene.IsValid()) guide = tr;
                     Check(guide != null && guide.gameObject.activeInHierarchy && guide.childCount >= 8,
                         $"Aparecen las señales verdes de SALIDA ({(guide != null ? guide.childCount : 0)} señales)");
-                    // La ruta del profesor hostil de abajo pasa por el vestíbulo: para revisar la salida sin que te atrape, se retiran.
+                    // Se retira al hostil para revisar la salida sin que te atrape durante el recorrido de prueba.
                     foreach (var t in new List<TeacherAI>(TeacherAI.All)) t.gameObject.SetActive(false);
                     Tp(new Vector3(6f, 0.1f, 8.6f), 90f);
                     State = "l3_guide";
@@ -399,7 +420,7 @@ namespace Aula0.EditorTools
                 case "l3_door":
                     if (InState < 1.0) return;
                     Shot("puerta_de_salida");
-                    BeginEscCheck("Nivel 3 (con el breaker bajado)", "l3_exit");
+                    BeginEscCheck("Nivel 3 (en el apagón)", "l3_exit");
                     return;
 
                 case "l3_exit":
@@ -457,6 +478,9 @@ namespace Aula0.EditorTools
             {
                 case "esc_down":
                     InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                    // Si Unity está en segundo plano (p. ej. lanzado por .request), el Input System ignora el teclado salvo IgnoreFocus.
+                    SessionState.SetInt("a0_l3_bg", (int)InputSystem.settings.backgroundBehavior);
+                    InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                     Check(!GameState.Paused && GameState.PlayerControl, label + ": antes de pulsar ESC el juego está en marcha y el jugador tiene control");
                     KeyDown(Key.Escape);
                     State = "esc_up";
@@ -470,7 +494,11 @@ namespace Aula0.EditorTools
                     if (InState < 0.5) return true;
                     Check(GameState.Paused, label + ": ESC abre el menú de pausa");
                     if (GameState.Paused) { KeyDown(Key.Escape); State = "esc_up2"; }
-                    else State = next;
+                    else
+                    {
+                        InputSystem.settings.backgroundBehavior = (InputSettings.BackgroundBehavior)SessionState.GetInt("a0_l3_bg", 0);
+                        State = next;
+                    }
                     return true;
                 case "esc_up2":
                     if (InState < 0.35) return true;
@@ -480,6 +508,7 @@ namespace Aula0.EditorTools
                 case "esc_check2":
                     if (InState < 0.5) return true;
                     Check(!GameState.Paused, label + ": ESC otra vez cierra el menú y se puede seguir jugando");
+                    InputSystem.settings.backgroundBehavior = (InputSettings.BackgroundBehavior)SessionState.GetInt("a0_l3_bg", 0);
                     State = next;
                     return true;
             }

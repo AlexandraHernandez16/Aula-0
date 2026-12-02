@@ -10,7 +10,7 @@ using Aula0.Player;
 namespace Aula0.Levels
 {
     /// <summary>
-    /// Apagón al cumplirse un objetivo (Nivel 3: bajar el breaker). La luz de las lámparas está horneada, así que se simula:
+    /// Apagón al cumplirse un objetivo (Nivel 3: apagar los monitores). La luz de las lámparas está horneada, así que se simula:
     /// un Volume oscurece la escena, los paneles de las lámparas se apagan, se cortan los fluorescentes que parpadean y los
     /// monitores, y la linterna gana intensidad para compensar. Unos segundos después un chispazo atrae a los profesores
     /// hostiles hacia el breaker (<see cref="TeacherAI.NotifyLoudNoise"/>): investigan el ruido, no al jugador.
@@ -18,7 +18,7 @@ namespace Aula0.Levels
     /// </summary>
     public class BlackoutController : MonoBehaviour
     {
-        [SerializeField] string objectiveId = "pull_breaker";
+        [SerializeField] string objectiveId = "shutdown_monitors";
         [Tooltip("Volume global con el perfil de apagón; empieza con weight 0.")]
         [SerializeField] Volume volume;
         [SerializeField] float fadeSeconds = 1.2f;

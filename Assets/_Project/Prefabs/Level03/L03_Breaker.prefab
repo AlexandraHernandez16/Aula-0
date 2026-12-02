@@ -415,8 +415,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9104591162328392030}
-  - component: {fileID: 962970434527043263}
-  - component: {fileID: 4165596923036294754}
   m_Layer: 0
   m_Name: L03_Breaker
   m_TagString: Untagged
@@ -443,44 +441,3 @@ Transform:
   - {fileID: 5553967545482853562}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &962970434527043263
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6317328012018049094}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.6, y: 0.85, z: 0.4}
-  m_Center: {x: 0, y: -0.4, z: 0.14}
---- !u!114 &4165596923036294754
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6317328012018049094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 377e37086121542b4aa202ff351f9e36, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Interaction.BreakerSwitch
-  prompt: Bajar el breaker
-  completesObjectiveId: pull_breaker
-  requiresFlashlight: 0
-  singleUse: 1
-  requiredObjectiveId: shutdown_monitors
-  lever: {fileID: 1014719460812208737}
-  leverAngle: -70
-  disableOnPulled: []

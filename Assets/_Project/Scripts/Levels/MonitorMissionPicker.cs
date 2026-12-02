@@ -15,7 +15,7 @@ namespace Aula0.Levels
         [Tooltip("Todos los monitores que pueden salir en la misión.")]
         [SerializeField] MonitorSwitch[] candidates;
         [Tooltip("Cuántos monitores de la misión hay en cada sala.")]
-        [SerializeField] int perRoom = 4;
+        [SerializeField] int perRoom = 1;
         [Tooltip("-1 = aleatorio en cada carga. Un valor fijo repite la elección (solo para depurar).")]
         [SerializeField] int debugSeed = -1;
 
