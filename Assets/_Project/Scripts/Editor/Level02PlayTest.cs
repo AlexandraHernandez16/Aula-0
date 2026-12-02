@@ -19,7 +19,7 @@ namespace Aula0.EditorTools
     /// <summary>
     /// Prueba automática en Play del flujo de los niveles 1 y 2 en dificultad MEDIA:
     /// menú → elegir dificultad → biblioteca (cámara de inicio, solo faltan linterna y hoja) → recoger → puerta (portal) →
-    /// Nivel 2 (2 profesores, 2 firmas, equipo conservado) → recoger firmas (reaparece la puerta) → salir → biblioteca
+    /// Nivel 2 (1 profesor hostil, 2 firmas, equipo conservado) → recoger firmas (reaparece la puerta) → salir → biblioteca
     /// (reaparece en la sala, sin instrucciones) → cualquier puerta → pantalla provisional del Nivel 3.
     ///
     /// Se lanza con «Aula 0 > Prueba de flujo Nivel 1-2 (Play)» o creando Library/aula0_playtest_l2.request.
@@ -61,6 +61,41 @@ namespace Aula0.EditorTools
         }
 
         static void Check(bool ok, string what) => Say((ok ? "  OK   " : "  FALLA ") + what);
+
+        /// <summary>
+        /// Fase 1: comprueba en Play que la dificultad elegida llegó a la IA, al aguante y a la linterna
+        /// (lee por reflexión los valores efectivos que cada componente calculó al cargar el nivel).
+        /// </summary>
+        static void CheckDifficultyProfile()
+        {
+            var p = DifficultyInfo.Profile(Diff);
+            const System.Reflection.BindingFlags Priv = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+
+            // Visión del hostil del Nivel 2: 11 m × multiplicador de la dificultad, entre 6 y 20 m.
+            float expectedView = Mathf.Clamp(11f * p.viewMul, DifficultyInfo.MinViewDistance, DifficultyInfo.MaxViewDistance);
+            if (TeacherAI.All.Count > 0)
+            {
+                var statsField = typeof(TeacherAI).GetField("stats", Priv);
+                var stats = (TeacherAI.Stats)statsField.GetValue(TeacherAI.All[0]);
+                Check(Mathf.Abs(stats.viewDistance - expectedView) < 0.01f, $"La visión del profesor aplica la dificultad ({DifficultyInfo.Label(Diff)}): {stats.viewDistance:0.0} m (esperado {expectedView:0.0} m)");
+                Check(stats.chaseSpeed <= DifficultyInfo.MaxChaseSpeed + 0.001f, $"La persecución no supera {DifficultyInfo.MaxChaseSpeed} m/s ({stats.chaseSpeed:0.00})");
+            }
+
+            if (Player != null)
+            {
+                var stamina = Player.GetComponentInChildren<PlayerStamina>();
+                if (stamina != null)
+                {
+                    float run = (float)typeof(PlayerStamina).GetField("effectiveRunSeconds", Priv).GetValue(stamina);
+                    Check(Mathf.Abs(run - p.runSeconds) < 0.01f, $"El aguante al correr aplica la dificultad: {run:0.#} s (esperado {p.runSeconds:0.#} s)");
+                }
+                if (Flashlight.Instance != null)
+                {
+                    float drain = (float)typeof(Flashlight).GetField("drainMultiplier", Priv).GetValue(Flashlight.Instance);
+                    Check(Mathf.Abs(drain - p.batteryDrainMul) < 0.001f, $"El consumo de la linterna aplica la dificultad: ×{drain:0.0#} (esperado ×{p.batteryDrainMul:0.0#})");
+                }
+            }
+        }
 
         static string Scene => SceneManager.GetActiveScene().name;
         static string Mode => SessionState.GetString(ModeKey, "medium");
@@ -193,6 +228,7 @@ namespace Aula0.EditorTools
                     Check(noSpot == 0, $"Al volver, el jugador cabe junto a CADA puerta de la biblioteca ({doors} puertas, {noSpot} sin hueco{(noSpot > 0 ? ": " + string.Join(", ", badDoors) : "")})");
                     Check(GameUI.Instance.BriefingOpen, "La pantalla de instrucciones se muestra al empezar");
                     Check(!LevelManager.Instance.PortalsOpen, "Las puertas todavía no son portales (falta cumplir la misión)");
+                    if (Mode != "medium") CheckDifficultyProfile();   // aguante y linterna ya existen en la biblioteca; el profesor se comprueba en el Nivel 2 (modo medio)
                     State = Mode == "flash" ? "flash_a" : "hub_shot";
                     return;
                 }
@@ -275,7 +311,8 @@ namespace Aula0.EditorTools
                     Check(SaveSystem.Data.lastDoorId == SessionState.GetString("a0_l2t_door", "?"), "Se recordó por qué puerta de la biblioteca entró");
                     Check(Player.Inventory.HasItem("camera") && Player.Inventory.HasItem("flashlight") && Player.Inventory.HasItem("no_adeudo"), "El equipo (cámara, linterna, hoja) pasó al Nivel 2");
                     Check(HandCamera.Instance.Unlocked && Flashlight.Instance.Unlocked, "La cámara y la linterna siguen desbloqueadas");
-                    Check(TeacherAI.All.Count == 2, $"Hay 2 profesores que persiguen (hay {TeacherAI.All.Count})");
+                    Check(TeacherAI.All.Count == 1, $"Hay 1 profesor hostil (hay {TeacherAI.All.Count})");
+                    CheckDifficultyProfile();
                     var sigs = ActivePickups().FindAll(p => p.Item.id.StartsWith("firma"));
                     Check(sigs.Count == 2, $"Hay 2 firmas repartidas por el nivel (hay {sigs.Count})");
                     if (sigs.Count == 2) Check(Vector3.Distance(sigs[0].transform.position, sigs[1].transform.position) > 8f, "Las 2 firmas están lejos una de otra");

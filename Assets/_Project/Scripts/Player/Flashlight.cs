@@ -23,7 +23,8 @@ namespace Aula0.Player
         [SerializeField] float innerSpotAngle = 24f;
 
         [Header("Batería (%)")]
-        [SerializeField] float drainPerSecond = 0.5f;      // 1 % cada 2 s
+        [Tooltip("Consumo base (1 % cada 2 s en dificultad media); se multiplica por el perfil de dificultad.")]
+        [SerializeField] float drainPerSecond = 0.5f;
         [SerializeField] float rechargePerSecond = 0.12f;  // muy lenta
         [SerializeField] float lowBatteryThreshold = 15f;
 
@@ -41,9 +42,12 @@ namespace Aula0.Player
 
         public event Action<bool> Toggled;
 
+        float drainMultiplier = 1f;
+
         void Awake()
         {
             Instance = this;
+            drainMultiplier = DifficultyInfo.CurrentProfile.batteryDrainMul;
             if (spot != null)
             {
                 spot.type = LightType.Spot;
@@ -85,7 +89,7 @@ namespace Aula0.Player
             float dt = Time.deltaTime;
             if (IsOn)
             {
-                Battery = Mathf.Max(0f, Battery - drainPerSecond * dt);
+                Battery = Mathf.Max(0f, Battery - drainPerSecond * drainMultiplier * dt);
                 if (Battery <= 0f) SetOn(false, silent: false);
                 else if (spot != null)
                 {
