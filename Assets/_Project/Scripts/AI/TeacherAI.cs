@@ -13,7 +13,8 @@ namespace Aula0.AI
     /// Profesor hostil. Máquina de estados: Patrullaje → Investigación → Persecución → Búsqueda →
     /// Regreso al patrullaje, y Captura al alcanzar al jugador. Navega con NavMesh y percibe por
     /// vista (cono + línea de visión), luz de la linterna y ruido de las carreras.
-    /// Todos los valores salen de <see cref="EnemyDefinition"/>.
+    /// Los valores salen de <see cref="EnemyDefinition"/> y se ajustan con el perfil de dificultad de la partida
+    /// (<see cref="Effective"/>), sin modificar el asset, que es compartido entre profesores.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public class TeacherAI : MonoBehaviour
@@ -30,9 +31,45 @@ namespace Aula0.AI
             }
         }
 
+        /// <summary>Valores de percepción y persecución ya ajustados por la dificultad.</summary>
+        public readonly struct Stats
+        {
+            public readonly float viewDistance, lightNoticeRange, hearing, awarenessPerSecond, loseSightSeconds, searchSeconds, chaseSpeed;
+
+            public Stats(float viewDistance, float lightNoticeRange, float hearing, float awarenessPerSecond, float loseSightSeconds, float searchSeconds, float chaseSpeed)
+            {
+                this.viewDistance = viewDistance; this.lightNoticeRange = lightNoticeRange; this.hearing = hearing;
+                this.awarenessPerSecond = awarenessPerSecond; this.loseSightSeconds = loseSightSeconds;
+                this.searchSeconds = searchSeconds; this.chaseSpeed = chaseSpeed;
+            }
+        }
+
+        /// <summary>
+        /// Valores efectivos de un profesor para una dificultad: multiplicadores de <see cref="DifficultyProfile"/> sobre
+        /// la definición, con visión entre 6 y 20 m y persecución ≤ 3.5 m/s (3.8 solo el Profesor Principal).
+        /// Función pura: la usan también <c>DetectionProbe</c> y el verificador de la curva.
+        /// </summary>
+        public static Stats Effective(EnemyDefinition def, Difficulty difficulty, bool boss = false)
+        {
+            var p = DifficultyInfo.Profile(difficulty);
+            float cap = boss ? DifficultyInfo.MaxBossChaseSpeed : DifficultyInfo.MaxChaseSpeed;
+            return new Stats(
+                Mathf.Clamp(def.viewDistance * p.viewMul, DifficultyInfo.MinViewDistance, DifficultyInfo.MaxViewDistance),
+                def.lightNoticeRange * p.lightNoticeMul,
+                def.hearingMultiplier * p.hearingMul,
+                def.awarenessPerSecond * p.alertMul,
+                def.loseSightSeconds * p.loseSightMul,
+                def.searchSeconds * p.searchMul,
+                Mathf.Min(def.chaseSpeed * p.chaseMul, cap));
+        }
+
         [SerializeField] EnemyDefinition definition;
         [SerializeField] PatrolRoute route;
         [SerializeField] Transform eyes;
+
+        /// <summary>Convención: el jefe del Nivel 8 se llama «ProfesorPrincipal» (puede perseguir a 3.8 m/s).</summary>
+        bool IsBoss => name.StartsWith("ProfesorPrincipal");
+        Stats stats;
 
         NavMeshAgent agent;
         PlayerRoot player;
@@ -54,6 +91,7 @@ namespace Aula0.AI
         {
             agent = GetComponent<NavMeshAgent>();
             noiseSeed = Random.value * 100f;
+            if (definition != null) stats = Effective(definition, SaveSystem.CurrentDifficulty, IsBoss);
         }
 
         void Start()
@@ -120,7 +158,7 @@ namespace Aula0.AI
             float distance = to.magnitude;
 
             bool los = false, inFov = false;
-            if (!hidden && distance <= def.viewDistance)
+            if (!hidden && distance <= stats.viewDistance)
             {
                 Vector3 flat = Vector3.ProjectOnPlane(to, Vector3.up);
                 inFov = distance < 1.5f || Vector3.Angle(transform.forward, flat) <= def.fieldOfView * 0.5f;
@@ -133,7 +171,7 @@ namespace Aula0.AI
 
             if (CanSeePlayer)
             {
-                float gain = def.awarenessPerSecond * Mathf.Lerp(1.6f, 0.5f, Mathf.Clamp01(distance / def.viewDistance));
+                float gain = stats.awarenessPerSecond * Mathf.Lerp(1.6f, 0.5f, Mathf.Clamp01(distance / stats.viewDistance));
                 if (lightOn) gain *= def.lightMultiplier;
                 if (player.Motor.IsCrouching) gain *= def.crouchMultiplier;
                 if (player.Motor.IsRunning) gain *= def.runMultiplier;
@@ -148,7 +186,7 @@ namespace Aula0.AI
             if (State == TeacherState.Chase) return;
 
             // Luz de la linterna con línea de visión (aunque esté fuera del cono visual).
-            if (lightOn && lightCooldown <= 0f && distance <= def.lightNoticeRange && HasLineOfSight(eye, flash.Spot.transform.position))
+            if (lightOn && lightCooldown <= 0f && distance <= stats.lightNoticeRange && HasLineOfSight(eye, flash.Spot.transform.position))
             {
                 lightCooldown = 4f;
                 Stimulus(player.transform.position);
@@ -156,7 +194,7 @@ namespace Aula0.AI
             }
 
             // Ruido: correr se oye lejos; sin línea de visión el radio se reduce.
-            float radius = player.Noise.CurrentRadius * def.hearingMultiplier;
+            float radius = player.Noise.CurrentRadius * stats.hearing;
             if (radius > 0f && noiseCooldown <= 0f)
             {
                 float flatDistance = Vector3.ProjectOnPlane(player.transform.position - transform.position, Vector3.up).magnitude;
@@ -193,7 +231,7 @@ namespace Aula0.AI
             {
                 if (t == null) continue;
                 float d = Vector3.Distance(t.transform.position, position);
-                if (d <= maxDistance * (t.definition != null ? t.definition.hearingMultiplier : 1f))
+                if (d <= maxDistance * (t.definition != null ? t.stats.hearing : 1f))
                 {
                     t.Stimulus(position, rush);
                 }
@@ -247,7 +285,7 @@ namespace Aula0.AI
             State = TeacherState.Investigate;
             rushInvestigate = rush;
             agent.isStopped = false;
-            agent.speed = rushInvestigate ? definition.chaseSpeed : definition.investigateSpeed;
+            agent.speed = rushInvestigate ? stats.chaseSpeed : definition.investigateSpeed;
             arrivedAtStimulus = false;
             stateTimer = definition.investigateLookSeconds;
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
@@ -256,7 +294,7 @@ namespace Aula0.AI
 
         void UpdateInvestigate(float dt)
         {
-            float spd = rushInvestigate ? definition.chaseSpeed : definition.investigateSpeed;
+            float spd = rushInvestigate ? stats.chaseSpeed : definition.investigateSpeed;
             agent.speed = spd * Stutter(0.85f, 1.2f);
             if (!arrivedAtStimulus)
             {
@@ -265,7 +303,7 @@ namespace Aula0.AI
             }
             transform.Rotate(0f, 70f * dt, 0f);
             stateTimer -= dt;
-            if (stateTimer <= 0f) EnterSearch(definition.searchSeconds * 0.5f);
+            if (stateTimer <= 0f) EnterSearch(stats.searchSeconds * 0.5f);
         }
 
         void EnterChase()
@@ -280,7 +318,7 @@ namespace Aula0.AI
 
         void UpdateChase(float dt)
         {
-            agent.speed = definition.chaseSpeed * Stutter(0.85f, 1.15f);
+            agent.speed = stats.chaseSpeed * Stutter(0.85f, 1.15f);
             bool hidden = player.Hide != null && player.Hide.IsHidden;
 
             if (CanSeePlayer) unseenTimer = 0f; else unseenTimer += dt;
@@ -299,8 +337,8 @@ namespace Aula0.AI
             }
 
             bool atLastKnown = HasArrived() && !CanSeePlayer;
-            if (unseenTimer > definition.loseSightSeconds || (hidden && (atLastKnown || unseenTimer > 1f)) || atLastKnown && unseenTimer > 1f)
-                EnterSearch(definition.searchSeconds);
+            if (unseenTimer > stats.loseSightSeconds || (hidden && (atLastKnown || unseenTimer > 1f)) || atLastKnown && unseenTimer > 1f)
+                EnterSearch(stats.searchSeconds);
         }
 
         bool IsWithinCatchRange()
@@ -408,8 +446,9 @@ namespace Aula0.AI
             if (definition == null) return;
             Gizmos.color = Color.yellow;
             Vector3 p = (eyes != null ? eyes : transform).position;
-            Gizmos.DrawRay(p, Quaternion.Euler(0f, -definition.fieldOfView * 0.5f, 0f) * transform.forward * definition.viewDistance);
-            Gizmos.DrawRay(p, Quaternion.Euler(0f, definition.fieldOfView * 0.5f, 0f) * transform.forward * definition.viewDistance);
+            float view = Application.isPlaying ? stats.viewDistance : definition.viewDistance;
+            Gizmos.DrawRay(p, Quaternion.Euler(0f, -definition.fieldOfView * 0.5f, 0f) * transform.forward * view);
+            Gizmos.DrawRay(p, Quaternion.Euler(0f, definition.fieldOfView * 0.5f, 0f) * transform.forward * view);
         }
     }
 }
