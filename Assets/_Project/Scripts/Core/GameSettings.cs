@@ -11,8 +11,19 @@ namespace Aula0.Core
         const string KeyQuality = "a0_quality";
         const string KeySfx = "a0_sfx";
         const string KeyAmbient = "a0_ambient";
+        const string KeyReduceFlashing = "a0_reduce_flashing";
 
         public static event Action Changed;
+
+        /// <summary>
+        /// Accesibilidad: sustituye el estrobo del susto de captura (<c>CaptureScreamer</c>, unos 13 destellos por segundo)
+        /// por un tinte rojo fijo. No afecta al susto del guardia del Nivel 7 (<c>GuardScreamer</c>).
+        /// </summary>
+        public static bool ReduceFlashing
+        {
+            get => PlayerPrefs.GetInt(KeyReduceFlashing, 0) != 0;
+            set { PlayerPrefs.SetInt(KeyReduceFlashing, value ? 1 : 0); Changed?.Invoke(); }
+        }
 
         public static float MouseSensitivity
         {

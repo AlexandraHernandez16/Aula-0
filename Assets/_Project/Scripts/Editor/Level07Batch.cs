@@ -117,6 +117,8 @@ namespace Aula0.EditorTools
             DateTime before = File.Exists(reportPath) ? File.GetLastWriteTimeUtc(reportPath) : DateTime.MinValue;
             SessionState.SetString("a0_batch_report", reportPath);
             SessionState.SetString("a0_batch_before", before.Ticks.ToString());
+            // Opcional: -a0final "texto" => el informe solo cuenta como terminado cuando contiene ese texto (p. ej. "== Fin ==" en las construcciones que hornean).
+            SessionState.SetString("a0_batch_final", Arg("-a0final", ""));
             SessionState.SetFloat("a0_batch_deadline", (float)(EditorApplication.timeSinceStartup + timeout));
             File.WriteAllText(Path.Combine(Directory.GetCurrentDirectory(), "Library", request), content);
             RequestWaiter.Arm();
@@ -139,6 +141,11 @@ namespace Aula0.EditorTools
                 if (string.IsNullOrEmpty(report)) { EditorApplication.update -= Tick; return; }
                 long before = long.Parse(SessionState.GetString("a0_batch_before", "0"));
                 bool written = File.Exists(report) && File.GetLastWriteTimeUtc(report).Ticks > before;
+                string finalMarker = SessionState.GetString("a0_batch_final", "");
+                if (written && !string.IsNullOrEmpty(finalMarker))
+                {
+                    try { written = File.ReadAllText(report).Contains(finalMarker); } catch (IOException) { written = false; }
+                }
                 bool timeout = EditorApplication.timeSinceStartup > SessionState.GetFloat("a0_batch_deadline", 0f);
                 if ((!written && !timeout) || EditorApplication.isPlayingOrWillChangePlaymode) return;
                 SessionState.SetString("a0_batch_report", "");
