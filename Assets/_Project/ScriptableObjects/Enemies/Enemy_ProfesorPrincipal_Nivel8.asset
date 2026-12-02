@@ -10,22 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf6df60df8199bb43b4538c9f9c8293c, type: 3}
-  m_Name: Enemy_ProfesorPrincipal_Nivel10
+  m_Name: Enemy_ProfesorPrincipal_Nivel8
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.AI.EnemyDefinition
   patrolSpeed: 1.8
   investigateSpeed: 2.4
-  chaseSpeed: 4
+  chaseSpeed: 3.8
   viewDistance: 16
   fieldOfView: 100
   instantDetectRange: 2.5
-  awarenessPerSecond: 1.5
+  awarenessPerSecond: 1.4
   lightMultiplier: 2
   crouchMultiplier: 0.55
   runMultiplier: 1.5
   hearingMultiplier: 1
   lightNoticeRange: 14
   investigateLookSeconds: 2.5
-  loseSightSeconds: 3.5
+  loseSightSeconds: 3
   searchSeconds: 8
   searchRadius: 6
   catchDistance: 1.1

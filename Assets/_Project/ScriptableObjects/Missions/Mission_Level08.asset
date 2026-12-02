@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cf28399cc40ec974195b4e189db06019, type: 3}
-  m_Name: Mission_Level10
+  m_Name: Mission_Level08
   m_EditorClassIdentifier: Assembly-CSharp::Aula0.Missions.MissionDefinition
-  id: m10_cds
+  id: m08_cds
   title: Encuentra la salida real del CDS.
   summary: "Re\xFAne las 5 firmas repartidas por el CDS, lee el panel de recordatorios y cruza la puerta oculta detr\xE1s de la pared de cumplea\xF1os."
   objectives:

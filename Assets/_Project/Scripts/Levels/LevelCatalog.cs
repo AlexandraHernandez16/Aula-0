@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Aula0.Levels
 {
-    /// <summary>Lista de los 10 niveles. Se carga desde Resources para no depender de la escena actual.</summary>
+    /// <summary>Lista de los 8 niveles del juego (1-7 + CDS). Se carga desde Resources para no depender de la escena actual.</summary>
     [CreateAssetMenu(menuName = "Aula 0/Catálogo de niveles", fileName = "LevelCatalog")]
     public class LevelCatalog : ScriptableObject
     {
