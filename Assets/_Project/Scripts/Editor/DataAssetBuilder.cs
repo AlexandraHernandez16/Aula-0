@@ -7,7 +7,7 @@ using Aula0.Missions;
 
 namespace Aula0.EditorTools
 {
-    /// <summary>Crea los ScriptableObjects de datos del Nivel 1 y el catálogo de los 10 niveles.</summary>
+    /// <summary>Crea los ScriptableObjects de datos del Nivel 1 y el catálogo de los 8 niveles (1-7 + CDS).</summary>
     public static class DataAssetBuilder
     {
         const string NotesFolder = EdUtil.Root + "/ScriptableObjects/Notes";
@@ -81,18 +81,19 @@ namespace Aula0.EditorTools
 
         static void BuildLevels(Data d)
         {
+            // El juego tiene 8 niveles (decisión 2026-12-01, PLAN_BALANCEO §1). Salas de cómputo y Auditorio se cancelaron.
             string[] names =
             {
                 "Biblioteca / Centro de información", "Docencia 1", "Docencia 4", "Cafetería", "CECADEC",
-                "Rectoría (checkpoint)", "Estacionamiento infinito", "Salas de cómputo", "Auditorio", "CDS"
+                "Rectoría (checkpoint)", "Estacionamiento infinito", "CDS"
             };
             string[] scenes = { "Level_01_Library", "Level_02_Docencia1", "Level_03_Docencia4", "Level_04_Cafeteria", "Level_05_CECADEC",
-                                "Level_06_Rectoria", "Level_07_Estacionamiento", "Level_08_SalasComputo", "Level_09_Auditorio", "Level_10_CDS" };
-            // El Nivel 1 (biblioteca, punto de encuentro) no tiene profesores; los demás niveles sí.
-            int[] teachers = { 0, 2, 3, 4, 5, 5, 6, 7, 8, 10 };
+                                "Level_06_Rectoria", "Level_07_Estacionamiento", "Level_08_CDS" };
+            // Profesores por nivel (PLAN_BALANCEO §3.4): 0, 1, 2, 2, 2, 3, 3, 3. La cuenta final se decide en cada LevelNNBuilder.
+            int[] teachers = { 0, 1, 2, 2, 2, 3, 3, 3 };
 
-            var all = new LevelDefinition[10];
-            for (int i = 0; i < 10; i++)
+            var all = new LevelDefinition[names.Length];
+            for (int i = 0; i < names.Length; i++)
             {
                 string path = $"{LevelsFolder}/Level_{i + 1:00}.asset";
                 // Un nivel que ya existe NO se pisa: sus nombres, escena y ajustes los pueden haber tocado sus responsables.
