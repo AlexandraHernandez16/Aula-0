@@ -18,8 +18,9 @@ namespace Aula0.EditorTools
 {
     /// <summary>
     /// Prueba automática en Play del Nivel 4 (Cafetería), en dificultad FÁCIL (equipo completo):
-    /// menú → Nivel 4 (con 3 niveles superados) → profesores (1 hostil + 1 inofensivo) → 5 equipos ruidosos que brillan
-    /// con la cámara (señuelos, ya no son objetivo) → su ruido atrae al hostil → 3 tickets al azar → el acceso está trabado →
+    /// menú → Nivel 4 (con 3 niveles superados) → profesores (1 hostil + 1 inofensivo) → 5 equipos ruidosos que NO brillan
+    /// con la cámara (señuelos, ya no son objetivo; el brillo es solo de los tickets) → el hostil lleva el revelado de la cámara
+    /// y SALE de la cocina a recorrer el comedor → el ruido de un equipo cercano lo atrae → 3 tickets al azar → el acceso está trabado →
     /// un ticket antes de tiempo no adelanta la misión y la caja no cobra sin los 3 → juntar los tickets → pagar en la caja →
     /// el acceso se destraba → salir → biblioteca
     /// (niveles superados = 4).
@@ -160,13 +161,49 @@ namespace Aula0.EditorTools
                     Check(n == 5, $"Hay 5 equipos ruidosos en la cocina como señuelos (hay {n})");
                     Check(UnityEngine.Object.FindAnyObjectByType<ApplianceGoal>() == null, "Apagar equipos ya no es objetivo (no hay ApplianceGoal)");
                     int glow = 0;
-                    foreach (var a in appliances) { var r = a.GetComponent<CameraRevealable>(); if (r != null && r.enabled) glow++; }
-                    Check(glow == n && n > 0, $"Los equipos señuelo brillan con la cámara ({glow}/{n})");
+                    foreach (var a in appliances) if (a.GetComponent<CameraRevealable>() != null) glow++;
+                    Check(glow == 0, $"Los equipos señuelo NO brillan con la cámara: solo los objetivos brillan ({glow}/{n} con brillo)");
+                    int reveal = 0;
+                    foreach (var t in TeacherAI.All) if (t.GetComponent<HostileCameraReveal>() != null) reveal++;
+                    Check(reveal == TeacherAI.All.Count && reveal > 0, $"El profesor hostil lleva el revelado de la cámara ({reveal}/{TeacherAI.All.Count})");
+                    int harmlessReveal = 0;
+                    foreach (var h in UnityEngine.Object.FindObjectsByType<HarmlessTeacherAI>()) if (h.GetComponent<HostileCameraReveal>() != null) harmlessReveal++;
+                    Check(harmlessReveal == 0, "El inofensivo no se revela con la cámara");
+                    PatrolRoute patrol = null;
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<PatrolRoute>()) if (r.name == "Route_Patrulla") patrol = r;
+                    int diningPoints = 0;
+                    if (patrol != null)
+                        for (int i = 0; i < patrol.Count; i++) { var q = patrol.GetPoint(i); if (q.z < 16.3f && !(q.x > 18.6f && q.z > 11.2f)) diningPoints++; }
+                    Check(patrol != null && diningPoints >= 8, $"La ruta del hostil recorre el comedor, no solo la cocina ({diningPoints} de {(patrol != null ? patrol.Count : 0)} puntos en el comedor)");
                     int tickets = Tickets().Count;
                     Check(tickets == 3, $"Aparecieron 3 tickets al azar (hay {tickets})");
                     int tglow = 0;
                     foreach (var t in Tickets()) if (t.GetComponent<CameraRevealable>() != null) tglow++;
                     Check(tglow == tickets && tickets > 0, "Los tickets brillan con la cámara");
+                    int see = 0;
+                    foreach (var tk in Tickets())
+                    {
+                        bool opaque = true;
+                        foreach (var r in tk.GetComponentsInChildren<MeshRenderer>())
+                        {
+                            var m = r.sharedMaterial;
+                            if (m == null || m.name.Contains("PaperSheet")) { opaque = false; break; }
+                            if (m.HasProperty("_AlphaClip") && m.GetFloat("_AlphaClip") > 0.5f) opaque = false;
+                            if (m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f) opaque = false;
+                        }
+                        if (opaque) see++;
+                    }
+                    Check(see == tickets && tickets > 0, $"La hoja de los tickets es opaca (sin recorte por alfa): {see}/{tickets}");
+                    // Ninguno puede quedar enterrado en su mueble: lo más alto que hay bajo la hoja debe quedar a su nivel o más abajo.
+                    int buried = 0;
+                    foreach (var tk in Tickets())
+                    {
+                        float top = float.NegativeInfinity;
+                        foreach (var h in Physics.RaycastAll(tk.transform.position + Vector3.up * 0.5f, Vector3.down, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+                            if (h.collider.GetComponentInParent<PickupItem>() != tk) top = Mathf.Max(top, h.point.y);
+                        if (top > tk.transform.position.y + 0.01f) { buried++; Say($"  (ticket «{tk.name}» en y={tk.transform.position.y:0.000} con una superficie a y={top:0.000})"); }
+                    }
+                    Check(buried == 0, $"Ningún ticket está enterrado en su mueble ({buried} enterrados)");
                     Check(GameUI.Instance.BriefingOpen, "El Nivel 4 muestra sus instrucciones");
                     Check(CurrentObjective() == "pay_bill", "La tarea principal es pagar la cuenta (pay_bill)");
                     var exit = ExitDoor();
@@ -179,12 +216,43 @@ namespace Aula0.EditorTools
                     if (InState < 1.3) return;
                     Shot("ui_instrucciones_nivel4");
                     GameUI.Instance.DismissBriefing();
-                    BeginEscCheck("Nivel 4", "l4_noise");
+                    BeginEscCheck("Nivel 4", "l4_patrol");
                     return;
+
+                case "l4_patrol":
+                {
+                    // El hostil debe salir de la cocina: se acelera el tiempo y se vigila que pise el comedor.
+                    Time.timeScale = 8f;
+                    Tp(new Vector3(1.4f, 0.1f, 12f), 90f);
+                    SessionState.SetBool("a0_l4_dining", false);
+                    State = "l4_patrol_run";
+                    return;
+                }
+
+                case "l4_patrol_run":
+                {
+                    foreach (var t in TeacherAI.All)
+                    {
+                        var q = t.transform.position;
+                        if (q.z < 16.3f && !(q.x > 18.6f && q.z > 11.2f) && q.x < 18.6f) SessionState.SetBool("a0_l4_dining", true);
+                    }
+                    bool visited = SessionState.GetBool("a0_l4_dining", false);
+                    if (!visited && InState < 8 && !GameState.Captured) return;   // ~64 s de juego a velocidad ×8
+                    Time.timeScale = 1f;
+                    Check(visited, "El hostil sale de la cocina y entra al comedor durante la patrulla");
+                    State = "l4_noise";
+                    return;
+                }
 
                 case "l4_noise":
                 {
-                    // El ruido de un equipo atrae a los profesores hostiles cercanos (la estufa está junto a la ruta de la cocina).
+                    // El ruido de un equipo atrae a los profesores hostiles cercanos (alcance corto: 5-8 m). Se coloca al hostil
+                    // junto a la estufa, porque ya no está siempre en la cocina.
+                    foreach (var t in TeacherAI.All)
+                    {
+                        var agent = t.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                        if (agent != null) agent.Warp(new Vector3(24.0f, 0f, 15.5f));
+                    }
                     var stove = Appliance("Estufa");
                     Check(stove != null, "Hay una estufa entre los equipos");
                     if (stove != null) stove.MakeNoise();
@@ -219,6 +287,15 @@ namespace Aula0.EditorTools
                 case "l4_tickets":
                 {
                     if (InState < 0.5) return;
+                    // Captura de cerca de un ticket sobre su mueble (comprobación visual: no debe verse transparente).
+                    var left = Tickets();
+                    if (left.Count > 0 && Camera.main != null)
+                    {
+                        var c = Camera.main.transform;
+                        c.position = left[0].transform.position + new Vector3(0.45f, 0.5f, -0.5f);
+                        c.LookAt(left[0].transform.position);
+                        Shot("ticket_de_cerca");
+                    }
                     Tp(new Vector3(4.2f, 0.1f, 12f), 90f);
                     State = "l4_shot_room";
                     return;
@@ -392,6 +469,7 @@ namespace Aula0.EditorTools
 
         static void Finish()
         {
+            Time.timeScale = 1f;
             string errors = SessionState.GetString(ErrKey, "");
             string lines = SessionState.GetString(LinesKey, "");
             int fails = 0;

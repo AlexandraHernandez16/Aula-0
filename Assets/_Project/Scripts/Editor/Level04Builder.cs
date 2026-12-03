@@ -112,7 +112,7 @@ namespace Aula0.EditorTools
         static AudioLibrary lib;
         static Volume vhsVolume;
         static int litCount, deadCount, flickerCount, chairCount, hideCount;
-        static Material mConcrete, mLamina, mFridgeLight, mBurner, mLedRed, mLedOff, mBark, mSoil, mSky, mTableTop;
+        static Material mConcrete, mLamina, mFridgeLight, mBurner, mLedRed, mLedOff, mBark, mSoil, mSky, mTableTop, mTicket, mTicketBand;
         static Material mStruct, mWallGray, mBlueGlass, mChairBlue, mShopFacade, mAwning, mFridgeGlass, mLeaf;
         static Material[] mProducts;
 
@@ -274,6 +274,9 @@ namespace Aula0.EditorTools
             mBurner = EmissiveMat("M_L04_Burner", new Color(0.4f, 0.15f, 0.05f), new Color(1f, 0.35f, 0.08f) * 2.2f);
             mLedRed = EmissiveMat("M_L04_LedRed", new Color(0.5f, 0.05f, 0.05f), new Color(1f, 0.1f, 0.05f) * 2f);
             mLedOff = LitMat("M_L04_LedOff", new Color(0.08f, 0.08f, 0.08f), 0.3f);
+            // Ticket: material OPACO propio. M_PaperSheet es un decal con recorte por alfa (casi todo el quad queda transparente).
+            mTicket = LitMat("M_L04_Ticket", new Color(0.96f, 0.93f, 0.82f), 0.25f);
+            mTicketBand = LitMat("M_L04_TicketBand", new Color(0.80f, 0.08f, 0.08f), 0.25f);
             mBark = EmissiveMat("M_L04_Bark", new Color(0.13f, 0.1f, 0.08f), new Color(0.04f, 0.035f, 0.03f));
             mSoil = LitMat("M_L04_ForestFloor", new Color(0.06f, 0.08f, 0.05f), 0.05f);
             mSky = EmissiveMat("M_L04_NightSky", new Color(0.02f, 0.03f, 0.06f), new Color(0.12f, 0.2f, 0.4f) * 1.6f);
@@ -460,19 +463,31 @@ namespace Aula0.EditorTools
             quad.name = "Sheet";
             UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
             quad.transform.SetParent(root.transform, false);
+            // Antes 9 x 16 cm, blanco sobre mesas gris claro: no se distinguía. Ahora 14 x 30 cm (como media hoja) con una
+            // franja roja en un extremo, que contrasta con las mesas, la barra y el piso.
             quad.transform.localPosition = new Vector3(0f, 0.003f, 0f);
             quad.transform.localEulerAngles = new Vector3(90f, 0f, 0f);
-            quad.transform.localScale = new Vector3(0.09f, 0.16f, 1f);
+            quad.transform.localScale = new Vector3(0.14f, 0.30f, 1f);
             var mr = quad.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = MaterialFactory.Get("M_PaperSheet");
+            mr.sharedMaterial = mTicket;
             mr.shadowCastingMode = ShadowCastingMode.Off;
-            AddBoxCollider(root, new Vector3(0.2f, 0.06f, 0.26f), new Vector3(0f, 0.03f, 0f));
+            var band = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            band.name = "Franja";
+            UnityEngine.Object.DestroyImmediate(band.GetComponent<Collider>());
+            band.transform.SetParent(root.transform, false);
+            band.transform.localPosition = new Vector3(0f, 0.0045f, 0.115f);
+            band.transform.localEulerAngles = new Vector3(90f, 0f, 0f);
+            band.transform.localScale = new Vector3(0.14f, 0.07f, 1f);
+            var bmr = band.GetComponent<MeshRenderer>();
+            bmr.sharedMaterial = mTicketBand;
+            bmr.shadowCastingMode = ShadowCastingMode.Off;
+            AddBoxCollider(root, new Vector3(0.22f, 0.06f, 0.34f), new Vector3(0f, 0.03f, 0f));
             var pick = root.AddComponent<PickupItem>();
             EdUtil.Set(pick, "item", ticketItems[n - 1]);
             EdUtil.Set(pick, "prompt", "Recoger ticket");
             var reveal = root.AddComponent<CameraRevealable>();
             EdUtil.Set(reveal, "auraMaterial", MaterialFactory.Get("M_CameraAura"));
-            EdUtil.Set(reveal, "auraSize", 0.5f);
+            EdUtil.Set(reveal, "auraSize", 0.7f);
             return SavePrefab(root, L04PrefabFolder);
         }
 
@@ -899,7 +914,12 @@ namespace Aula0.EditorTools
             return g.gameObject;
         }
 
-        /// <summary>Convierte una instancia en equipo ruidoso (señuelo, no objetivo): collider, brillo con la cámara y zumbido propio.</summary>
+        /// <summary>
+        /// Convierte una instancia en equipo ruidoso (señuelo, no objetivo): collider y zumbido propio. NO brilla con la
+        /// cámara: ese brillo es solo de los objetivos (tickets); en la cocina parecía una pista falsa. El ruido es raro y de
+        /// corto alcance (radio de 5 a 8 m, uno cada 30-60 s por equipo): si fuera constante y de ~20 m, cubriría todo el comedor y
+        /// mandaría al hostil a investigar la cocina una y otra vez, sin dejarlo salir.
+        /// </summary>
         static NoisyAppliance MakeAppliance(GameObject go, string prompt, float noiseRadius, AudioClip hum, float humVolume)
         {
             if (go.GetComponent<Collider>() == null) AddBoxCollider(go, new Vector3(1f, 1.2f, 1f), new Vector3(0f, 0.6f, 0f));
@@ -907,14 +927,11 @@ namespace Aula0.EditorTools
             EdUtil.Set(na, "prompt", prompt);
             EdUtil.Set(na, "singleUse", true);
             EdUtil.Set(na, "noiseRadius", noiseRadius);
+            EdUtil.Set(na, "noiseInterval", new Vector2(30f, 60f));
             var lit = new List<UnityEngine.Object>();
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true)) if (r.name.StartsWith("Lit")) lit.Add(r);
             EdUtil.SetObjects(na, "litParts", lit.ToArray());
             EdUtil.Set(na, "offMaterial", mLedOff);
-            var reveal = go.AddComponent<CameraRevealable>();
-            EdUtil.Set(reveal, "auraMaterial", MaterialFactory.Get("M_CameraAura"));
-            EdUtil.Set(reveal, "auraSize", 0.9f);
-            EdUtil.Set(reveal, "auraOffset", new Vector3(0f, 1.0f, 0f));
             if (hum != null)
             {
                 var loop = new GameObject("Zumbido");
@@ -994,7 +1011,7 @@ namespace Aula0.EditorTools
             {
                 var fr = Inst(K.drinksFridge, gFurn, x, 0f, zf, 180f);
                 fr.name = "Refrigerador_Bebidas_" + (++i);
-                if (i == 4) MakeAppliance(fr, "Apagar refrigerador", 20f, lib.fanHum, 0.35f);
+                if (i == 4) MakeAppliance(fr, "Apagar refrigerador", 6f, lib.fanHum, 0.35f);
             }
             Inst(K.wallFridge, gFurn, 16.85f, 0f, zf, 180f);
             Inst(K.wallFridge, gFurn, 18.45f, 0f, zf, 180f);
@@ -1002,19 +1019,19 @@ namespace Aula0.EditorTools
             Counter("Mueble_Cafe", 19.5f, 19.4f, 21.6f, 20.9f);
             var cafe = Inst(K.coffee, gFurn, 20.55f, 0.95f, 20.15f, 180f);
             cafe.name = "Cafetera";
-            MakeAppliance(cafe, "Apagar cafetera", 18f, lib.electricNoise, 0.3f);
+            MakeAppliance(cafe, "Apagar cafetera", 5f, lib.electricNoise, 0.3f);
 
             // Cocina (detrás del brazo de la barra): estufa y tarja contra el muro este, fregadero doble junto al brazo,
             // refrigerador y mesa de trabajo contra el muro sur de la cocina.
             float xe = PW - WallT * 0.5f;
             var stove = Inst(K.stove, gFurn, xe - 0.45f, 0f, 16.9f, 270f);   // libre el vano de la puerta del fondo (z 18.4-19.6)
             stove.name = "Estufa";
-            MakeAppliance(stove, "Apagar estufa", 22f, lib.fanHum, 0.45f);
+            MakeAppliance(stove, "Apagar estufa", 8f, lib.fanHum, 0.45f);
             Inst(K.sinkCounter, gFurn, xe - 0.35f, 0f, 14.3f, 270f).name = "Tarja_Este";
             Inst(K.sinkCounter, gFurn, BarX1 + 0.35f, 0f, 16.0f, 90f).name = "Fregadero_Doble";
             var kf = Inst(K.wallFridge, gFurn, 24.2f, 0f, KitchenZ0 + WallT * 0.5f + 0.53f, 0f);
             kf.name = "Refrigerador_Cocina";
-            MakeAppliance(kf, "Apagar refrigerador", 20f, lib.fanHum, 0.35f);
+            MakeAppliance(kf, "Apagar refrigerador", 6f, lib.fanHum, 0.35f);
             Counter("Mesa_Trabajo", 20.6f, KitchenZ0 + 0.15f, 23.2f, KitchenZ0 + 0.85f);
             Counter("Mueble_Cocina_Oeste", BarX1, 12.9f, BarX1 + 0.7f, 14.5f);
             // Alacena de la cocina (escondite), junto al muro sur de la cocina.
@@ -1033,7 +1050,7 @@ namespace Aula0.EditorTools
         {
             var dw = Inst(K.dishwasher, gFurn, 28.6f, 0f, PD - WallT * 0.5f - 0.43f, 180f);
             dw.name = "Lavavajillas_Industrial";
-            MakeAppliance(dw, "Apagar lavavajillas", 22f, lib.electricNoise, 0.45f);
+            MakeAppliance(dw, "Apagar lavavajillas", 6f, lib.electricNoise, 0.45f);
             Inst(K.shelf, gFurn, BackX1 - WallT * 0.5f - 0.27f, 0f, 16.0f, 270f);
             Inst(K.shelf, gFurn, 27.2f, 0f, BackZ0 + WallT * 0.5f + 0.27f, 0f);
             Locker(BackX1 - WallT * 0.5f - 0.43f, 19.6f, 270f);
@@ -1091,7 +1108,7 @@ namespace Aula0.EditorTools
                     chairCount++;
                 }
                 // Un ticket puede aparecer sobre cualquier mesa.
-                TicketPoint("Mesa_" + idx, pos + rot * new Vector3((float)(rng.NextDouble() - 0.5) * 3f, 0.83f, 0f), yaw + (float)(rng.NextDouble() * 60.0));
+                TicketPoint("Mesa_" + idx, pos + rot * new Vector3((float)(rng.NextDouble() - 0.5) * 3f, 0.855f, 0f), yaw + (float)(rng.NextDouble() * 60.0));
                 // Bajo cualquier mesa se puede esconder uno (el comedor es abierto: hacen falta muchos escondites).
                 {
                     var exit = pos + rot * new Vector3(0f, 0f, 1.65f);
@@ -1419,11 +1436,15 @@ namespace Aula0.EditorTools
             EdUtil.Set(lnm, "boundsCenter", center);
             EdUtil.Set(lnm, "boundsSize", size);
 
-            // Plan §3.4: 1 hostil + 1 inofensivo. El hostil cuida la cocina y el pasillo de servicio, donde están los
-            // equipos ruidosos que le sirven de señuelo; el comedor queda transitable para poder recoger los tickets.
-            var routeB = MakeRoute("Route_Cocina", OutAndBack(
-                Pt(22.5f, 14.5f), Pt(22.5f, 18.6f), Pt(19.0f, 18.9f), Pt(14.0f, 18.9f), Pt(10.2f, 18.9f), Pt(19.0f, 18.9f), Pt(24.0f, BackDoorZ), Pt(26.8f, BackDoorZ),
-                Pt(28.0f, 16.6f), Pt(28.2f, 20.6f)));
+            // Plan §3.4: 1 hostil + 1 inofensivo. El hostil recorre la cocina, el pasillo tras la barra y TODO el comedor
+            // (pasillos entre mesas, junto a la barra y al costado este), así que sale a buscar al jugador donde están los
+            // tickets. Los puntos del comedor van en pasillos libres (≥ 1.3 m de las mesas) y se validan sobre el piso.
+            var routeB = MakeRoute("Route_Patrulla", OutAndBack(
+                Pt(22.5f, 14.5f), Pt(22.5f, 18.6f), Pt(19.0f, 18.9f), Pt(14.0f, 18.9f), Pt(10.2f, 18.9f),   // cocina y pasillo tras la barra
+                Pt(9.6f, 15.2f), Pt(13.2f, 15.2f),                                                          // sale al comedor, junto a la barra
+                Pt(14.4f, 8.2f), Pt(21.2f, 8.8f), Pt(14.4f, 3.4f),                                          // pasillo este-central, costado este y fondo sur
+                Pt(9.7f, 4.5f), Pt(9.7f, 9.8f),                                                             // pasillo central
+                Pt(5.0f, 8.0f), Pt(5.0f, 15.6f)));                                                          // costado oeste, hacia el acceso
             // Inofensivo: «viene por café»; da vueltas por el noroeste del comedor, despacio.
             var routeD = MakeRoute("Route_Inofensivo", OutAndBack(
                 Pt(4.8f, 21.2f), Pt(9.0f, 19.8f), Pt(9.6f, 15.2f), Pt(9.6f, 8.0f), Pt(5.0f, 8.0f), Pt(5.0f, 15.6f)));
@@ -1476,6 +1497,63 @@ namespace Aula0.EditorTools
         /// <summary>Punto del piso delante de un objeto (para comprobar que se puede llegar a él).</summary>
         static Vector3 Front(Transform t, float dist) => new Vector3(t.position.x, 0f, t.position.z) + t.rotation * Vector3.forward * dist;
 
+        /// <summary>
+        /// Descarta los puntos de ticket donde la hoja quedaría tapada: con un collider encima (enterrada en un mueble) o
+        /// visible desde menos de 4 puntos del piso a altura de ojos (detrás de la barra, de un refrigerador, de un casillero...).
+        /// Se mira a 7 cm sobre la hoja para no confundirla con los colliders simplificados de mesas y barras. Requiere el
+        /// NavMesh cargado (lo llama <see cref="ValidateNavMesh"/>).
+        /// </summary>
+        static void ValidateTicketVisibility()
+        {
+            int ok = 0;
+            var drop = new List<Transform>();
+            foreach (Transform sp in gSpawn)
+            {
+                // Se apoya la hoja en la superficie real: las piezas tienen el pivote en la base, así que una altura mal
+                // calculada deja el ticket enterrado (era el caso de las mesas: 0.83 m con la tapa a 0.85 m) y solo asoma el
+                // collider de recogida: sale «Recoger ticket» pero la hoja no se ve.
+                if (Physics.Raycast(sp.position + Vector3.up * 0.4f, Vector3.down, out RaycastHit floorHit, 0.8f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    // Solo se SUBE, nunca se baja: en barras y mostradores el collider (0.90 m) es más bajo que la cubierta visible
+                    // (0.95 m, sin collider), así que bajar el punto al collider enterraría el ticket.
+                    float y = floorHit.point.y + 0.004f;
+                    if (y > sp.position.y + 0.002f)
+                    {
+                        Report.Add($"  Punto de ticket «{sp.name}» subido hasta «{floorHit.collider.name}»: altura {sp.position.y:0.000} → {y:0.000}.");
+                        sp.position = new Vector3(sp.position.x, y, sp.position.z);
+                    }
+                }
+                var n = sp.rotation * Vector3.up;
+                var target = sp.position + n * 0.07f;
+                var blockers = Physics.OverlapBox(target, new Vector3(0.12f, 0.012f, 0.16f), sp.rotation, ~0, QueryTriggerInteraction.Ignore);
+                if (blockers.Length > 0)
+                {
+                    drop.Add(sp);
+                    Report.Add($"  Punto de ticket «{sp.name}» descartado: queda dentro de «{blockers[0].name}».");
+                    continue;
+                }
+                int views = 0;
+                foreach (float r in new[] { 1.0f, 1.7f, 2.5f, 3.5f })
+                    for (int k = 0; k < 12; k++)
+                    {
+                        float ang = k * 30f * Mathf.Deg2Rad;
+                        var probe = new Vector3(sp.position.x, 0f, sp.position.z) + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
+                        if (!NavMesh.SamplePosition(probe, out NavMeshHit h, 0.4f, NavMesh.AllAreas) || h.position.y > 0.2f) continue;
+                        var eye = h.position + Vector3.up * 1.6f;
+                        if (Vector3.Dot(n, (eye - target).normalized) < 0.25f) continue;
+                        if (!Physics.Linecast(eye, target, ~0, QueryTriggerInteraction.Ignore)) views++;
+                    }
+                if (views < 4)
+                {
+                    drop.Add(sp);
+                    Report.Add($"  Punto de ticket «{sp.name}» descartado: solo se ve desde {views} puntos del piso.");
+                }
+                else ok++;
+            }
+            foreach (var sp in drop) UnityEngine.Object.DestroyImmediate(sp.gameObject);
+            Report.Add($"Puntos de ticket visibles: {ok}; descartados: {drop.Count}." + (ok < 10 ? " AVISO: quedan menos de 10 puntos." : ""));
+        }
+
         static void ValidateNavMesh(NavMeshData data, PatrolRoute[] routes)
         {
             var inst = NavMesh.AddNavMeshData(data);
@@ -1507,6 +1585,7 @@ namespace Aula0.EditorTools
                     if (!near) { bad++; Report.Add($"  ERROR: el punto de ticket ({p.x:0.0}, {p.z:0.0}) queda fuera de alcance."); }
                 }
                 Report.Add($"Puntos de ticket: {TicketPoints.Count}; {bad} fuera de alcance.");
+                ValidateTicketVisibility();
 
                 Report.Add(PathOk(new Vector3(28f, 0f, 17f), PlayerSpawn + new Vector3(0.6f, 0f, 0f))
                     ? "La salida es alcanzable desde la cocina del fondo." : "ERROR: la salida no es alcanzable desde la cocina del fondo.");
@@ -1515,6 +1594,28 @@ namespace Aula0.EditorTools
                     int off = 0;
                     for (int i = 0; i < route.Count; i++) if (!PathOk(route.GetPoint(0), route.GetPoint(i))) off++;
                     Report.Add($"Ruta {route.name}: {route.Count} puntos, {off} fuera de la red.");
+
+                    // Cada punto debe quedar sobre el piso (no en el islote de red de una mesa) y a un paso de la red.
+                    int notFloor = 0, dining = 0;
+                    float longest = 0f;
+                    for (int i = 0; i < route.Count; i++)
+                    {
+                        var p = route.GetPoint(i);
+                        bool onFloor = NavMesh.SamplePosition(p, out NavMeshHit hp, 0.6f, NavMesh.AllAreas) && hp.position.y < 0.3f;
+                        if (!onFloor) { notFloor++; Report.Add($"  ERROR: el punto {i} de {route.name} ({p.x:0.0}, {p.z:0.0}) no está sobre el piso."); }
+                        if (p.z < BarZ0 && !(p.x > LegX0 && p.z > KitchenZ0)) dining++;   // comedor: al sur de la barra y fuera de la cocina
+                        if (i > 0 && NavMesh.SamplePosition(route.GetPoint(i - 1), out NavMeshHit ha, 1.5f, NavMesh.AllAreas) && NavMesh.SamplePosition(p, out NavMeshHit hb, 1.5f, NavMesh.AllAreas))
+                        {
+                            var path = new NavMeshPath();
+                            if (NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete)
+                            {
+                                float len = 0f;
+                                for (int c = 1; c < path.corners.Length; c++) len += Vector3.Distance(path.corners[c - 1], path.corners[c]);
+                                longest = Mathf.Max(longest, len);
+                            }
+                        }
+                    }
+                    Report.Add($"  {route.name}: {notFloor} puntos fuera del piso; {dining} de {route.Count} puntos en el comedor; tramo más largo {longest:0.0} m.");
                 }
             }
             finally { inst.Remove(); }
