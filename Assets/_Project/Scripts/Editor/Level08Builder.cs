@@ -1319,7 +1319,14 @@ namespace Aula0.EditorTools
                 Inst(K.officeChair, gFurn, p.x, 0f, p.y, p.x < 7f ? 90f : (p.x > 7f ? 270f : (p.y < midZ ? 0f : 180f)));
             SigPoint("Sala de juntas", new Vector3(4.5f, 0.006f, midZ - 0.5f), Quaternion.Euler(0f, 20f, 0f));
             var board = Inst(K.whiteboard, gFurn, 3f, 0f, NorthMaxZ - 0.2f, 180f);
-            KitBuilder.Text(board.transform, "¿QUIÉN FALTA?", 0.18f, new Color(0.04f, 0.07f, 0.22f), new Vector3(0f, 1.58f, 0.045f));
+            KitBuilder.Text(board.transform, "¿QUIÉN FALTA?", 0.11f, new Color(0.04f, 0.07f, 0.22f), new Vector3(0f, 1.82f, 0.045f));
+            // Pizarrón dinámico: muestra la pista del objetivo actual (DynamicHintBoard la reescribe en runtime
+            // desde MissionManager.CurrentObjective). Así el jugador no depende solo del tracker del HUD.
+            var hintTm = KitBuilder.Text(board.transform, "...", 0.06f, new Color(0.08f, 0.10f, 0.14f), new Vector3(0f, 1.18f, 0.045f));
+            hintTm.name = "HintText";
+            var hintBoard = board.AddComponent<DynamicHintBoard>();
+            EdUtil.Set(hintBoard, "target", hintTm);
+            EdUtil.Set(hintBoard, "completedText", "PUERTA REAL ABIERTA\n→ al sur, tras la pared de cumpleaños");
 
             // CDS Food (X=14..28, Z=26..34): 4 mesas, barra, garrafón, mini refri.
             for (int i = 0; i < 4; i++)
