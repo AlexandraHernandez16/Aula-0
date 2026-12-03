@@ -69,6 +69,8 @@ namespace Aula0.EditorTools
             public float loseSight;
             public bool bossChase;                // el límite de persecución es 3.8 (solo el jefe)
             public int teachers;                  // total (hostiles + inofensivos + jefe), §3.4
+            public int maxTeachers = 3;           // excepción acordada: N7 (guardia de las firmas, 2026-12-03)
+            public bool fewerTeachersOk;          // excepción acordada: N8 tiene menos que el N7 (2026-12-03)
             public string enemyAsset;             // asset del enemigo más fuerte
             public float[] expected;              // §3.3: Fácil, Medio, Difícil
         }
@@ -80,8 +82,10 @@ namespace Aula0.EditorTools
             new LevelRow { level = 4, name = "Cafetería",        hostiles = 1, boss = 0, actions = 5,   space = 2, view = 12, alert = 1.00f, chase = 3.2f, loseSight = 3.5f, teachers = 2, enemyAsset = "Enemy_ProfesorHostil_Nivel4",     expected = new[] { 8.1f, 13.0f, 16.5f } },
             new LevelRow { level = 5, name = "CECADEC",          hostiles = 1, boss = 0, actions = 5.5f, space = 4, view = 12, alert = 1.00f, chase = 3.3f, loseSight = 3.5f, teachers = 2, enemyAsset = "Enemy_ProfesorHostil_Nivel5",     expected = new[] { 11.1f, 16.0f, 19.5f } },
             new LevelRow { level = 6, name = "Rectoría",         hostiles = 1, boss = 0, actions = 4,   space = 5, view = 14, alert = 1.10f, chase = 3.5f, loseSight = 3.5f, teachers = 3, enemyAsset = "Enemy_ProfesorHostil_Nivel6",     expected = new[] { 13.0f, 18.5f, 22.4f } },
-            new LevelRow { level = 7, name = "Estacionamiento",  hostiles = 1, boss = 0, actions = 5,   space = 6, view = 15, alert = 1.10f, chase = 3.5f, loseSight = 3.0f, teachers = 3, enemyAsset = "Enemy_GuardiaCorrupto_Nivel7", expected = new[] { 15.3f, 21.0f, 25.1f } },
-            new LevelRow { level = 8, name = "CDS",              hostiles = 1, boss = 1, actions = 7,   space = 5, view = 16, alert = 1.40f, chase = 3.8f, loseSight = 3.0f, teachers = 3, enemyAsset = "Enemy_ProfesorPrincipal_Nivel8", bossChase = true, expected = new[] { 24.4f, 31.0f, 35.8f } },
+            // N7 (decisiones 2026-12-03): 4 firmas + 3 autos + salida = 8 acciones (antes 5) y un segundo hostil, el guardia
+            // de las firmas (antes 1 hostil + 2 inofensivos; ahora 2 + 2 = 4 profesores, excepción al máximo de 3).
+            new LevelRow { level = 7, name = "Estacionamiento",  hostiles = 2, boss = 0, actions = 8,   space = 6, view = 15, alert = 1.10f, chase = 3.5f, loseSight = 3.0f, teachers = 4, maxTeachers = 4, enemyAsset = "Enemy_GuardiaCorrupto_Nivel7", expected = new[] { 20.3f, 26.0f, 30.1f } },
+            new LevelRow { level = 8, name = "CDS",              hostiles = 1, boss = 1, actions = 7,   space = 5, view = 16, alert = 1.40f, chase = 3.8f, loseSight = 3.0f, teachers = 3, fewerTeachersOk = true, enemyAsset = "Enemy_ProfesorPrincipal_Nivel8", bossChase = true, expected = new[] { 24.4f, 31.0f, 35.8f } },
         };
 
         // El hostil normal del CDS (el jefe es el «enemigo más fuerte» del ID, §3.4).
@@ -160,10 +164,10 @@ namespace Aula0.EditorTools
             }
             for (int i = 1; i < Rows.Length; i++)
             {
-                if (Rows[i].teachers < Rows[i - 1].teachers) Fail($"{Rows[i].name} tiene menos profesores ({Rows[i].teachers}) que {Rows[i - 1].name}.");
-                if (Rows[i].teachers > 3) Fail($"{Rows[i].name} supera el máximo de 3 profesores.");
+                if (Rows[i].teachers < Rows[i - 1].teachers && !Rows[i].fewerTeachersOk) Fail($"{Rows[i].name} tiene menos profesores ({Rows[i].teachers}) que {Rows[i - 1].name}.");
+                if (Rows[i].teachers > Rows[i].maxTeachers) Fail($"{Rows[i].name} supera el máximo de {Rows[i].maxTeachers} profesores.");
             }
-            Ok("Visión efectiva entre 6 y 20 m, persecución dentro de los límites y profesores 1, 2, 2, 2, 3, 3, 3 (no bajan, máximo 3).");
+            Ok("Visión efectiva entre 6 y 20 m, persecución dentro de los límites y profesores 1, 2, 2, 2, 3, 4, 3 (no bajan, máximo 3; excepciones acordadas: el N7 tiene 4 y el N8 vuelve a 3).");
 
             // 3) El perfil del código debe ser el de la tabla §3.5.
             Line("");

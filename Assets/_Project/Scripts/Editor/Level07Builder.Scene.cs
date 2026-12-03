@@ -45,7 +45,9 @@ namespace Aula0.EditorTools
         static string RandomKind()
         {
             double r = rng.NextDouble();
-            return r < 0.32 ? "Sedan" : r < 0.5 ? "Hatch" : r < 0.66 ? "SUV" : r < 0.75 ? "Van" : r < 0.84 ? "SedanGT" : r < 0.93 ? "Crossover" : "HatchSport";
+            // Los modelos con identidad (sedán GT, crossover, hatch deportivo) no salen en las piezas: son el objetivo
+            // de los autos únicos (CarHunt) y sus copias normales son muy raras.
+            return r < 0.42 ? "Sedan" : r < 0.66 ? "Hatch" : r < 0.87 ? "SUV" : "Van";
         }
 
         static Transform Group(string name, Transform parent = null)
@@ -122,13 +124,13 @@ namespace Aula0.EditorTools
         {
             var go = Clone(Cars[kind].prefab, parent, pos, Quaternion.Euler(0f, yaw, 0f));
             var body = go.transform.Find("Body").GetComponent<MeshRenderer>();
-            // Los modelos con identidad casi siempre llevan su color característico.
-            string sig = Cars[kind].signaturePaint;
-            var mats = CarMaterials(paint ?? (sig != null && rng.NextDouble() < 0.8 ? sig : RandomPaint()));
+            // El color característico de los modelos con identidad es solo de los autos del reto (se pide explícito).
+            var mats = CarMaterials(paint ?? RandomPaint());
             if (tails) mats[SubTail] = M("M_L07_TailOn");
             body.sharedMaterials = mats;
             if (tails) EdUtil.Set(go.GetComponent<CarLights>(), "taillightsOnAtStart", true);
-            if (!anchor) go.transform.Find("Anchor_Cofre").gameObject.SetActive(false);
+            var hood = go.transform.Find("Anchor_Cofre"); // la van no tiene
+            if (!anchor && hood != null) hood.gameObject.SetActive(false);
             return go;
         }
 
@@ -916,9 +918,9 @@ namespace Aula0.EditorTools
             var exitDoor = exitTrigger.AddComponent<LevelExitDoor>();
             EdUtil.Set(exitDoor, "prompt", "Salir del estacionamiento");
             EdUtil.Set(exitDoor, "completesObjectiveId", "exit_parking");
-            EdUtil.Set(exitDoor, "requiredObjectiveId", "collect_signatures_est");
+            EdUtil.Set(exitDoor, "requiredObjectiveId", "find_cars"); // va después de las firmas: implica las dos tareas
             EdUtil.Set(exitDoor, "lockedPrompt", "Pluma de salida");
-            EdUtil.Set(exitDoor, "lockedToast", "Todavía te faltan firmas.");
+            EdUtil.Set(exitDoor, "lockedToast", "Todavía te faltan firmas o autos.");
             var marker = new GameObject("ExitPoint");
             marker.transform.SetParent(t, false);
             marker.transform.position = new Vector3(0f, 0f, 13.5f);
@@ -976,8 +978,10 @@ namespace Aula0.EditorTools
             kit.chunkSize = ChunkSize;
             var kinds = new List<ParkingKit.CarKind>();
             // El sedán va primero (ParkingWorld usa el tipo 0 para el sedán con la puerta abierta). Los tres últimos son los
-            // modelos con identidad y color característico (~28 % de los autos entre los tres).
-            foreach (var (name, weight) in new[] { ("Sedan", 0.32f), ("Hatch", 0.18f), ("SUV", 0.16f), ("Van", 0.09f), ("SedanGT", 0.09f), ("Crossover", 0.1f), ("HatchSport", 0.09f) })
+            // modelos con identidad: un ejemplar único de cada uno, con su color, es el objetivo de los autos (CarHunt); las copias
+            // normales salen muy rara vez (~1 % cada modelo) y siempre con un color común, para no confundir.
+            // Las SUV (todas son escondite) son ~28 % de los autos, para que siempre haya una cerca.
+            foreach (var (name, weight) in new[] { ("Sedan", 0.37f), ("Hatch", 0.21f), ("SUV", 0.28f), ("Van", 0.11f),("SedanGT", 0.011f), ("Crossover", 0.011f), ("HatchSport", 0.011f) })
             {
                 var k = Cars[name];
                 var boxes = k.prefab.GetComponents<BoxCollider>();
@@ -1120,7 +1124,7 @@ namespace Aula0.EditorTools
             }
         }
 
-        // ---------- Guardias: 1 hostil y 2 inofensivos con rutas que acompañan al jugador ----------
+        // ---------- Guardias: 1 hostil y 2 inofensivos con rutas que acompañan al jugador, y 1 hostil que ronda la firma ----------
         static PatrolRoute MakeRoute(string name, int points, Vector2 radius, float recenter, float offset)
         {
             var go = new GameObject(name);
@@ -1140,8 +1144,10 @@ namespace Aula0.EditorTools
             return route;
         }
 
-        static PatrolRoute routeHostile, routeHarmlessA, routeHarmlessB;
+        static PatrolRoute routeHostile, routeWatcher, routeHarmlessA, routeHarmlessB;
         static readonly Vector3 HostileStart = new Vector3(-30f, 0f, 0f);
+        /// <summary>Solo hasta que aparezca la primera firma: entonces reaparece junto a ella.</summary>
+        static readonly Vector3 WatcherStart = new Vector3(30f, 0f, 0f);
         static readonly Vector3 HarmlessStartA = new Vector3(30f, 0f, -17f);
         static readonly Vector3 HarmlessStartB = new Vector3(-8f, 0f, 51f);
 
@@ -1158,6 +1164,19 @@ namespace Aula0.EditorTools
             EdUtil.Set(ai, "definition", enemy7);
             EdUtil.Set(ai, "route", routeHostile);
 
+            // Guardia de las firmas (decisión 2026-12-03): mismo prefab y mismos valores que el hostil; su ruta rodea la
+            // firma activa (anillo de 8-22 m) y su correa lo ancla a ella (SignatureWatcher).
+            routeWatcher = MakeRoute("Route_Guardia_Firmas", 6, new Vector2(8f, 22f), 24f, 120f);
+            var watcher = (GameObject)PrefabUtility.InstantiatePrefab(guardHostile, gEnemies);
+            watcher.name = "Guardia_Firmas";
+            watcher.transform.position = WatcherStart;
+            var wai = watcher.GetComponent<TeacherAI>();
+            EdUtil.Set(wai, "definition", enemy7);
+            EdUtil.Set(wai, "route", routeWatcher);
+            var sw = watcher.AddComponent<SignatureWatcher>();
+            EdUtil.Set(sw, "spawner", signatureSpawner);
+            EdUtil.Set(sw, "route", routeWatcher.GetComponent<DynamicPatrolRoute>());
+
             foreach (var (name, pos, route) in new[] { ("Guardia_Inofensivo_1", HarmlessStartA, routeHarmlessA), ("Guardia_Inofensivo_2", HarmlessStartB, routeHarmlessB) })
             {
                 var g = (GameObject)PrefabUtility.InstantiatePrefab(guardHarmless, gEnemies);
@@ -1165,7 +1184,7 @@ namespace Aula0.EditorTools
                 g.transform.position = pos;
                 EdUtil.Set(g.GetComponent<HarmlessTeacherAI>(), "route", route);
             }
-            Report.Add("Guardias: 1 hostil (TeacherAI + GuardScreamer + GuardRadioSweep + GuardLeash) y 2 inofensivos; sus rutas (DynamicPatrolRoute) se recolocan alrededor del jugador.");
+            Report.Add("Guardias: 1 hostil (TeacherAI + GuardScreamer + GuardRadioSweep + GuardLeash) y 2 inofensivos, con rutas (DynamicPatrolRoute) que se recolocan alrededor del jugador, y 1 hostil de las firmas (SignatureWatcher) que ronda la firma activa.");
         }
     }
 }

@@ -73,9 +73,9 @@ Para cada nivel se usan la visión, alerta y persecución del **enemigo más fue
 | 4 Cafetería | 8.1 | 13.0 | 16.5 |
 | 5 CECADEC | 11.1 | 16.0 | 19.5 |
 | 6 Rectoría | 13.0 | 18.5 | 22.4 |
-| 7 Estacionamiento | 15.3 | 21.0 | 25.1 |
+| 7 Estacionamiento | 20.3 | 26.0 | 30.1 |
 | 8 CDS | 24.4 | 31.0 | 35.8 |
-| **Margen mínimo entre niveles** | 1.9 | 2.5 | 2.6 |
+| **Margen mínimo entre niveles** | 1.9 | 2.5 | 2.9 |
 
 Se cumple: **Docencia 4 es más difícil que Docencia 1 y más fácil que la Cafetería**, y así hasta el CDS, que es el más difícil en las tres dificultades. El salto del Nivel 7 al 8 es grande a propósito (jefe final).
 
@@ -91,10 +91,10 @@ Se cumple: **Docencia 4 es más difícil que Docencia 1 y más fácil que la Caf
 | 4 | 1 | 1 | **2** | 4 |
 | 5 | 1 | 1 | **2** | 2 |
 | 6 | 1 | 2 | **3** | 1 |
-| 7 | 1 guardia | 2 guardias | **3** | 3 |
+| 7 | 2 guardias (uno ronda la firma activa, 2026-12-03) | 2 guardias | **4** (excepción, PRD §10 #30) | 4 |
 | 8 | 1 + Profesor Principal | 1 | **3** | 1 |
 
-En el CDS el jefe cuenta como profesor: hostil + inofensivo + jefe = 3. La decisión de 1 hostil en Rectoría (2026-12-01) se mantiene.
+En el CDS el jefe cuenta como profesor: hostil + inofensivo + jefe = 3. **Excepción (2026-12-03):** el Nivel 7 tiene 4 (se añadió el guardia de las firmas), así que el CDS tiene uno menos que el anterior; el verificador lo admite de forma explícita. La decisión de 1 hostil en Rectoría (2026-12-01) se mantiene.
 
 Parámetros de IA del enemigo más fuerte de cada nivel (Medio). **Cada fase copia estos números en su propio nivel:**
 
@@ -130,7 +130,7 @@ Ejemplo con el Nivel 3 (visión 11 m): **Fácil 7.2 m · Medio 11 m · Difícil 
 
 ## 4. Contrato de misión y regla de piezas
 
-Todos los niveles del 2 al 7 tienen **una tarea principal** (un objetivo) **y una salida explícita**. El Nivel 8 es la única excepción: **dos tareas y la salida**. Los pasos internos son parte de la tarea, no objetivos nuevos.
+Todos los niveles del 2 al 7 tienen **una tarea principal** (un objetivo) **y una salida explícita**. Excepciones: el Nivel 8 (**dos tareas y la salida**) y, desde el 2026-12-03, el Nivel 7 (**4 firmas y 3 autos únicos, y la salida**; PRD §10 #29). Los pasos internos son parte de la tarea, no objetivos nuevos.
 
 **Regla de piezas.** «Piezas» son los objetos que el jugador recoge, apaga o pasos que cumple en la tarea principal: **2, 3, 3, 3, 3, 4, 5** (niveles 2 a 8). Nunca bajan de un nivel al siguiente y el CDS tiene el máximo. Son iguales en las tres dificultades. Hoy son 2, 12, 4, 4, 1, 4 y 5.
 
@@ -142,7 +142,7 @@ Todos los niveles del 2 al 7 tienen **una tarea principal** (un objetivo) **y un
 | 4 | `pay_bill` («Paga tu cuenta»: tickets, luego pagar) | 3 | `return_library` | Antes 5 equipos + 4 tickets + pagar. **Se elimina el objetivo de apagar equipos** |
 | 5 | `shutdown_terminals` (terminales) | 3 | `return_library` | Antes 4 |
 | 6 | `stamp_expediente` (pasos: consultar el registro, recoger el expediente 06-R, sellarlo) | 3 | `return_library` (nuevo objetivo) | Antes 3 objetivos y sin salida explícita |
-| 7 | `collect_signatures_est` (firmas) | 4 | `exit_parking` | Ninguno |
+| 7 | `collect_signatures_est` (firmas) + `find_cars` (3 autos únicos) | 4 + 3 | `exit_parking` | **2026-12-03:** los autos pasan de reto opcional a objetivo |
 | 8 | `collect_signatures_cds` (firmas) + `read_reminder` (panel) | 5 | `reach_exit` | Ninguno |
 
 Reglas de aplicación:
@@ -159,7 +159,7 @@ Reglas de aplicación:
 | 4 | 5 | 3 tickets + pagar + salida |
 | 5 | 5.5 | 3 terminales × 1.5 + salida |
 | 6 | 4 | leer registro, recoger, sellar + salida |
-| 7 | 5 | 4 firmas + salida |
+| 7 | 8 | 4 firmas + 3 autos + salida |
 | 8 | 7 | 5 firmas + panel + salida |
 
 Espacio: N2 = 0, N3 = 2, N4 = 2, N5 = 4, N6 = 5, N7 = 6, N8 = 5. El CDS tiene el Espacio más bajo que N7 porque es un solo edificio; su dificultad viene del jefe.
@@ -290,7 +290,7 @@ Todo son **archivos nuevos** que se enganchan solos (`TeacherAddonBootstrap`: al
 
 1. **Cámara (`HostileCameraReveal`):** con `HandCamera` encendida, el hostil muestra un brillo rojo pulsante y un halo con parpadeo estilo VHS visible a través de paredes (shader `Aula0/CameraAura`, que ya forma parte de la build porque lo usan los objetos que brillan con la cámara); el inofensivo no cambia. Alcance 25 / 15 / 8 m según `SaveSystem.CurrentDifficulty` (los tres valores viven en el propio componente). Aplica al guardia del N7 y al jefe. **Sin icono, marcador ni cambio en el HUD.**
 2. **Susto (`CaptureScreamer`):** al ser atrapado por un hostil, durante ~1.9 s su cara embiste la cámara con estrobo rojo, estática y un grito sintético, y después aparece la pantalla de captura (misma secuencia que `GuardScreamer`). Se añade a todo hostil que no tenga ya `GuardScreamer`; los inofensivos nunca lo tienen. Si el objeto se llama `ProfesorPrincipal`, usa la variante grande con grito grave. La cara de primer plano replica el aspecto del profesor hostil (§6.2): piel gris verdosa, lentes, ojos blancos brillantes y sonrisa con dientes. Solo ocurre **al ser atrapado**, igual en las tres dificultades; no cambia el reinicio ni el checkpoint.
-3. **Opción «Reducir parpadeos»** en Opciones (`OptionsPage`, guardada con `GameSettings`): el estrobo (hoy unos 13 destellos por segundo) se sustituye por un tinte rojo fijo. Aplica solo al nuevo `CaptureScreamer`; `GuardScreamer` no se modifica.
+3. ~~**Opción «Reducir parpadeos»** en Opciones~~ (**quitada de Opciones el 2026-12-03**; `GameSettings.ReduceFlashing` sigue en el código, solo en memoria y apagado): el estrobo (hoy unos 13 destellos por segundo) se sustituye por un tinte rojo fijo. Aplica solo al nuevo `CaptureScreamer`; `GuardScreamer` no se modifica.
 4. **`CaptureAddonsPlayTest`** nuevo: carga la escena del Nivel 2 y comprueba que el hostil se revela con la cámara y el inofensivo no, que ser atrapado dispara el susto (`PlayCount` +1, capa retirada después) y que el reinicio funciona.
 
 **Hecho cuando:** `CaptureAddonsPlayTest` pasa y a mano se ve la diferencia hostil/inofensivo con la cámara y el susto al ser atrapado en el Nivel 2.

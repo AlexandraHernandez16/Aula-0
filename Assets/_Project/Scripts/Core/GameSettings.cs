@@ -3,27 +3,34 @@ using UnityEngine;
 
 namespace Aula0.Core
 {
-    /// <summary>Opciones del jugador persistidas en PlayerPrefs (sensibilidad, brillo, calidad, volúmenes).</summary>
+    /// <summary>Opciones del jugador persistidas en PlayerPrefs (sensibilidad, brillo, volúmenes, objetivo en pantalla).</summary>
     public static class GameSettings
     {
         const string KeySens = "a0_sensitivity";
         const string KeyBright = "a0_brightness";
-        const string KeyQuality = "a0_quality";
+        const string KeyQuality = "a0_quality";              // obsoleta: solo para borrarla
         const string KeySfx = "a0_sfx";
         const string KeyAmbient = "a0_ambient";
         const string KeyMusic = "a0_music";
-        const string KeyReduceFlashing = "a0_reduce_flashing";
+        const string KeyShowObjective = "a0_show_objective";
+        const string KeyReduceFlashing = "a0_reduce_flashing"; // obsoleta: solo para borrarla
 
         public static event Action Changed;
 
+        static bool reduceFlashing;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { reduceFlashing = false; }
+
         /// <summary>
-        /// Accesibilidad: sustituye el estrobo del susto de captura (<c>CaptureScreamer</c>, unos 13 destellos por segundo)
-        /// por un tinte rojo fijo. No afecta al susto del guardia del Nivel 7 (<c>GuardScreamer</c>).
+        /// Sustituye el estrobo del susto de captura (<c>CaptureScreamer</c>, unos 13 destellos por segundo) por un
+        /// tinte rojo fijo. Ya no está en Opciones (decisión 2026-12-03): siempre empieza apagado y no se guarda;
+        /// solo lo activa la prueba automática de captura.
         /// </summary>
         public static bool ReduceFlashing
         {
-            get => PlayerPrefs.GetInt(KeyReduceFlashing, 0) != 0;
-            set { PlayerPrefs.SetInt(KeyReduceFlashing, value ? 1 : 0); Changed?.Invoke(); }
+            get => reduceFlashing;
+            set { reduceFlashing = value; Changed?.Invoke(); }
         }
 
         public static float MouseSensitivity
@@ -58,24 +65,24 @@ namespace Aula0.Core
             set { PlayerPrefs.SetFloat(KeyMusic, Mathf.Clamp01(value)); Changed?.Invoke(); }
         }
 
-        public static int QualityLevel
+        /// <summary>
+        /// Si el objetivo actual se ve siempre en el HUD (arriba a la izquierda). Por defecto no (decisión 2026-12-03,
+        /// por misterio y ambientación): el objetivo se consulta en el menú de pausa.
+        /// </summary>
+        public static bool ShowObjectiveHud
         {
-            get => PlayerPrefs.GetInt(KeyQuality, QualitySettings.GetQualityLevel());
-            set
-            {
-                int level = Mathf.Clamp(value, 0, QualitySettings.names.Length - 1);
-                PlayerPrefs.SetInt(KeyQuality, level);
-                QualitySettings.SetQualityLevel(level, true);
-                Changed?.Invoke();
-            }
+            get => PlayerPrefs.GetInt(KeyShowObjective, 0) != 0;
+            set { PlayerPrefs.SetInt(KeyShowObjective, value ? 1 : 0); Changed?.Invoke(); }
         }
 
-        public static string QualityName => QualitySettings.names[Mathf.Clamp(QualityLevel, 0, QualitySettings.names.Length - 1)];
-
+        /// <summary>
+        /// La calidad gráfica ya no se elige en Opciones (decisión 2026-12-03): se usa la del proyecto. Borra las
+        /// preferencias de versiones anteriores (calidad y «Reducir parpadeos») para que no queden fijas sin forma de cambiarlas.
+        /// </summary>
         public static void ApplyAtStartup()
         {
-            if (PlayerPrefs.HasKey(KeyQuality))
-                QualitySettings.SetQualityLevel(Mathf.Clamp(PlayerPrefs.GetInt(KeyQuality), 0, QualitySettings.names.Length - 1), true);
+            if (PlayerPrefs.HasKey(KeyQuality)) PlayerPrefs.DeleteKey(KeyQuality);
+            if (PlayerPrefs.HasKey(KeyReduceFlashing)) PlayerPrefs.DeleteKey(KeyReduceFlashing);
         }
     }
 }

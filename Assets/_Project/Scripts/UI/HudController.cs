@@ -10,7 +10,8 @@ namespace Aula0.UI
 {
     /// <summary>
     /// HUD: indicador de interacción con la tecla E, batería de linterna, resistencia, avisos, el objetivo actual con su
-    /// pista (arriba a la izquierda) y marcadores en pantalla que señalan lo que hay que buscar.
+    /// pista (arriba a la izquierda; solo con <see cref="GameSettings.ShowObjectiveHud"/>) y marcadores en pantalla que
+    /// señalan lo que hay que buscar.
     /// </summary>
     public class HudController : MonoBehaviour
     {
@@ -186,7 +187,8 @@ namespace Aula0.UI
         {
             var mm = MissionManager.Instance;
             var current = mm != null ? mm.CurrentObjective : null;
-            tracker.SetActive(current != null);
+            // Solo si el jugador lo pide en Opciones; si no, el objetivo se consulta en el menú de pausa.
+            tracker.SetActive(current != null && GameSettings.ShowObjectiveHud);
             if (current == null) return;
 
             string suffix = mm.ProgressSuffix(current.id);

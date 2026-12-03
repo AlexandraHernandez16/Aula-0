@@ -221,12 +221,15 @@ namespace Aula0.EditorTools
 
             mission7 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level07.asset");
             mission7.id = "m07_estacionamiento";
-            mission7.title = "Reúne las 4 firmas y sal del estacionamiento.";
-            mission7.summary = "El estacionamiento no termina. Las firmas aparecen de una en una; cuando las tengas, el propio estacionamiento te señalará la salida.";
+            mission7.title = "Reúne las 4 firmas, encuentra los 3 autos únicos y sal del estacionamiento.";
+            mission7.summary = "El estacionamiento no termina. Las firmas aparecen de una en una; los autos únicos (amarillo, azul y verde) hay que reconocerlos a simple vista. Cuando tengas todo, el propio estacionamiento te señalará la salida.";
+            // Decisión 2026-12-03 (Δ plan §4): el Nivel 7 tiene dos tareas, firmas y autos, más la salida.
             mission7.objectives = new[]
             {
                 new ObjectiveDefinition { id = "collect_signatures_est", description = "Encuentra las 4 FIRMAS en el estacionamiento.",
                     hint = "Aparecen de una en una y brillan en verde con la cámara, incluso a lo lejos. Busca en los cofres, las fuentes, las bancas y las luminarias.", targetLabel = "" },
+                new ObjectiveDefinition { id = "find_cars", description = "Encuentra y revisa los 3 AUTOS únicos: el sedán amarillo, el crossover azul y el hatch verde lima.",
+                    hint = "No brillan con la cámara: reconócelos por su color. Las copias normales de esos modelos nunca llevan esos colores.", targetLabel = "" },
                 new ObjectiveDefinition { id = "exit_parking", description = "Sigue los faros hasta la caseta de salida.",
                     hint = "Los autos encienden sus faros por delante de ti. El resplandor verde sobre la niebla es la caseta.", targetLabel = "" },
             };
@@ -239,14 +242,15 @@ namespace Aula0.EditorTools
             if (level7.sceneName != SceneName) Report.Add($"Aviso: Level_07.sceneName era «{level7.sceneName}»; se corrige a «{SceneName}».");
             level7.sceneName = SceneName;
             level7.mission = mission7;
-            level7.teacherCount = 3; // Δ GDD: 1 guardia hostil + 2 inofensivos (decisión 2026-11-23)
+            // Δ GDD: 1 guardia hostil + 2 inofensivos (decisión 2026-11-23) + 1 guardia de las firmas (decisión 2026-12-03).
+            level7.teacherCount = 4;
             level7.isHub = false;
             level7.returnsToHub = true;
-            level7.briefingIntro = "Encuentra las 4 firmas: aparecen de una en una y brillan con la cámara. Si el guardia te ve, escóndete bajo una camioneta.";
+            level7.briefingIntro = "Encuentra las 4 firmas, que brillan con la cámara, y los 3 autos únicos: amarillo, azul y verde. Si el guardia te ve, escóndete bajo una camioneta.";
             level7.completionMessage = "Cruzaste la pluma. Detrás de ti, los faros se apagan uno por uno.\n\nLa biblioteca te espera.";
             EditorUtility.SetDirty(level7);
             AssetDatabase.SaveAssets();
-            Report.Add("Datos: Mission_Level07 (2 objetivos), 4 firmas (firma_est_1..4), 2 notas, Enemy_GuardiaCorrupto_Nivel7 y Level_07 (escena, misión, textos).");
+            Report.Add("Datos: Mission_Level07 (3 objetivos: firmas, autos y salida), 4 firmas (firma_est_1..4), 2 notas, Enemy_GuardiaCorrupto_Nivel7 y Level_07 (escena, misión, textos).");
         }
 
         static void BuildPostProfile()
@@ -287,6 +291,8 @@ namespace Aula0.EditorTools
         // =====================================================================================================
         static Volume vhsVolume;
 
+        static ProgressiveSignatureSpawner signatureSpawner;
+
         static void BuildSystems()
         {
             var sys = gSys.gameObject;
@@ -312,6 +318,7 @@ namespace Aula0.EditorTools
             spawnerGo.transform.SetParent(gSys, false);
             var spawner = spawnerGo.AddComponent<ProgressiveSignatureSpawner>();
             EdUtil.SetObjects(spawner, "signaturePrefabs", Firmas);
+            signatureSpawner = spawner; // lo vigila el guardia de las firmas (BuildGuards)
 
             var vol = new GameObject("GlobalVolume_PostFx");
             vol.transform.SetParent(gSys, false);
@@ -325,21 +332,37 @@ namespace Aula0.EditorTools
             vhsVolume = vhs.AddComponent<Volume>();
             vhsVolume.isGlobal = true; vhsVolume.priority = 10f; vhsVolume.weight = 0f; vhsVolume.sharedProfile = vhsProfile;
 
-            // Aviso al reunir las firmas (la salida no existe hasta entonces: ParkingWorld la coloca lejos).
+            // Avisos: al reunir las firmas y al tener también los autos (la salida no existe hasta entonces: ParkingWorld la
+            // coloca lejos). Si los autos ya estaban revisados, los dos avisos salen seguidos.
+            var sigGate = new GameObject("SignaturesGate");
+            sigGate.transform.SetParent(gSys, false);
+            var sg = sigGate.AddComponent<ObjectiveGate>();
+            EdUtil.Set(sg, "objectiveId", "collect_signatures_est");
+            EdUtil.SetObjects(sg, "activate", new UnityEngine.Object[0]);
+            EdUtil.SetObjects(sg, "deactivate", new UnityEngine.Object[0]);
+            EdUtil.Set(sg, "toast", "Tienes las 4 firmas.");
+            EdUtil.Set(sg, "doorSound", false);
+
             var gate = new GameObject("ExitGate");
             gate.transform.SetParent(gSys, false);
             var og = gate.AddComponent<ObjectiveGate>();
-            EdUtil.Set(og, "objectiveId", "collect_signatures_est");
+            EdUtil.Set(og, "objectiveId", "find_cars");
             EdUtil.SetObjects(og, "activate", new UnityEngine.Object[0]);
             EdUtil.SetObjects(og, "deactivate", new UnityEngine.Object[0]);
-            EdUtil.Set(og, "toast", "Tienes las 4 firmas. El estacionamiento te está señalando la salida.");
+            EdUtil.Set(og, "toast", "Tienes las firmas y los 3 autos. El estacionamiento te está señalando la salida.");
             EdUtil.Set(og, "doorSound", false);
 
             var guideGo = new GameObject("HeadlightGuide");
             guideGo.transform.SetParent(gSys, false);
             var guide = guideGo.AddComponent<HeadlightGuide>();
+            EdUtil.Set(guide, "objectiveId", "find_cars");
             EdUtil.SetObjects(guide, "tremorClips", ClipSet("l07_tremor"));
             EdUtil.SetObjects(guide, "headlightClips", ClipSet("l07_headlight_on"));
+
+            // Segundo objetivo (find_cars): un ejemplar único de cada modelo con identidad, lejos y al azar.
+            var huntGo = new GameObject("CarHunt");
+            huntGo.transform.SetParent(gSys, false);
+            EdUtil.Set(huntGo.AddComponent<CarHunt>(), "objectiveId", "find_cars");
 
             var oneShots = new GameObject("AmbientOneShots");
             oneShots.transform.SetParent(gSys, false);
@@ -461,6 +484,7 @@ namespace Aula0.EditorTools
             var anchors = new List<SignatureAnchor>();
             var layouts = new HashSet<string>();
             int worstAnchors = int.MaxValue, worstGuide = int.MaxValue;
+            float worstHideP90 = 0f;
             double totalMs = 0; int totalChunks = 0;
             var player = UnityEngine.Object.FindAnyObjectByType<PlayerRoot>();
             try
@@ -480,34 +504,66 @@ namespace Aula0.EditorTools
                     if (!Sample(PlayerSpawn, 1.5f, out _)) Err($"{tag}: la aparición del jugador no está sobre el NavMesh.");
                     foreach (var col in Physics.OverlapCapsule(PlayerSpawn + Vector3.up * 0.4f, PlayerSpawn + Vector3.up * 1.5f, 0.32f, ~0, QueryTriggerInteraction.Ignore))
                         if (col.GetComponentInParent<PlayerRoot>() == null) Err($"{tag}: la aparición del jugador choca con «{col.name}».");
-                    foreach (var (name, p) in new[] { ("guardia", HostileStart), ("inofensivo 1", HarmlessStartA), ("inofensivo 2", HarmlessStartB) })
+                    foreach (var (name, p) in new[] { ("guardia", HostileStart), ("guardia de las firmas", WatcherStart), ("inofensivo 1", HarmlessStartA), ("inofensivo 2", HarmlessStartB) })
                         if (!Sample(p, 4f, out _)) Err($"{tag}: el {name} empieza fuera del NavMesh ({p.x:0}, {p.z:0}).");
 
                     // Firmas: puntos de apoyo a 45-75 m que se pueden tomar de pie.
                     world.GetAnchors(anchors);
                     int inRange = 0, reachable = 0;
+                    int insideCabin = 0;
                     foreach (var a in anchors)
                     {
                         Vector3 ap = a.transform.position;
+                        // Ningún punto de firma de un auto puede quedar dentro de su cabina (detrás del vidrio).
+                        var carLights = a.GetComponentInParent<CarLights>();
+                        if (carLights != null)
+                        {
+                            var boxes = carLights.GetComponents<BoxCollider>();
+                            if (boxes.Length > 1)
+                            {
+                                Vector3 lp = carLights.transform.InverseTransformPoint(ap) - boxes[1].center;
+                                Vector3 h = boxes[1].size * 0.5f - Vector3.one * 0.05f;
+                                // Bajo el techo y dentro de la planta de la cabina (incluye la línea de cintura, donde caía el de la van).
+                                if (Mathf.Abs(lp.x) < h.x && Mathf.Abs(lp.z) < h.z && lp.y < h.y) insideCabin++;
+                            }
+                        }
                         float d = new Vector2(ap.x - PlayerSpawn.x, ap.z - PlayerSpawn.z).magnitude;
                         if (d < 45f || d > 75f) continue;
                         inRange++;
                         if (reachable < 12 && ReachableStand(PlayerSpawn, ap, out _, out _)) reachable++;
                     }
+                    if (insideCabin > 0) Err($"{tag}: {insideCabin} puntos de firma quedaron dentro de la cabina de un auto (inalcanzables).");
                     worstAnchors = Mathf.Min(worstAnchors, reachable);
                     if (reachable < 4) Err($"{tag}: solo {reachable} puntos de firma alcanzables a 45-75 m (de {inRange}).");
 
                     // Escondites: la salida de cada camioneta debe quedar libre y caminable.
                     int hides = 0, hideOk = 0;
+                    var usable = new List<Vector3>();
                     foreach (var h in UnityEngine.Object.FindObjectsByType<HideSpot>())
                     {
                         if (h.ExitPoint == null || h.GetComponentInParent<ParkingWorld>() == null) continue;
                         hides++;
                         Vector3 e = h.ExitPoint.position;
                         bool clear = !Physics.CheckCapsule(e + Vector3.up * 0.4f, e + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore);
-                        if (clear && Sample(e, 1f, out _)) hideOk++;
+                        if (clear && Sample(e, 1f, out _)) { hideOk++; if (h.enabled) usable.Add(h.transform.position); }
                     }
                     if (hides == 0) Err($"{tag}: no hay camionetas escondite cerca del inicio.");
+                    // Qué tan lejos queda el escondite más cercano desde cualquier punto a ≤ 60 m del inicio (rejilla de 6 m).
+                    var nearest = new List<float>();
+                    for (float gx = -60f; gx <= 60f; gx += 6f)
+                        for (float gz = -60f; gz <= 60f; gz += 6f)
+                        {
+                            if (gx * gx + gz * gz > 3600f) continue;
+                            Vector3 q = PlayerSpawn + new Vector3(gx, 0f, gz);
+                            float best = 999f;
+                            foreach (var u in usable) best = Mathf.Min(best, new Vector2(u.x - q.x, u.z - q.z).magnitude);
+                            nearest.Add(best);
+                        }
+                    nearest.Sort();
+                    float hideAvg = 0f; foreach (float n in nearest) hideAvg += n; hideAvg /= Mathf.Max(1, nearest.Count);
+                    float hideP90 = nearest.Count > 0 ? nearest[Mathf.Min(nearest.Count - 1, (int)(nearest.Count * 0.9f))] : 999f;
+                    worstHideP90 = Mathf.Max(worstHideP90, hideP90);
+                    if (hideP90 > 30f) Err($"{tag}: en el 10 % de los puntos el escondite más cercano está a más de 30 m ({hideP90:0} m).");
 
                     // Salida: a 130-170 m, alcanzable, y con autos que puedan encender sus faros por el camino.
                     Vector3 exit = world.PlaceExit(PlayerSpawn, 130f, 170f);
@@ -521,14 +577,15 @@ namespace Aula0.EditorTools
                     int guide = exitOk ? CountGuideCars(PlayerSpawn, exit) : 0;
                     worstGuide = Mathf.Min(worstGuide, guide);
                     if (exitOk && guide < 6) Err($"{tag}: solo {guide} autos podrían encender sus faros camino a la salida.");
+                    string hunt = ValidateHunt(tag, seed);
                     Report.Add($"  {tag}: {world.LoadedChunkCount} bloques; inicio rodeado de «{world.DescribeChunk(new Vector2Int(1, 1))}», «{world.DescribeChunk(new Vector2Int(-2, 1))}»…; " +
-                               $"{reachable}+ firmas alcanzables a 45-75 m; {hideOk}/{hides} escondites con salida libre; salida a {Vector3.Distance(PlayerSpawn, exit):0} m " +
-                               $"({(exitOk ? $"ruta de {len:0} m, {guide} autos para los faros" : "INALCANZABLE")}).");
+                               $"{reachable}+ firmas alcanzables a 45-75 m; {hideOk}/{hides} escondites con salida libre (el más cercano: {hideAvg:0} m en promedio, {hideP90:0} m en el 90 % de los puntos); salida a {Vector3.Distance(PlayerSpawn, exit):0} m " +
+                               $"({(exitOk ? $"ruta de {len:0} m, {guide} autos para los faros" : "INALCANZABLE")}); reto de autos: {hunt}.");
                 }
                 if (layouts.Count < ValidationSeeds.Length) Err($"solo {layouts.Count} distribuciones distintas con {ValidationSeeds.Length} semillas: cada visita debería verse diferente.");
                 else Report.Add($"Cada semilla produjo una distribución distinta ({layouts.Count}/{ValidationSeeds.Length}).");
                 Report.Add($"Generación en el editor: {totalMs / Mathf.Max(1, totalChunks):0.0} ms por bloque (en juego se genera uno por fotograma).");
-                Report.Add($"Peor caso: {worstAnchors} firmas alcanzables cerca del inicio; {worstGuide} autos para los faros.");
+                Report.Add($"Peor caso: {worstAnchors} firmas alcanzables cerca del inicio; {worstGuide} autos para los faros; escondite más cercano a ≤ {worstHideP90:0} m en el 90 % de los puntos.");
             }
             catch (Exception e) { Err("validación del estacionamiento: " + e); }
             finally
@@ -536,6 +593,54 @@ namespace Aula0.EditorTools
                 world.Teardown();
                 if (player != null) player.transform.position = PlayerSpawn + Vector3.up * 0.05f;
             }
+        }
+
+        static readonly string[] HuntKinds = { "SedanGT", "Crossover", "HatchSport" };
+        static readonly string[] HuntPaints = { "Yellow", "ElectricBlue", "Lime" };
+
+        /// <summary>
+        /// Objetivo de los autos (<see cref="CarHunt"/>): reserva los 3 autos únicos como en el juego (70-150 m, separados ≥ 60 m),
+        /// genera sus bloques y comprueba que aparecen con su modelo y su color, que se pueden revisar y que hay suelo
+        /// caminable al lado.
+        /// </summary>
+        static string ValidateHunt(string tag, int seed)
+        {
+            var rng = new System.Random(seed);
+            var placed = new List<Vector3>();
+            int ok = 0;
+            for (int i = 0; i < HuntKinds.Length; i++)
+            {
+                if (!world.ReserveHuntStall(i, HuntKinds[i], PlayerSpawn, 70f, 150f, placed, 60f, rng, out var pos))
+                {
+                    Err($"{tag}: no se encontró cajón para el auto único «{HuntKinds[i]}».");
+                    continue;
+                }
+                placed.Add(pos);
+                world.GenerateAround(pos, 0.8f);
+                Physics.SyncTransforms();
+                var car = world.FindHuntCar(i);
+                if (car == null) { Err($"{tag}: el auto único «{HuntKinds[i]}» no apareció en su cajón ({pos.x:0}, {pos.z:0})."); continue; }
+                var body = car.transform.Find("Body");
+                var mesh = body != null ? body.GetComponent<MeshFilter>().sharedMesh : null;
+                var paint = body != null ? body.GetComponent<MeshRenderer>().sharedMaterials[0] : null;
+                if (mesh != Cars[HuntKinds[i]].mesh) Err($"{tag}: el auto único {i} no tiene el modelo «{HuntKinds[i]}» ({(mesh != null ? mesh.name : "sin malla")}).");
+                else if (paint == null || paint.name != "M_L07_Paint_" + HuntPaints[i]) Err($"{tag}: el auto único «{HuntKinds[i]}» no lleva su color ({(paint != null ? paint.name : "sin material")}).");
+                else if (!car.enabled) Err($"{tag}: el auto único «{HuntKinds[i]}» no se puede revisar.");
+                else if (Vector3.Distance(car.transform.position, pos) > 3f) Err($"{tag}: el auto único «{HuntKinds[i]}» quedó lejos de su cajón.");
+                else
+                {
+                    world.BuildNavMeshNow(pos, 24f);
+                    bool stand = false;
+                    foreach (var dir in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+                        if (Sample(pos + dir * 2.6f, 0.9f, out _)) { stand = true; break; }
+                    if (!stand) Err($"{tag}: no hay suelo caminable junto al auto único «{HuntKinds[i]}».");
+                    else ok++;
+                }
+            }
+            for (int a = 0; a < placed.Count; a++)
+                for (int b = a + 1; b < placed.Count; b++)
+                    if (Vector3.Distance(placed[a], placed[b]) < 59f) Err($"{tag}: dos autos únicos quedaron a {Vector3.Distance(placed[a], placed[b]):0} m (mínimo 60).");
+            return $"{ok}/{HuntKinds.Length} autos únicos en su cajón";
         }
 
         /// <summary>Autos que miran hacia la ruta (o están pegados a ella) a menos de 12 m: los que la guía podría encender.</summary>

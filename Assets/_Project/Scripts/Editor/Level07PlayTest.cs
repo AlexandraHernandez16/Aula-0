@@ -77,7 +77,8 @@ namespace Aula0.EditorTools
 
         static string Scene => SceneManager.GetActiveScene().name;
         static PlayerRoot Player => PlayerRoot.Instance;
-        static TeacherAI Guard => TeacherAI.All.Count > 0 ? TeacherAI.All[0] : null;
+        /// <summary>El guardia hostil de siempre (no el de las firmas, que se apaga al empezar para no interferir con el guion).</summary>
+        static TeacherAI Guard => TeacherAI.All.Find(t => t != null && t.GetComponent<SignatureWatcher>() == null);
 
         static void Shot(string name)
         {
@@ -316,7 +317,23 @@ namespace Aula0.EditorTools
                     SetInt("cars_start", CountPooled<CarLights>());
 
                     // Enemigos.
-                    Check(TeacherAI.All.Count == 1, $"Hay 1 guardia hostil (hay {TeacherAI.All.Count})");
+                    Check(TeacherAI.All.Count == 2, $"Hay 2 guardias hostiles: el de siempre y el de las firmas (hay {TeacherAI.All.Count})");
+                    var watcher = UnityEngine.Object.FindAnyObjectByType<SignatureWatcher>();
+                    Check(watcher != null && watcher.GetComponent<GuardScreamer>() != null && watcher.GetComponent<GuardLeash>() != null && watcher.Route != null,
+                          "El guardia de las firmas tiene screamer, correa y ruta propia");
+                    if (watcher != null)
+                    {
+                        var cur = Spawner != null ? Spawner.Current : null;
+                        bool snapped = cur != null && watcher.SnapToCurrent();
+                        float dw = cur != null ? Flat(watcher.transform.position, cur.transform.position) : -1f;
+                        float dp = Flat(watcher.transform.position, Player.transform.position);
+                        Check(cur != null && snapped && watcher.Watched == cur && dw <= 23f && dp >= 25f,
+                              $"El guardia de las firmas reaparece junto a la firma activa ({dw:0} m de ella, {dp:0} m del jugador)");
+                        Check(watcher.Route.HasFocus && Flat(watcher.Route.Center, cur != null ? cur.transform.position : Vector3.zero) < 1.5f && watcher.GetComponent<GuardLeash>().HasAnchor,
+                              "Su ruta rodea la firma activa y su correa está anclada a ella");
+                        // El resto del guion (patrulla, investigación, persecución, escondite y captura) usa al guardia de siempre.
+                        watcher.gameObject.SetActive(false);
+                    }
                     int harmless = UnityEngine.Object.FindObjectsByType<HarmlessTeacherAI>().Length;
                     Check(harmless == 2, $"Hay 2 guardias inofensivos (hay {harmless})");
                     var g = Guard;
@@ -675,8 +692,8 @@ namespace Aula0.EditorTools
                     Check(w.Seed != Int("seed1") && layout != SessionState.GetString(P + "layout1", ""),
                         $"Cada visita es distinta: semilla {Int("seed1")} → {w.Seed}, y cambió la distribución de bloques alrededor del inicio");
                     Check(w.DescribeChunk(Vector2Int.zero) == "inicio", "…pero siempre se empieza en la misma pieza de inicio");
-                    // Para probar la carga de bloques, las firmas, los faros y la salida sin interferencias se retira al guardia
-                    // hostil (ya se probó arriba); los inofensivos se quedan para comprobar que no se pierden.
+                    // Para probar la carga de bloques, las firmas, los faros y la salida sin interferencias se retira a los dos
+                    // guardias hostiles (ya se probaron arriba); los inofensivos se quedan para comprobar que no se pierden.
                     foreach (var t in new List<TeacherAI>(TeacherAI.All)) t.gameObject.SetActive(false);
                     SetInt("hop", 0);
                     SetInt("max_chunks", w.LoadedChunkCount);
@@ -747,7 +764,93 @@ namespace Aula0.EditorTools
                     float sd = sp.Current != null ? Flat(sp.Current.transform.position, Player.transform.position) : 999f;
                     Check(sp.Relocations >= 1 && sd <= 110f, $"La firma que quedó lejos reapareció a la vista de la cámara ({sp.Relocations} veces; ahora a {sd:0} m)");
                     SetInt("sig", sp.SpawnedCount - 1);
-                    State = "l7_approach";
+                    SetInt("hunt", 0); SetInt("hunt_tp", 0);
+                    State = "l7_hunt";
+                    return;
+                }
+
+                // ---------- Segundo objetivo: los 3 autos únicos (se revisan antes que las firmas: queda diferido) ----------
+                case "l7_hunt":
+                {
+                    var hunt = CarHunt.Instance;
+                    var w = World;
+                    int i = Int("hunt");
+                    if (hunt == null) { Check(false, "Existe el objetivo de los autos (CarHunt)"); State = "l7_approach"; return; }
+                    if (i == 0 && Int("hunt_tp") == 0)
+                    {
+                        Check(hunt.Total == 3 && hunt.FoundCount == 0, $"Objetivo de los autos: 3 autos únicos por encontrar ({hunt.FoundCount}/{hunt.Total})");
+                        bool allPlaced = true;
+                        for (int k = 0; k < hunt.Total; k++) allPlaced &= hunt.IsPlaced(k);
+                        Check(allPlaced, "Los 3 autos tienen un cajón reservado en el estacionamiento");
+                        Say($"  ·    Tras alejarse {Flat(Player.transform.position, Level07Builder.PlayerSpawn):0} m del inicio, los autos que quedaron atrás se reubicaron {hunt.Relocations} veces.");
+                        int generic = 0, genericPaint = 0;
+                        foreach (var car in UnityEngine.Object.FindObjectsByType<CarLights>())
+                        {
+                            if (car.GetComponentInParent<ParkingWorld>() == null || !car.gameObject.activeInHierarchy) continue;
+                            var ht = car.GetComponent<CarHuntTarget>();
+                            if (ht != null && ht.TargetIndex >= 0) continue;
+                            var body = car.transform.Find("Body");
+                            var mesh = body != null ? body.GetComponent<MeshFilter>().sharedMesh : null;
+                            if (mesh == null || !(mesh.name.Contains("SedanGT") || mesh.name.Contains("Crossover") || mesh.name.Contains("HatchSport"))) continue;
+                            generic++;
+                            string paint = body.GetComponent<MeshRenderer>().sharedMaterials[0].name;
+                            if (paint.Contains("Yellow") || paint.Contains("ElectricBlue") || paint.Contains("Lime")) genericPaint++;
+                        }
+                        Check(genericPaint == 0, $"Las copias normales de esos modelos son raras y nunca llevan el color de los autos únicos ({generic} copias a la vista, {genericPaint} con el color)");
+                    }
+                    if (i >= hunt.Total)
+                    {
+                        var mm = MissionManager.Instance;
+                        Check(hunt.FoundCount == hunt.Total, $"Se encontraron los {hunt.Total} autos ({hunt.FoundCount}/{hunt.Total})");
+                        Check(mm.ProgressSuffix("find_cars").Trim() == $"({hunt.Total}/{hunt.Total})", $"El objetivo de los autos muestra el avance «{mm.ProgressSuffix("find_cars").Trim()}»");
+                        Check(CurrentObjective() == "collect_signatures_est" && !mm.IsCompleted("collect_signatures_est") && !mm.IsCompleted("find_cars"),
+                            "Los objetivos van en orden: con los autos antes que las firmas, «find_cars» queda diferido y siguen pidiéndose las firmas");
+                        Check(ExitDoor() == null && !w.HasExit, "Encontrar los autos sin las firmas no hace aparecer la salida");
+                        State = "l7_approach";
+                        return;
+                    }
+                    Vector3 pos = hunt.TargetPosition(i);
+                    if (Int("hunt_tp") == 0)
+                    {
+                        // Como haría el jugador: llega a unos 18 m del auto y espera a que se genere su bloque.
+                        Vector3 toward = pos - Player.transform.position; toward.y = 0f;
+                        Vector3 target = pos - toward.normalized * 18f;
+                        target.z = Mathf.Round(target.z / 17f) * 17f;
+                        Vector3 p = OnNav(target, 6f, out var hit) ? hit : new Vector3(target.x, 0.6f, target.z);
+                        Tp(p + Vector3.up * 0.05f, Quaternion.LookRotation(toward.sqrMagnitude > 0.01f ? toward : Vector3.forward).eulerAngles.y);
+                        SetInt("hunt_tp", 1);
+                        return;
+                    }
+                    var carHunt = w.FindHuntCar(i);
+                    bool nav = OnNav(pos, 4f, out _);
+                    if ((carHunt == null || !nav) && InState < 10) return;
+                    if (carHunt == null) { Check(false, $"Auto único {i + 1} ({hunt.Kind(i)}): apareció en su cajón"); SetInt("hunt", i + 1); SetInt("hunt_tp", 0); State = "l7_hunt"; return; }
+                    if (InState < 0.6) return;
+                    var bodyT = carHunt.transform.Find("Body");
+                    string paintName = bodyT != null ? bodyT.GetComponent<MeshRenderer>().sharedMaterials[0].name : "?";
+                    string meshName = bodyT != null ? bodyT.GetComponent<MeshFilter>().sharedMesh.name : "?";
+                    Check(meshName.Contains(hunt.Kind(i)) && carHunt.enabled && carHunt.GetComponentInChildren<CameraRevealable>() == null,
+                        $"Auto único {i + 1}: «{hunt.Kind(i)}» ({meshName}, {paintName}), se puede revisar y no brilla con la cámara");
+                    // De pie junto al auto, mirándolo.
+                    Vector3 stand = Vector3.zero; bool found = false;
+                    foreach (float r in new[] { 2.4f, 2.9f, 3.4f })
+                    {
+                        for (int k = 0; k < 8 && !found; k++)
+                        {
+                            Vector3 probe = carHunt.transform.position + Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * r;
+                            if (!OnNav(probe, 0.6f, out var h)) continue;
+                            if (Physics.CheckCapsule(h + Vector3.up * 0.4f, h + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                            stand = h; found = true;
+                        }
+                        if (found) break;
+                    }
+                    Check(found, $"Auto único {i + 1}: hay dónde pararse junto a él");
+                    if (found) { Tp(stand + Vector3.up * 0.05f, 0f); LookAt(carHunt.transform.position); }
+                    if (i == 0) Shot("08b_auto_unico");
+                    carHunt.Interact(Player.Interactor);
+                    Check(hunt.IsFound(i) && hunt.FoundCount == i + 1 && !carHunt.enabled, $"Revisarlo cuenta para el objetivo ({hunt.FoundCount}/{hunt.Total}) y ya no se puede revisar otra vez");
+                    SetInt("hunt", i + 1); SetInt("hunt_tp", 0);
+                    State = "l7_hunt";
                     return;
                 }
 
@@ -804,8 +907,9 @@ namespace Aula0.EditorTools
                 {
                     var guide = Guide;
                     if (!guide.ExitPlaced && InState < 6) return;
-                    Check(MissionManager.Instance.IsCompleted("collect_signatures_est") && CurrentObjective() == "exit_parking", "Con las 4 firmas el objetivo pasa a «sigue los faros hasta la salida»");
-                    Check(guide.Started && guide.ExitPlaced, "Al tomar la última firma: temblor y la salida aparece");
+                    Check(MissionManager.Instance.IsCompleted("collect_signatures_est") && MissionManager.Instance.IsCompleted("find_cars") && CurrentObjective() == "exit_parking",
+                        "Con las 4 firmas (y los autos ya revisados) se aplica «find_cars» y el objetivo pasa a «sigue los faros hasta la salida»");
+                    Check(guide.Started && guide.ExitPlaced, "Al tomar la última firma con los autos ya revisados: temblor y la salida aparece");
                     float d = Flat(guide.ExitPoint, Vec("last_sig"));
                     Check(d >= 125f && d <= 175f, $"La salida apareció lejos, a {d:0} m (fuera de los bloques cargados: {!World.ExitLoaded})");
                     SetInt("hop", 0);

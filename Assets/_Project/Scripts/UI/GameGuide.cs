@@ -20,7 +20,7 @@ namespace Aula0.UI
             "<b>F</b> / <b>X</b>  Linterna (cuando la tengas)",
             "<b>C</b> / <b>Y</b>  Cámara de mano (cuando la tengas)",
             "<b>Tab</b> / <b>Select</b>  Notas y pistas",
-            "<b>Esc</b> / <b>Start</b>  Pausa",
+            "<b>Esc</b> / <b>Start</b>  Pausa y objetivo actual",
         };
 
         /// <summary>Consejos generales (menú «Cómo jugar»).</summary>
