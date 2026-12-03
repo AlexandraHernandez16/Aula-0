@@ -10,6 +10,9 @@ namespace Aula0.Levels
 
         public LevelDefinition[] levels;
 
+        [Tooltip("Canciones del menú, la biblioteca, la persecución y cada nivel. La asigna «Aula 0 > Configurar música».")]
+        public Aula0.Audio.MusicLibrary music;
+
         static LevelCatalog cached;
         public static LevelCatalog Instance => cached != null ? cached : (cached = Resources.Load<LevelCatalog>(ResourcePath));
 

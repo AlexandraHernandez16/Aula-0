@@ -21,3 +21,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ac7b98b3c0ed69c48a7d42ffef796399, type: 2}
   - {fileID: 11400000, guid: 61689ef9c716fcd418f893dcc4cbebfd, type: 2}
   - {fileID: 11400000, guid: dff1bd5ce660d0949bd417e6c0d94097, type: 2}
+  music: {fileID: 11400000, guid: 9c28bd41f3c66c44494ed943cd2f9d24, type: 2}

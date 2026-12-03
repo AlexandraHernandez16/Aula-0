@@ -11,6 +11,7 @@ namespace Aula0.Core
         const string KeyQuality = "a0_quality";
         const string KeySfx = "a0_sfx";
         const string KeyAmbient = "a0_ambient";
+        const string KeyMusic = "a0_music";
         const string KeyReduceFlashing = "a0_reduce_flashing";
 
         public static event Action Changed;
@@ -48,6 +49,13 @@ namespace Aula0.Core
         {
             get => PlayerPrefs.GetFloat(KeyAmbient, 1f);
             set { PlayerPrefs.SetFloat(KeyAmbient, Mathf.Clamp01(value)); Changed?.Invoke(); }
+        }
+
+        /// <summary>Volumen de las canciones (menú, biblioteca, niveles y persecución). Lo aplica <c>MusicDirector</c>.</summary>
+        public static float MusicVolume
+        {
+            get => PlayerPrefs.GetFloat(KeyMusic, 1f);
+            set { PlayerPrefs.SetFloat(KeyMusic, Mathf.Clamp01(value)); Changed?.Invoke(); }
         }
 
         public static int QualityLevel
