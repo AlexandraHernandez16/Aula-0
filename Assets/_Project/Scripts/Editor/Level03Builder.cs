@@ -372,20 +372,12 @@ namespace Aula0.EditorTools
             pivot.transform.localPosition = new Vector3(0f, -0.1f, 0.1f);
             KitBuilder.Part(pivot.transform, "Handle", new Vector3(0.05f, 0.26f, 0.05f), "M_SignRed", new Vector3(0f, 0f, 0f));
             KitBuilder.Text(br.transform, "GENERAL", 0.035f, Color.white, new Vector3(0f, 0.0f, 0.082f));
-            var bbc = br.AddComponent<BoxCollider>();
-            bbc.size = new Vector3(0.6f, 0.85f, 0.4f);
-            bbc.center = new Vector3(0f, -0.4f, 0.14f);
-            var bs = br.AddComponent<BreakerSwitch>();
-            EdUtil.Set(bs, "prompt", "Bajar el breaker");
-            EdUtil.Set(bs, "singleUse", true);
-            EdUtil.Set(bs, "requiredObjectiveId", "shutdown_monitors");
-            EdUtil.Set(bs, "completesObjectiveId", "pull_breaker");
-            EdUtil.Set(bs, "lever", pivot.transform);
+            // Fase 2: el breaker del auditorio queda como decorado, sin función ni interacción.
             K.breaker = SavePrefab(br, L03PrefabFolder);
 
             if (K.teacherHarmless == null || K.teacherHarmless.GetComponent<HarmlessTeacherAI>() == null)
                 Report.Add("ERROR: falta Prefabs/Enemies/Teacher_Harmless.prefab con HarmlessTeacherAI (viene de develop / Level05Builder).");
-            Report.Add("Prefabs del Nivel 3: L03_Monitor y L03_Breaker (el inofensivo usa el Teacher_Harmless compartido).");
+            Report.Add("Prefabs del Nivel 3: L03_Monitor y L03_Breaker (decorado; el inofensivo usa el Teacher_Harmless compartido).");
         }
 
         // =====================================================================================================
@@ -404,25 +396,20 @@ namespace Aula0.EditorTools
             EditorUtility.SetDirty(noteA); EditorUtility.SetDirty(noteB);
 
             string hostilePath = DataFolder + "/Enemies/Enemy_ProfesorHostil_Nivel3.asset";
-            bool hostileNew = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(hostilePath) == null;
             enemyHostile3 = EdUtil.LoadOrCreate<EnemyDefinition>(hostilePath);
-            if (hostileNew)
-            {
-                enemyHostile3.patrolSpeed = 1.45f; enemyHostile3.investigateSpeed = 2.0f; enemyHostile3.chaseSpeed = 3.3f;
-                enemyHostile3.viewDistance = 13f; enemyHostile3.awarenessPerSecond = 1.05f;
-                EditorUtility.SetDirty(enemyHostile3);
-            }
+            // Parámetros de IA del Nivel 3 según docs/PLAN_BALANCEO.md §3.4 (Medio).
+            enemyHostile3.patrolSpeed = 1.45f; enemyHostile3.investigateSpeed = 2.0f; enemyHostile3.chaseSpeed = 3.0f;
+            enemyHostile3.viewDistance = 11f; enemyHostile3.awarenessPerSecond = 0.90f; enemyHostile3.loseSightSeconds = 3.5f;
+            EditorUtility.SetDirty(enemyHostile3);
 
             mission3 = EdUtil.LoadOrCreate<MissionDefinition>(DataFolder + "/Missions/Mission_Level03.asset");
             mission3.id = "m03_docencia4";
-            mission3.title = "Apaga el laboratorio, baja el breaker y sal.";
-            mission3.summary = "Alguien dejó encendidos los monitores de las salas de cómputo de arriba. Apágalos, baja el breaker del auditorio y regresa por donde entraste.";
+            mission3.title = "Apaga los monitores y sal.";
+            mission3.summary = "Alguien dejó encendidos los monitores de las salas de cómputo de arriba. Apaga los 3 indicados y regresa por donde entraste.";
             mission3.objectives = new[]
             {
-                new ObjectiveDefinition { id = "shutdown_monitors", description = "Apaga los 12 MONITORES de las salas de cómputo de la planta alta.",
-                    hint = "La escalera está enfrente de la entrada, cruzando el pasillo. Arriba hay tres salas de cómputo con 4 monitores cada una: CC-6, CC-7 y CC-8.", targetLabel = "" },
-                new ObjectiveDefinition { id = "pull_breaker", description = "Baja el BREAKER del auditorio.",
-                    hint = "El auditorio está en la planta baja, al norte del pasillo. El tablero está en la pared este, junto al escenario.", targetLabel = "" },
+                new ObjectiveDefinition { id = "shutdown_monitors", description = "Apaga los 3 MONITORES de las salas de cómputo de la planta alta.",
+                    hint = "La escalera está enfrente de la entrada, cruzando el pasillo. Arriba hay tres salas de cómputo con 1 monitor cada una: CC-6, CC-7 y CC-8.", targetLabel = "" },
                 new ObjectiveDefinition { id = "return_library", description = "Sal por la puerta de entrada.",
                     hint = "Sigue las señales verdes de SALIDA hasta la entrada del edificio (vestíbulo, planta baja): con la corriente cortada, la puerta ya no está trabada.", targetLabel = "" },
             };
@@ -432,10 +419,10 @@ namespace Aula0.EditorTools
             if (catalog == null) throw new Exception("No existe Resources/LevelCatalog.asset. Ejecuta antes «Construir Nivel 1 (todo)».");
 
             level3 = catalog.Get(3);
-            if (level3 == null) throw new Exception("El catálogo no tiene el Nivel 3.");
+            if (catalog.Get(3) == null) throw new Exception("El catálogo no tiene el Nivel 3.");
             level3.sceneName = "Level_03_Docencia4";
             level3.mission = mission3;
-            level3.teacherCount = 3;
+            level3.teacherCount = 2;
             level3.returnsToHub = true;
             level3.isHub = false;
             level3.briefingIntro = "Apaga los monitores de las salas de cómputo de arriba; la cámara te dice cuáles. Uno de los profesores no te hará nada: no corras a ciegas.";
@@ -451,7 +438,7 @@ namespace Aula0.EditorTools
             }
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Report.Add("Datos: Nivel 3 (misión de 3 objetivos, 2 notas, enemigo hostil; el inofensivo usa el prefab compartido) y mensaje de cierre del Nivel 2.");
+            Report.Add("Datos: Nivel 3 (misión de 2 objetivos, 2 notas, 1 enemigo hostil; el inofensivo usa el prefab compartido) y mensaje de cierre del Nivel 2.");
         }
 
         // =====================================================================================================
@@ -521,7 +508,7 @@ namespace Aula0.EditorTools
             BuildNavMeshAndTeachers();
 
             Report.Add($"Luminarias: {litCount} encendidas, {deadCount} apagadas, {flickerCount} parpadeantes.");
-            Report.Add($"Monitores candidatos: {Monitors.Count}; la misión elige 4 por sala al azar en cada partida.");
+            Report.Add($"Monitores candidatos: {Monitors.Count}; la misión elige 1 por sala al azar en cada partida.");
             Report.Add($"Apagón: {LitPanels.Count} paneles, {Flickers.Count} parpadeantes y {BlackoutLights.Count} luces de tiempo real se apagan.");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -1099,7 +1086,7 @@ namespace Aula0.EditorTools
                     foreach (float du in new[] { -0.42f, 0.42f })
                     {
                         var p = r.Local(u + du, d + side * 0.1f);
-                        // Mejora 3: todos los puestos son candidatos; MonitorMissionPicker elige 4 por sala en cada partida.
+                        // Fase 2: todos los puestos son candidatos; MonitorMissionPicker elige 1 por sala en cada partida.
                         var go = Inst(K.monitor, gInter, p.x, 0.75f, p.z, screenYaw);
                         go.name = $"Monitor_{r.number}_{Monitors.Count + 1:00}";
                         var msw = go.GetComponent<MonitorSwitch>();
@@ -1700,8 +1687,8 @@ namespace Aula0.EditorTools
             var exit = leaf.AddComponent<LevelExitDoor>();
             EdUtil.Set(exit, "prompt", "Volver a la biblioteca");
             EdUtil.Set(exit, "completesObjectiveId", "return_library");
-            // Mejora 5: la puerta se ve desde el principio, pero está trabada hasta bajar el breaker.
-            EdUtil.Set(exit, "requiredObjectiveId", "pull_breaker");
+            // La puerta se ve desde el principio, pero está trabada hasta apagar los monitores.
+            EdUtil.Set(exit, "requiredObjectiveId", "shutdown_monitors");
             EdUtil.Set(exit, "lockedPrompt", "Puerta de entrada (trabada)");
             EdUtil.Set(exit, "lockedToast", "No abre. Algo la mantiene trabada mientras haya corriente.");
             var sign = Box(door.transform, "Sign_Biblioteca", new Vector3(0.9f, 0.22f, 0.03f), "M_ExitGreen", new Vector3(ExitDoorPos.x, 2.2f, 0.115f), false);
@@ -1719,7 +1706,7 @@ namespace Aula0.EditorTools
             var gate = new GameObject("ExitGate");
             gate.transform.SetParent(gSys, false);
             var og = gate.AddComponent<ObjectiveGate>();
-            EdUtil.Set(og, "objectiveId", "pull_breaker");
+            EdUtil.Set(og, "objectiveId", "shutdown_monitors");
             var act = new List<UnityEngine.Object> { glow, guide }; // la luz de la puerta primero: de ahí sale el sonido
             if (blackoutGhost != null) act.Add(blackoutGhost);
             EdUtil.SetObjects(og, "activate", act.ToArray());
@@ -1786,12 +1773,12 @@ namespace Aula0.EditorTools
             for (int i = 0; i < Monitors.Count; i++) monObjs[i] = Monitors[i];
             var picker = sys.AddComponent<MonitorMissionPicker>();
             EdUtil.SetObjects(picker, "candidates", monObjs);
-            EdUtil.Set(picker, "perRoom", 4);
+            EdUtil.Set(picker, "perRoom", 1);
             var goal = sys.AddComponent<InteractableCountGoal>();
             EdUtil.Set(goal, "objectiveId", "shutdown_monitors");
             EdUtil.Set(goal, "picker", picker);
 
-            // Mejora 2: apagón al bajar el breaker.
+            // Apagón al apagar los monitores.
             var bo = new GameObject("Blackout_Volume");
             bo.transform.SetParent(gSys, false);
             var bv = bo.AddComponent<Volume>();
@@ -1800,7 +1787,7 @@ namespace Aula0.EditorTools
             bv.weight = 0f;
             bv.sharedProfile = blackoutProfile;
             var blackout = bo.AddComponent<BlackoutController>();
-            EdUtil.Set(blackout, "objectiveId", "pull_breaker");
+            EdUtil.Set(blackout, "objectiveId", "shutdown_monitors");
             EdUtil.Set(blackout, "volume", bv);
             EdUtil.SetObjects(blackout, "panels", LitPanels.ConvertAll(r => (UnityEngine.Object)r).ToArray());
             EdUtil.Set(blackout, "offPanelMaterial", MaterialFactory.Get("M_PlafonDead"));
@@ -1954,11 +1941,7 @@ namespace Aula0.EditorTools
             EdUtil.Set(lnm, "boundsCenter", center);
             EdUtil.Set(lnm, "boundsSize", size);
 
-            // Hostil A: planta baja (pasillo, salas de cómputo, vestíbulo, internet, descanso, baños, auditorio).
-            var routeA = MakeRoute("Route_Baja", OutAndBack(
-                P0(1.5f, 8.6f), P0(3.5f, 4.2f), P0(10.5f, 4.2f), P0(17.5f, 4.2f), P0(24.5f, 4.2f), P0(31.5f, 3.5f), P0(38.5f, 8.6f), P0(39.5f, 4.0f),
-                P0(40.2f, 14.0f), P0(36.8f, 14.8f), P0(31.5f, 11.8f), P0(24.5f, 13.7f), P0(14f, 13.0f), P0(3.5f, 11.2f)));
-            // Hostil B: planta alta (maestros, salas de cómputo, aulas, oficinas, baño de docentes, descanso).
+            // Hostil (Fase 2: 1 hostil + 1 inofensivo): patrulla la planta alta (donde están los 3 monitores) y acude al chispazo del apagón.
             var routeB = MakeRoute("Route_Alta", OutAndBack(
                 P1(9.5f, 8.6f), P1(4f, 8.6f), P1(10.5f, 4.6f), P1(17.5f, 4.5f), P1(24.5f, 4.5f), P1(31.5f, 4.5f), P1(36.5f, 8.6f),
                 P1(38.5f, 4f), P1(38.5f, 14f), P1(40f, 8.6f), P1(31.5f, 11.8f), P1(19f, 11.3f), P1(9f, 11.3f)));
@@ -1968,11 +1951,10 @@ namespace Aula0.EditorTools
                 P0(20f, 8.6f), P0(31.5f, 11.8f), P0(34.2f, 12.6f), S1(33.0f), S1(31.0f), S1(29.9f), new Vector3(landX, UpperY * 0.5f, (LaneS + LaneN) * 0.5f),
                 S2(30.0f), S2(32.0f), S2(33.2f), P1(34.2f, 16.2f), P1(34.2f, 12.0f), P1(20f, 8.6f)));
 
-            SpawnHostile("Profesor_Hostil_1", routeA.GetPoint(4), routeA);
-            SpawnHostile("Profesor_Hostil_2", routeB.GetPoint(0), routeB);
+            SpawnHostile("Profesor_Hostil_1", routeB.GetPoint(0), routeB);
             SpawnHarmless("Profesor_Inofensivo_1", routeC.GetPoint(0), routeC);
 
-            ValidateNavMesh(data, new[] { routeA, routeB, routeC });
+            ValidateNavMesh(data, new[] { routeB, routeC });
         }
 
         static void SpawnHostile(string name, Vector3 pos, PatrolRoute route)

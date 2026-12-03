@@ -5,7 +5,7 @@ namespace Aula0.Missions
 {
     /// <summary>
     /// Objetivo de "apagar todos los monitores": cuenta los <see cref="MonitorSwitch"/> apagados, muestra
-    /// el progreso (3/12) junto al objetivo y lo completa cuando están todos.
+    /// el progreso (2/3) junto al objetivo y lo completa cuando están todos.
     /// </summary>
     [DefaultExecutionOrder(100)] // después de LevelManager.Start (que reinicia la misión)
     public class InteractableCountGoal : MonoBehaviour
