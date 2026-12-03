@@ -120,7 +120,7 @@
 
 | ID | Requisito | Prio | Estado |
 |---|---|---|---|
-| RF-60 | Sin música durante el juego: ambiente diegético (zumbido de fluorescentes, pasos, crujidos del edificio) | MVP | ✅ (`AmbientEmitter`, `AmbientCreaks`, `AudioService`) |
+| RF-60 | Ambiente diegético (zumbido de fluorescentes, pasos, crujidos del edificio) **y música** en el menú, la biblioteca, cada nivel y la persecución (Δ GDD, ver §10 #28) | MVP | ✅ (`AmbientEmitter`, `AmbientCreaks`, `AudioService`, `MusicDirector`) |
 | RF-61 | Pasos del jugador según superficie | MVP | ✅ (`SurfaceTag`, `PlayerFootsteps`: mármol, alfombra, loseta) |
 | RF-62 | Capas tensionales (drones ascendentes) en encuentros hostiles | MVP | 🟡 por verificar |
 | RF-63 | Sonido de campana de cambio de clase sin nadie presente | MVP | ⬜ |
@@ -291,6 +291,7 @@ Estas inconsistencias están **en el GDD**, no en el código. Conviene resolverl
 | 25 | **Cantidad de profesores por nivel** | §7: 1, 2, 3, 4, 5, 1 (decisión), 6, 7, 8 y 9-10 profesores; sube de forma irregular y supera lo jugable | **Decidido (2026-12-01):** máximo **3** por nivel y nunca menos que en el nivel anterior: 0, 1, 2, 2, 2, 3, 3, 3 (niveles 1-8). 1 hostil por nivel hasta el 7; inofensivos desde el Nivel 3; el CDS tiene hostil + inofensivo + Profesor Principal. La dificultad no cambia estas cantidades. Sustituye al conteo del GDD §7 y a #9 y #16 en lo que se contradigan |
 | 26 | **Cantidad de objetos por nivel** | §7: las misiones «aumentan ligeramente en complejidad» | **Decidido (2026-12-01):** las piezas de la tarea principal no bajan de un nivel al siguiente: 2, 3, 3, 3, 3, 4, 5, iguales en las tres dificultades (variarlas con la dificultad queda fuera del plan). Docencia 4 baja de 12 monitores a 3 y el CDS conserva 5 firmas. Ver [PLAN_BALANCEO.md](PLAN_BALANCEO.md) §4 |
 | 27 | **Susto de captura en todos los niveles** | §2: «sin jumpscares constantes»; solo el guardia del Nivel 7 tiene screamer (#17) | **Decidido (2026-12-01):** todo profesor hostil muestra el susto al **capturar** al jugador (no al detectarlo), así sigue siendo un único susto por derrota. Se añade la opción «Reducir parpadeos» por el estrobo rojo |
+| 28 | **Música** | §23: menú con drone; en el juego «predominantemente ausencia de música»; con hostiles, drones sin música melódica | **Decidido por el equipo (2026-12-03):** hay canciones en el menú, la biblioteca y cada nivel (todas al volumen máximo) y una pista propia mientras un hostil persigue al jugador. Las reparte `MusicDirector` con la `MusicLibrary` del catálogo; el jugador puede bajarlas con «Volumen de música» en Opciones |
 
 ## 11. Anexo: trazabilidad GDD → PRD
 
