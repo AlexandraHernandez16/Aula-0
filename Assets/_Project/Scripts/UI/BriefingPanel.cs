@@ -80,7 +80,8 @@ namespace Aula0.UI
             var level = LevelManager.Instance != null ? LevelManager.Instance.Level : null;
             var mission = MissionManager.Instance != null ? MissionManager.Instance.Mission : null;
 
-            levelTag.text = level != null ? $"NIVEL {level.levelIndex} DE 10" : "AULA 0";
+            int totalLevels = LevelCatalog.Instance != null && LevelCatalog.Instance.levels != null ? LevelCatalog.Instance.levels.Length : 8;
+            levelTag.text = level != null ? $"NIVEL {level.levelIndex} DE {totalLevels}" : "AULA 0";
             title.text = level != null ? level.displayName.ToUpperInvariant() : "AULA 0";
             // Los nombres largos (p. ej. «Biblioteca / Centro de información») se achican para caber en una sola línea.
             title.fontSize = title.text.Length > 26 ? 54 : title.text.Length > 18 ? 74 : 92;
