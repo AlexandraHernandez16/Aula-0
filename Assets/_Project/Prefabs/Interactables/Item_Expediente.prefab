@@ -101,7 +101,6 @@ GameObject:
   - component: {fileID: 3646902051763698717}
   - component: {fileID: 7329671066316148127}
   - component: {fileID: 8450586503528656199}
-  - component: {fileID: 8817344037254222350}
   - component: {fileID: 4857319415007171706}
   m_Layer: 0
   m_Name: Item_Expediente
@@ -167,23 +166,6 @@ MonoBehaviour:
   requiresFlashlight: 0
   singleUse: 0
   item: {fileID: 11400000, guid: e237e73156a554adeae224ee60623608, type: 2}
---- !u!114 &8817344037254222350
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3660058218292374098}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c1432dc9a9d5e1d42953dd19180f0b6f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Aula0.Interaction.ObjectiveTarget
-  objectiveId: stamp_expediente
-  label: Expediente
-  markerOffset: {x: 0, y: 0.2, z: 0}
-  glow: 1
-  glowColor: {r: 1.5, g: 1.23, b: 0.375, a: 1.5}
 --- !u!114 &4857319415007171706
 MonoBehaviour:
   m_ObjectHideFlags: 0

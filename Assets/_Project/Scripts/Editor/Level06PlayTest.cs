@@ -153,7 +153,7 @@ namespace Aula0.EditorTools
                     Check(ids == "stamp_expediente, return_library", $"Misión: una tarea + salida ({ids})");
                     Check(CurrentObjective() == "stamp_expediente", "El objetivo activo es sellar el expediente");
                     Check(!Active(FindPickup()) && !Active(FindStamp()) && !Active(FindExit()), "El expediente, el sello y la salida están ocultos al empezar");
-                    Check(Active(FindRegistry(true)), "El registro (paso 1) está en la mesa del Archivo y brilla");
+                    Check(Active(FindRegistry(true)), "El registro (paso 1) está en la mesa del Archivo");
                     Shot("01_rectoria_inicio");
 
                     // ---------- 2. Ser atrapado ----------
@@ -186,6 +186,22 @@ namespace Aula0.EditorTools
                         $"Se conserva el equipo ({SessionState.GetString(P + "items", "")})");
                     Freeze();
 
+                    // La cámara resalta los objetos de la tarea, igual que en los demás niveles (sin marcadores HUD).
+                    var handCam = HandCamera.Instance;
+                    if (handCam != null && handCam.Unlocked) handCam.Toggle();
+                    State = "l6_camera";
+                    return;
+                }
+                case "l6_camera":
+                {
+                    if (InState < 1.2) return;
+                    int revealed = 0;
+                    foreach (var r in CameraRevealable.All) if (r.IsRevealed) revealed++;
+                    Check(revealed >= 1, $"La cámara revela los objetos de la tarea ({revealed} de {CameraRevealable.All.Count})");
+                    Shot("05_camara_registro");
+                    var handCam = HandCamera.Instance;
+                    if (handCam != null && handCam.IsOn) handCam.Toggle();
+
                     // ---------- 3. Completar Rectoría ----------
                     Say("-- Completar la misión --");
                     var stamp = FindStamp();
@@ -203,7 +219,7 @@ namespace Aula0.EditorTools
                     var chain = UnityEngine.Object.FindAnyObjectByType<MissionStepChain>();
                     Check(chain != null && chain.StepsDone == 1, "Leer el registro cumple el paso 1");
                     Check(Active(FindPickup()), "…y aparece el expediente 06-R");
-                    Check(!Active(FindRegistry(true)) && Active(FindRegistry(false)), "…el registro deja de brillar (se queda en la mesa)");
+                    Check(!Active(FindRegistry(true)) && Active(FindRegistry(false)), "…el registro inicial se desactiva (queda la copia leída en la mesa)");
                     Check(CurrentObjective() == "stamp_expediente", "Leer no es un objetivo propio: la tarea sigue siendo sellar");
                     FindPickup().Interact(Player.Interactor);
                     State = "picked";
@@ -341,14 +357,13 @@ namespace Aula0.EditorTools
             return all.Length > 0 ? all[0] : null;
         }
 
-        /// <summary>El registro: la versión que brilla (paso 1) o la copia sin brillo que queda tras leerlo.</summary>
-        static ReadableNote FindRegistry(bool glowing)
+        /// <summary>El registro: la copia inicial (paso 1) o la que queda tras leerlo (sin marcadores HUD).</summary>
+        static ReadableNote FindRegistry(bool initial)
         {
             foreach (var n in FindAll<ReadableNote>())
             {
-                if (!n.name.StartsWith("Note_registro_rectoria")) continue;
-                bool hasGlow = n.GetComponent<ObjectiveTarget>() != null;
-                if (hasGlow == glowing) return n;
+                string expected = initial ? "Note_registro_rectoria" : "Note_registro_rectoria_leido";
+                if (n.name == expected) return n;
             }
             return null;
         }

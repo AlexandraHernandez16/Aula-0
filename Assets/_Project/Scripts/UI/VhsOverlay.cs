@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using Aula0.Core;
+using Aula0.Levels;
 using Aula0.Player;
 
 namespace Aula0.UI
@@ -64,8 +65,33 @@ namespace Aula0.UI
             UiFactory.Place(rec.rectTransform, new Vector2(1f, 1f), new Vector2(-208f, -92f), new Vector2(160f, 50f));
             timecode = UiFactory.Label(root, "Timecode", "00:00:00", 40, TextAnchor.MiddleLeft, Color.white, Face.Ui);
             UiFactory.Place(timecode.rectTransform, new Vector2(0f, 0f), new Vector2(100f, 100f), new Vector2(400f, 50f));
-            tape = UiFactory.Label(root, "Tape", "SP   AULA 0 · BIBLIOTECA", 30, TextAnchor.MiddleRight, new Color(1f, 1f, 1f, 0.8f), Face.Ui);
+            tape = UiFactory.Label(root, "Tape", "SP   AULA 0 · " + TapeLevelName(), 30, TextAnchor.MiddleRight, new Color(1f, 1f, 1f, 0.8f), Face.Ui);
             UiFactory.Place(tape.rectTransform, new Vector2(1f, 0f), new Vector2(-100f, 100f), new Vector2(700f, 40f));
+        }
+
+        void Start() => RefreshTape();
+
+        void RefreshTape()
+        {
+            if (tape != null) tape.text = "SP   AULA 0 · " + TapeLevelName();
+        }
+
+        /// <summary>Nombre corto del nivel actual para la etiqueta de la cinta (1 Biblioteca … 8 CDS).</summary>
+        static string TapeLevelName()
+        {
+            var level = LevelManager.Instance != null ? LevelManager.Instance.Level : null;
+            switch (level != null ? level.levelIndex : 0)
+            {
+                case 1: return "BIBLIOTECA";
+                case 2: return "DOCENCIA 1";
+                case 3: return "DOCENCIA 4";
+                case 4: return "CAFETERÍA";
+                case 5: return "CECADEC";
+                case 6: return "RECTORÍA";
+                case 7: return "ESTACIONAMIENTO";
+                case 8: return "CDS";
+                default: return "AULA 0";
+            }
         }
 
         static RawImage NewRaw(Transform parent, string name, Texture tex)

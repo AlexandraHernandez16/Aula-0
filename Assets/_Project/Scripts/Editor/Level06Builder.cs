@@ -84,7 +84,7 @@ namespace Aula0.EditorTools
         static VolumeProfile profile, vhsProfile;
         static AudioLibrary lib;
         static Volume vhsVolume;
-        static GameObject stampStation, expedienteInScene, registryGlowing, registryRead;
+        static GameObject stampStation, expedienteInScene, registryInitial, registryRead;
         static int litCount, deadCount, flickerCount;
 
         static string ReportFile => Path.Combine(Directory.GetCurrentDirectory(), "Logs", "aula0_build_l6_report.txt");
@@ -546,16 +546,8 @@ namespace Aula0.EditorTools
             EdUtil.Set(pick, "prompt", "Recoger expediente");
             EdUtil.Set(pick, "completesObjectiveId", "");
 
-            // Paso 2 de la tarea principal: brilla mientras el objetivo activo es stamp_expediente (solo se ve al estar activo).
-            var target = root.AddComponent<ObjectiveTarget>();
-            EdUtil.Set(target, "objectiveId", "stamp_expediente");
-            EdUtil.Set(target, "label", "Expediente");
-            EdUtil.Set(target, "markerOffset", new Vector3(0f, 0.20f, 0f));
-            EdUtil.Set(target, "glowColor", new Color(1f, 0.82f, 0.25f) * 1.5f);
-
-            var reveal = root.AddComponent<CameraRevealable>();
-            EdUtil.Set(reveal, "auraMaterial", MaterialFactory.Get("M_CameraAura"));
-            EdUtil.Set(reveal, "auraSize", 0.6f);
+            // Paso 2 de la tarea principal: se revela con la cámara, como en los demás niveles (sin marcadores HUD).
+            CameraReveal(root, 0.6f, 0.08f);
             return SavePrefab(root, InteractFolder, false);
         }
 
@@ -919,8 +911,18 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             return root;
         }
 
-        /// <param name="glowObjectiveId">Si se indica, la nota brilla mientras ese objetivo está activo (no lo completa).</param>
-        static GameObject PlaceNote(NoteDefinition note, Vector3 pos, float yaw, string prompt, string glowObjectiveId, string label)
+        /// <summary>Brillo diegético con la cámara (el único indicador permitido, igual que en los otros niveles).</summary>
+        static void CameraReveal(GameObject go, float size, float offsetY = 0.18f)
+        {
+            if (go == null) return;
+            var reveal = go.AddComponent<CameraRevealable>();
+            EdUtil.Set(reveal, "auraMaterial", MaterialFactory.Get("M_CameraAura"));
+            EdUtil.Set(reveal, "auraSize", size);
+            EdUtil.Set(reveal, "auraOffset", new Vector3(0f, offsetY, 0f));
+        }
+
+        /// <summary>Coloca una nota legible, sin marcadores HUD (se revela con la cámara si se indica).</summary>
+        static GameObject PlaceNote(NoteDefinition note, Vector3 pos, float yaw, string prompt, bool cameraReveal = false)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(K.note, gInter);
             go.name = "Note_" + note.id;
@@ -930,14 +932,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             EdUtil.Set(rn, "note", note);
             EdUtil.Set(rn, "prompt", prompt);
             EdUtil.Set(rn, "completesObjectiveId", "");
-            if (!string.IsNullOrEmpty(glowObjectiveId))
-            {
-                var target = go.AddComponent<ObjectiveTarget>();
-                EdUtil.Set(target, "objectiveId", glowObjectiveId);
-                EdUtil.Set(target, "label", label ?? "Objetivo");
-                EdUtil.Set(target, "markerOffset", new Vector3(0f, 0.16f, 0f));
-                EdUtil.Set(target, "glowColor", new Color(1f, 0.82f, 0.25f) * 1.5f);
-            }
+            if (cameraReveal) CameraReveal(go, 0.55f);
             return go;
         }
 
@@ -1050,8 +1045,8 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             // Mesa de consulta con el registro, al sur de las estanterías.
             Desk(gFurn, new Vector3(2.8f, 0f, 13.2f), 0f);
             // Paso 1: el registro brilla hasta leerlo; entonces se cambia por la misma nota sin brillo (MissionStepChain).
-            registryGlowing = PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro", "stamp_expediente", "Registro");
-            registryRead = PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro", null, null);
+            registryInitial = PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro", cameraReveal: true);
+            registryRead = PlaceNote(noteRegistry, RegistryPos, 15f, "Leer registro");
             registryRead.name = "Note_registro_rectoria_leido";
             registryRead.SetActive(false);
             DeskLamp(new Vector3(3.4f, 0.75f, 12.9f));
@@ -1068,7 +1063,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             expedienteInScene = Inst(K.expediente, gInter, ExpedientePos.x, ExpedientePos.y, ExpedientePos.z, 0f);
             expedienteInScene.SetActive(false);
             Chair(gFurn, new Vector3(9.3f, 0f, 18.6f), 180f);
-            PlaceNote(noteAviso, new Vector3(9.85f, 0.757f, 17.25f), -10f, "Leer aviso", null, null);
+            PlaceNote(noteAviso, new Vector3(9.85f, 0.757f, 17.25f), -10f, "Leer aviso");
 
             // Archiveros contra el muro norte.
             for (int i = 0; i < 3; i++) Inst(K.filingCabinet, gFurn, 1.5f + i * 0.6f, 0f, 20.65f, 180f);
@@ -1119,12 +1114,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             EdUtil.Set(stamp, "completesObjectiveId", "stamp_expediente");
             EdUtil.Set(stamp, "requiredItemId", "expediente");
             EdUtil.Set(stamp, "toast", "Tu expediente quedó sellado. Vuelve a la entrada de la Rectoría.");
-
-            var target = root.AddComponent<ObjectiveTarget>();
-            EdUtil.Set(target, "objectiveId", "stamp_expediente");
-            EdUtil.Set(target, "label", "Sello");
-            EdUtil.Set(target, "markerOffset", new Vector3(0f, 0.35f, 0f));
-            EdUtil.Set(target, "glowColor", new Color(1f, 0.75f, 0.25f) * 1.5f);
+            CameraReveal(root, 0.65f, 0.25f);
 
             root.SetActive(false);
             stampStation = root;
@@ -1290,11 +1280,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
             var exit = leaf.AddComponent<LevelExitDoor>();
             EdUtil.Set(exit, "prompt", "Volver a la biblioteca");
             EdUtil.Set(exit, "completesObjectiveId", "return_library");
-            var exitTarget = leaf.AddComponent<ObjectiveTarget>();
-            EdUtil.Set(exitTarget, "objectiveId", "return_library");
-            EdUtil.Set(exitTarget, "label", "Salida");
-            EdUtil.Set(exitTarget, "glow", false);
-            EdUtil.Set(exitTarget, "markerOffset", new Vector3(0f, 1.2f, 0f));
+            CameraReveal(leaf, 1.1f, 1.2f);
             var sign = Box(door.transform, "Sign_Biblioteca", new Vector3(0.9f, 0.22f, 0.03f), "M_ExitGreen", new Vector3(ExitDoorPos.x, 2.2f, 0.115f), false);
             KitBuilder.Text(sign.transform, "BIBLIOTECA", 0.075f, Color.white, new Vector3(0f, 0.11f, 0.02f));
             var glow = new GameObject("ExitGlow");
@@ -1368,7 +1354,7 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
                 for (int k = 0; k < off.Length; k++) d.GetArrayElementAtIndex(k).objectReferenceValue = off[k];
                 e.FindPropertyRelative("toast").stringValue = toast;
             }
-            SetStep(0, "Leer el registro", noteRegistry.id, "", new[] { expedienteInScene, registryRead }, new[] { registryGlowing },
+            SetStep(0, "Leer el registro", noteRegistry.id, "", new[] { expedienteInScene, registryRead }, new[] { registryInitial },
                 "El registro indica el pasillo norte del Archivo. Busca tu expediente.");
             SetStep(1, "Recoger el expediente", "", expedienteItem.id, new[] { stampStation }, new GameObject[0],
                 "Lleva el expediente a Secretaría y séllalo.");
@@ -1618,7 +1604,9 @@ La sesión queda abierta hasta que el solicitante deje de mirar.";
 #pragma warning disable CS0618
                 var ls = new LightingSettings
                 {
-                    lightmapper = LightingSettings.Lightmapper.UnityComputeGPU,
+                    // Mismo horneado que los demás niveles (p. ej. Level02Builder): en este equipo el GPU dejó lightmaps
+                    // sobreexpuestos en Rectoría; ProgressiveCPU mantiene el aspecto homogéneo del juego.
+                    lightmapper = LightingSettings.Lightmapper.ProgressiveCPU,
                     bakedGI = true,
                     realtimeGI = false,
                     autoGenerate = false,
