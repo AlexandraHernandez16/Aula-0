@@ -14,6 +14,7 @@ namespace Aula0.Interaction
         [Tooltip("Dónde aparece el jugador al salir.")]
         [SerializeField] Transform exitPoint;
         [SerializeField] float cameraHeight = 0.55f;
+        [Tooltip("Sin uso desde 2026-12-03: todos los escondites permiten girar 360° (PlayerHide). Se conserva porque los constructores lo escriben.")]
         [SerializeField] float lookRange = 60f;
         [SerializeField] bool available = true;
 

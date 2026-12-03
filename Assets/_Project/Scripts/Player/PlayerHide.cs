@@ -6,13 +6,16 @@ using Aula0.Interaction;
 namespace Aula0.Player
 {
     /// <summary>
-    /// Estado "escondido": el jugador se coloca en el escondite, pierde el movimiento, la mirada queda limitada
-    /// y los profesores no pueden verlo. Al salir hay 0.5 s de vulnerabilidad (animación de salida).
+    /// Estado "escondido": el jugador se coloca en el escondite, pierde el movimiento, puede girar la mirada
+    /// 360° (la inclinación queda en ±50°) y los profesores no pueden verlo. Al salir hay 0.5 s de vulnerabilidad
+    /// (animación de salida).
     /// </summary>
     public class PlayerHide : MonoBehaviour
     {
         const float EnterSeconds = 0.45f;
         const float ExitSeconds = 0.5f;
+        /// <summary>±180° alrededor del centro = sin límite de giro horizontal.</summary>
+        const float FullTurn = 180f;
 
         CharacterController controller;
         PlayerLook look;
@@ -77,7 +80,8 @@ namespace Aula0.Player
             }
             transform.position = endPos;
             look.SetYaw(endYaw);
-            look.SetLookLimit(endYaw, spot.LookRange);
+            // Giro horizontal completo en todos los escondites (decisión 2026-12-03); solo se limita la inclinación.
+            look.SetLookLimit(endYaw, FullTurn);
             transitioning = false;
         }
 

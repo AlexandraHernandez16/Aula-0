@@ -22,6 +22,8 @@ namespace Aula0.UI
         BriefingPanel briefing;
         VhsOverlay vhs;
 
+        bool briefingOverPause;
+
         public bool BriefingOpen => briefing != null && briefing.IsOpen;
 
         void Awake()
@@ -47,6 +49,7 @@ namespace Aula0.UI
             pause.Build(canvas.transform);
             briefing.Build(canvas.transform);
             end.Build(canvas.transform);
+            briefing.Closed += OnBriefingClosed;
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -63,8 +66,27 @@ namespace Aula0.UI
 
         public void ShowBriefing()
         {
-            if (pause != null && pause.IsOpen) pause.Resume();
-            briefing.Show();
+            // Desde Pausa > Instrucciones: se abren encima del menú (sigue en pausa) y al cerrarlas se vuelve a él.
+            briefingOverPause = pause != null && pause.IsOpen;
+            if (briefingOverPause) pause.SetCovered(true);
+            briefing.Show(briefingOverPause);
+        }
+
+        void OnBriefingClosed()
+        {
+            if (!briefingOverPause) return;
+            StartCoroutine(UncoverPauseNextFrame());
+        }
+
+        /// <summary>
+        /// Un fotograma después, para que la misma pulsación (Enter / A) que cerró las instrucciones no active
+        /// «Reanudar», que queda seleccionado al reaparecer el menú. Mientras, ESC no hace nada (sigue en pausa).
+        /// </summary>
+        IEnumerator UncoverPauseNextFrame()
+        {
+            yield return null;
+            briefingOverPause = false;
+            pause.SetCovered(false);
         }
 
         public void DismissBriefing() => briefing.Close();
@@ -74,7 +96,10 @@ namespace Aula0.UI
             hud.SetVisible(!briefing.IsOpen);
             if (briefing.IsOpen)
             {
-                if (PlayerInput.ConfirmPressed || PlayerInput.InteractPressed) briefing.Close();
+                // Abiertas desde la pausa, ESC también regresa al menú.
+                bool back = briefingOverPause && (PlayerInput.PausePressed || PlayerInput.CancelPressed);
+                bool fresh = Time.frameCount > briefing.OpenedFrame; // la pulsación que la abrió no la cierra
+                if (fresh && (back || PlayerInput.ConfirmPressed || PlayerInput.InteractPressed)) briefing.Close();
                 return;
             }
             if (GameState.Captured) return;

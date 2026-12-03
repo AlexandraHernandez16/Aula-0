@@ -9,7 +9,7 @@ using Aula0.Player;
 namespace Aula0.Levels
 {
     /// <summary>
-    /// Secuencia de salida del estacionamiento infinito (Nivel 7): al reunir las firmas, el propio estacionamiento señala el
+    /// Secuencia de salida del estacionamiento infinito (Nivel 7): al reunir las firmas y los 3 autos, el propio estacionamiento señala el
     /// camino. Sin mapa ni brújula: es una guía diegética, como las señales verdes del Nivel 2.
     /// 1) Temblor: las luminarias se apagan un instante y suena un golpe grave.
     /// 2) La salida (caseta y pluma) aparece lejos, en una dirección al azar (<see cref="ParkingWorld.PlaceExit"/>), y su
@@ -20,7 +20,8 @@ namespace Aula0.Levels
     /// </summary>
     public class HeadlightGuide : MonoBehaviour
     {
-        [SerializeField] string objectiveId = "collect_signatures_est";
+        [Tooltip("Objetivo que dispara la secuencia: el último antes de la salida (los autos, que van después de las firmas).")]
+        [SerializeField] string objectiveId = "find_cars";
         [Tooltip("Distancia (m) a la que aparece la salida.")]
         [SerializeField] Vector2 exitDistance = new Vector2(130f, 170f);
         [Tooltip("Hasta dónde (m, a lo largo de la ruta) se encienden autos por delante del jugador.")]

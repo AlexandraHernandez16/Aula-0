@@ -110,6 +110,14 @@ namespace Aula0.EditorTools
 
         // ---------- Autos ----------
         /// <summary>Altura (local) del borde superior de la carrocería baja en esa z (para apoyar una firma en el cofre).</summary>
+        /// <summary>¿El tramo del cofre alrededor de <paramref name="hoodZ"/> (±0.2 m) queda por delante de la cabina?</summary>
+        static bool HasHood(CarSpec s, float hoodZ)
+        {
+            float cabinFront = float.MinValue;
+            foreach (var p in s.cabin) cabinFront = Mathf.Max(cabinFront, p.x);
+            return hoodZ - 0.2f >= cabinFront;
+        }
+
         static float TopY(CarSpec s, float z)
         {
             float best = 0f;
@@ -176,14 +184,19 @@ namespace Aula0.EditorTools
             EdUtil.Set(cl, "beam", beam);
             EdUtil.Set(cl, "front", front.transform);
 
-            // Punto de apoyo para una firma: sobre el cofre, un poco descentrado, siguiendo la pendiente.
+            // Punto de apoyo para una firma: sobre el cofre, un poco descentrado, siguiendo la pendiente. Solo si el cofre
+            // queda por delante de la cabina: la van no tiene cofre (su parabrisas empieza en el frente) y el punto caería
+            // dentro de la cabina, detrás del vidrio, donde la firma no se puede tomar.
             float hz = s.frontZ - 0.95f;
-            float y0 = TopY(s, hz - 0.2f), y1 = TopY(s, hz + 0.2f);
-            var anchor = new GameObject("Anchor_Cofre");
-            anchor.transform.SetParent(root.transform, false);
-            anchor.transform.localPosition = new Vector3(0.12f, TopY(s, hz) + 0.006f, hz);
-            anchor.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(y1 - y0, 0.4f) * Mathf.Rad2Deg, 0f, 0f);
-            EdUtil.Set(anchor.AddComponent<SignatureAnchor>(), "label", "Cofre de un auto");
+            if (HasHood(s, hz))
+            {
+                float y0 = TopY(s, hz - 0.2f), y1 = TopY(s, hz + 0.2f);
+                var anchor = new GameObject("Anchor_Cofre");
+                anchor.transform.SetParent(root.transform, false);
+                anchor.transform.localPosition = new Vector3(0.12f, TopY(s, hz) + 0.006f, hz);
+                anchor.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(y1 - y0, 0.4f) * Mathf.Rad2Deg, 0f, 0f);
+                EdUtil.Set(anchor.AddComponent<SignatureAnchor>(), "label", "Cofre de un auto");
+            }
 
             if (hide)
             {

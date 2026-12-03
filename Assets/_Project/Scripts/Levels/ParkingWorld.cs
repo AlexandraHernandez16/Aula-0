@@ -38,6 +38,8 @@ namespace Aula0.Levels
         [Tooltip("Radio (en bloques) de los halos lejanos (solo luz, sin objetos).")]
         [SerializeField] int farHaloRadius = 6;
         [Range(0f, 0.5f)] [SerializeField] float setPieceChance = 0.14f;
+        [Tooltip("Probabilidad de que una camioneta (SUV) intacta sea escondite. 1 = todas: regla fácil de aprender para el jugador.")]
+        [Range(0f, 1f)] [SerializeField] float suvHideChance = 1f;
 
         [Header("NavMesh")]
         [SerializeField] float navExtent = 80f;
@@ -107,8 +109,15 @@ namespace Aula0.Levels
             public GameObject anchor;
             public Transform hidePoint, exitPoint;
             public HideSpot hide;
+            public CarHuntTarget hunt;
         }
 
+        /// <summary>Cajón reservado para uno de los autos únicos del objetivo de los autos (<see cref="CarHunt"/>).</summary>
+        struct HuntStall { public int target, kind; }
+
+        readonly Dictionary<long, HuntStall> huntStalls = new Dictionary<long, HuntStall>();
+        readonly Dictionary<int, long> huntKeys = new Dictionary<int, long>();
+        readonly HashSet<int> huntFound = new HashSet<int>();
         readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>();
         readonly Dictionary<GameObject, Stack<GameObject>> pools = new Dictionary<GameObject, Stack<GameObject>>();
         readonly Dictionary<GameObject, CarParts> carParts = new Dictionary<GameObject, CarParts>();
@@ -150,6 +159,7 @@ namespace Aula0.Levels
             Seed = seed;
             forced.Clear();
             litCars.Clear();
+            ClearHunt();
             exitChunk = null;
             exitAvenue.Clear();
             forced[Vector2Int.zero] = (StartPiece, 0);
@@ -207,6 +217,7 @@ namespace Aula0.Levels
             pools.Clear();
             carParts.Clear();
             forced.Clear();
+            ClearHunt();
             exitChunk = null;
             exitAvenue.Clear();
             if (worldRoot != null) Kill(worldRoot.gameObject);
@@ -619,7 +630,9 @@ namespace Aula0.Levels
                     }
                     foreach (float side in new[] { -1f, 1f })
                     {
-                        if (motoRow) PlaceMotos(ch, rng, deco, xc, zc, side);
+                        if (huntStalls.Count > 0 && huntStalls.TryGetValue(CarKey(c, carIndex), out var hunt))
+                            PlaceCar(ch, rng, deco, xc, zc + side * 2.5f, side, carIndex, hunt);
+                        else if (motoRow) PlaceMotos(ch, rng, deco, xc, zc, side);
                         else if (rng.NextDouble() < fill) PlaceCar(ch, rng, deco, xc, zc + side * 2.5f, side, carIndex);
                         else if (sparse && rng.NextDouble() < 0.04) Vegetation(ch, rng, xc, zc + side * 2.5f);
                         carIndex++;
@@ -768,17 +781,21 @@ namespace Aula0.Levels
             return 0;
         }
 
-        void PlaceCar(Chunk ch, System.Random rng, Batch deco, float x, float z, float side, int index)
+        static long CarKey(Vector2Int c, int index) => ((long)(c.x & 0xFFFFF) << 40) | ((long)(c.y & 0xFFFFF) << 20) | (uint)index;
+
+        void PlaceCar(Chunk ch, System.Random rng, Batch deco, float x, float z, float side, int index, HuntStall? huntStall = null)
         {
-            int ki = PickKind(rng);
+            // Un auto del objetivo de los autos: siempre su modelo y su color, intacto y sin escondite (se reconoce a simple vista).
+            bool isHunt = huntStall.HasValue;
+            int ki = isHunt ? huntStall.Value.kind : PickKind(rng);
             var kind = kit.cars[ki];
             bool backIn = rng.NextDouble() < 0.55;
             float yaw = (side > 0f ? (backIn ? 0f : 180f) : (backIn ? 180f : 0f)) + R(rng, -2.5f, 2.5f);
             var anomaly = Anomaly.None;
-            if (ch.anomalous && rng.NextDouble() < 0.4) anomaly = (Anomaly)(1 + rng.Next(11));
+            if (!isHunt && ch.anomalous && rng.NextDouble() < 0.4) anomaly = (Anomaly)(1 + rng.Next(11));
             bool isSuv = kind.name == "SUV";
-            bool hide = anomaly == Anomaly.None && isSuv && kit.suvHide != null && rng.NextDouble() < 0.45;
-            bool doorOpen = anomaly == Anomaly.None && ki == 0 && kit.sedanDoorOpen != null && rng.NextDouble() < 0.03;
+            bool hide = !isHunt && anomaly == Anomaly.None && isSuv && kit.suvHide != null && rng.NextDouble() < suvHideChance;
+            bool doorOpen = !isHunt && anomaly == Anomaly.None && ki == 0 && kit.sedanDoorOpen != null && rng.NextDouble() < 0.03;
             bool tails = rng.NextDouble() < 0.07;
             bool glassLit = rng.NextDouble() < 0.05;
             bool parkedOn = rng.NextDouble() < 0.045; // alguien dejó los faros prendidos (sin conductor)
@@ -829,7 +846,8 @@ namespace Aula0.Levels
             if (!doorOpen)
             {
                 var mats = p.renderer.sharedMaterials;
-                bool signature = kind.signaturePaints != null && kind.signaturePaints.Length > 0 && rng.NextDouble() < 0.8;
+                // El color característico es solo del ejemplar único del reto: las copias normales llevan un color común.
+                bool signature = isHunt && kind.signaturePaints != null && kind.signaturePaints.Length > 0;
                 mats[0] = signature ? kind.signaturePaints[rng.Next(kind.signaturePaints.Length)] : kit.paints[rng.Next(kit.paints.Length)];
                 mats[1] = glassLit ? kit.glassLit : kit.glass;
                 mats[6] = tails ? kit.tailOn : kit.tailOff;
@@ -837,8 +855,15 @@ namespace Aula0.Levels
                 p.renderer.sharedMaterials = mats;
             }
 
-            long key = ((long)(ch.c.x & 0xFFFFF) << 40) | ((long)(ch.c.y & 0xFFFFF) << 20) | (uint)index;
+            long key = CarKey(ch.c, index);
             bool normal = anomaly == Anomaly.None;
+            if (isHunt)
+            {
+                if (p.hunt == null) p.hunt = go.AddComponent<CarHuntTarget>();
+                p.hunt.Setup(huntStall.Value.target);
+                p.hunt.enabled = !huntFound.Contains(huntStall.Value.target);
+            }
+            else if (p.hunt != null) { p.hunt.Setup(-1); p.hunt.enabled = false; }
             if (p.lights != null) p.lights.ResetState(tails && anomaly != Anomaly.Unloaded, normal && (parkedOn || litCars.Contains(key)));
             ch.cars.Add(new CarRef { key = key, lights = p.lights, guide = normal });
             if (p.anchor != null)
@@ -883,6 +908,127 @@ namespace Aula0.Levels
                     Quaternion.Euler(R(rng, -25f, 25f), a * Mathf.Rad2Deg, R(rng, -25f, 25f)));
                 go.transform.localScale = new Vector3(R(rng, 0.35f, 0.9f), R(rng, 0.08f, 0.16f), R(rng, 0.3f, 0.8f));
             }
+        }
+
+        // ---------- Objetivo de los autos únicos (find_cars) ----------
+        void ClearHunt()
+        {
+            huntStalls.Clear();
+            huntKeys.Clear();
+            huntFound.Clear();
+        }
+
+        /// <summary>Índice del tipo de auto en el kit por su nombre (-1 si no existe).</summary>
+        public int KindIndex(string kindName)
+        {
+            if (kit == null || kit.cars == null) return -1;
+            for (int i = 0; i < kit.cars.Length; i++) if (kit.cars[i].name == kindName) return i;
+            return -1;
+        }
+
+        static bool StallSkipped(bool drive, bool alley, int slot) => (drive && slot <= 2) || (alley && slot >= 4 && slot <= 8) || (slot == 6 && !alley);
+
+        bool IsMotoRow(Vector2Int c, int row) => kit.motos != null && kit.motos.Length > 0 && !IsAnomalous(c) && !IsSparse(c) && H01(c.x, c.y, 80 + row) < 0.14f;
+
+        /// <summary>Número de cajón (el mismo que lleva <see cref="BuildRows"/>) de esa hilera, posición y lado.</summary>
+        int StallIndex(Vector2Int c, int row, int slot, float side)
+        {
+            bool drive = IsDriveColumn(c.x), alley = IsAlleyColumn(c.x);
+            int idx = 0;
+            for (int r = 0; r < 2; r++)
+                for (int s = 0; s < 13; s++)
+                {
+                    if (StallSkipped(drive, alley, s)) continue;
+                    if (r == row && s == slot) return idx + (side > 0f ? 1 : 0);
+                    idx += 2;
+                }
+            return -1;
+        }
+
+        /// <summary>
+        /// Reserva un cajón para el auto <paramref name="target"/> del reto (sustituye la reserva anterior de ese auto) en
+        /// un bloque de hileras que aún no se ha generado, a <paramref name="minDist"/>-<paramref name="maxDist"/> m de
+        /// <paramref name="from"/> y lejos de <paramref name="avoid"/>. El auto aparece cuando se genera ese bloque.
+        /// </summary>
+        public bool ReserveHuntStall(int target, string kindName, Vector3 from, float minDist, float maxDist,
+            IList<Vector3> avoid, float minSeparation, System.Random rng, out Vector3 pos)
+        {
+            pos = Vector3.zero;
+            int ki = KindIndex(kindName);
+            if (ki < 0) return false;
+            if (huntKeys.TryGetValue(target, out long old)) { huntStalls.Remove(old); huntKeys.Remove(target); }
+
+            for (int attempt = 0; attempt < 300; attempt++)
+            {
+                float a = (float)(rng.NextDouble() * Math.PI * 2.0);
+                float d = minDist + (float)rng.NextDouble() * (maxDist - minDist);
+                var c = ToChunk(from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * d);
+                if (chunks.ContainsKey(c) || NearStart(c) || IsAnomalous(c) || SetPieceAt(c, out _) != None) continue;
+                if (exitChunk.HasValue && (c - exitChunk.Value).sqrMagnitude <= 2) continue;
+                bool sameChunk = false;
+                foreach (var k in huntKeys.Values) if (ToChunkFromKey(k) == c) { sameChunk = true; break; }
+                if (sameChunk) continue;
+
+                int row = rng.Next(2);
+                if (IsMotoRow(c, row)) continue;
+                int slot = rng.Next(13);
+                if (StallSkipped(IsDriveColumn(c.x), IsAlleyColumn(c.x), slot)) continue;
+                float side = rng.NextDouble() < 0.5 ? -1f : 1f;
+
+                float zc = row == 0 ? -8.5f : 8.5f, xc = -16.9f + slot * 2.6f + 1.3f;
+                Vector3 p = Center(c) + new Vector3(xc, 0f, zc + side * 2.5f);
+                Vector3 fd = p - from;
+                float flat = new Vector2(fd.x, fd.z).magnitude;
+                if (flat < minDist * 0.8f || flat > maxDist * 1.2f) continue;
+                bool tooClose = false;
+                if (avoid != null)
+                    foreach (var q in avoid) if (new Vector2(q.x - p.x, q.z - p.z).magnitude < minSeparation) { tooClose = true; break; }
+                if (tooClose) continue;
+
+                long key = CarKey(c, StallIndex(c, row, slot, side));
+                huntStalls[key] = new HuntStall { target = target, kind = ki };
+                huntKeys[target] = key;
+                pos = p;
+                return true;
+            }
+            return false;
+        }
+
+        static Vector2Int ToChunkFromKey(long key)
+        {
+            int x = (int)((key >> 40) & 0xFFFFF), z = (int)((key >> 20) & 0xFFFFF);
+            if (x >= 0x80000) x -= 0x100000;
+            if (z >= 0x80000) z -= 0x100000;
+            return new Vector2Int(x, z);
+        }
+
+        /// <summary>¿El auto <paramref name="target"/> tiene un cajón reservado? (Una pieza forzada encima lo anula.)</summary>
+        public bool HasHuntStall(int target) => huntKeys.ContainsKey(target);
+
+        /// <summary>Una pieza forzada (la salida, capturas) ocupa el bloque: los autos del reto que estaban ahí pierden su cajón.</summary>
+        void DropHuntStallsAt(Vector2Int c)
+        {
+            if (huntKeys.Count == 0) return;
+            var drop = new List<int>();
+            foreach (var kv in huntKeys) if (ToChunkFromKey(kv.Value) == c) drop.Add(kv.Key);
+            foreach (int t in drop) { huntStalls.Remove(huntKeys[t]); huntKeys.Remove(t); }
+        }
+
+        /// <summary>El auto ya se encontró: sigue en su sitio (el bloque se regenera igual), pero ya no se puede revisar.</summary>
+        public void MarkHuntFound(int target)
+        {
+            huntFound.Add(target);
+            foreach (var p in carParts.Values)
+                if (p.hunt != null && p.hunt.TargetIndex == target) p.hunt.enabled = false;
+        }
+
+        /// <summary>Auto del reto generado ahora mismo (null si su bloque no está generado). Para pruebas.</summary>
+        public CarHuntTarget FindHuntCar(int target)
+        {
+            if (!huntKeys.TryGetValue(target, out long key) || !chunks.ContainsKey(ToChunkFromKey(key))) return null;
+            foreach (var p in carParts.Values)
+                if (p.hunt != null && p.hunt.TargetIndex == target && p.hunt.gameObject.activeInHierarchy) return p.hunt;
+            return null;
         }
 
         // ---------- Bruma ----------
@@ -1186,6 +1332,7 @@ namespace Aula0.Levels
                 var sp = kit.setPieces[i] != null ? kit.setPieces[i].GetComponent<ParkingSetPiece>() : null;
                 if (sp == null || sp.id != id) continue;
                 forced[c] = (i, rot);
+                DropHuntStallsAt(c);
                 Regenerate(c);
                 return;
             }
@@ -1197,6 +1344,7 @@ namespace Aula0.Levels
         {
             var exitLocal = kit.exitPiece.transform.Find("ExitPoint");
             forced[c] = (ExitPiece, rot);
+            DropHuntStallsAt(c);
             exitChunk = c;
             ExitPoint = Center(c) + Quaternion.Euler(0f, rot * 90f, 0f) * (exitLocal != null ? exitLocal.localPosition : Vector3.zero);
             Regenerate(c);
@@ -1240,6 +1388,7 @@ namespace Aula0.Levels
                 float exitDistance = new Vector2(exitPoint.x - from.x, exitPoint.z - from.z).magnitude;
                 if (tries < 30 && (exitDistance < minDistance || exitDistance > maxDistance)) continue;
                 forced[c] = (ExitPiece, bestRot);
+                DropHuntStallsAt(c);
                 exitChunk = c;
                 ExitPoint = exitPoint;
                 RebuildFarHalos(ToChunk(from));

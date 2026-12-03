@@ -8,8 +8,8 @@ using Aula0.Missions;
 namespace Aula0.UI
 {
     /// <summary>
-    /// Menú de pausa (ESC): Reanudar, Misión actual, Opciones (sensibilidad, brillo, calidad, volúmenes)
-    /// y Salir al menú principal. Muestra el nivel actual y si el checkpoint ya fue alcanzado.
+    /// Menú de pausa (ESC): muestra el objetivo actual con su pista (el HUD no lo enseña por defecto), el nivel y el
+    /// checkpoint, y los botones Reanudar, Misión completa, Instrucciones, Opciones y Salir al menú principal.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -17,7 +17,7 @@ namespace Aula0.UI
 
         GameObject root;
         GameObject mainPage, missionPage, optionsPage;
-        Text levelText, missionText;
+        Text levelText, missionText, objectiveText;
         OptionsPage options;
         Page page;
 
@@ -31,9 +31,9 @@ namespace Aula0.UI
             UiFactory.Fill(dim.rectTransform);
 
             var title = UiFactory.Label(root.transform, "Title", "PAUSA", 84, TextAnchor.MiddleCenter, UiFactory.Accent, Face.Title);
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 330f), new Vector2(800f, 90f));
+            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 430f), new Vector2(800f, 90f));
             levelText = UiFactory.Label(root.transform, "Level", "", 26, TextAnchor.MiddleCenter, UiFactory.Dim);
-            UiFactory.Place(levelText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 262f), new Vector2(900f, 40f));
+            UiFactory.Place(levelText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 365f), new Vector2(900f, 40f));
 
             BuildMain();
             BuildMission();
@@ -47,11 +47,42 @@ namespace Aula0.UI
             var rt = (RectTransform)mainPage.transform;
             UiFactory.Fill(rt);
             var c = new Vector2(0.5f, 0.5f);
-            UiFactory.MakeButton(rt, "Reanudar", c, new Vector2(0f, 175f), new Vector2(560f, 68f), Resume);
-            UiFactory.MakeButton(rt, "Misión actual", c, new Vector2(0f, 95f), new Vector2(560f, 68f), () => Show(Page.Mission));
-            UiFactory.MakeButton(rt, "Instrucciones", c, new Vector2(0f, 15f), new Vector2(560f, 68f), () => { if (GameUI.Instance != null) GameUI.Instance.ShowBriefing(); });
-            UiFactory.MakeButton(rt, "Opciones", c, new Vector2(0f, -65f), new Vector2(560f, 68f), () => Show(Page.Options));
-            UiFactory.MakeButton(rt, "Salir al menú principal", c, new Vector2(0f, -145f), new Vector2(560f, 68f), () => { Resume(); LevelManager.LoadMainMenu(); });
+
+            // Objetivo actual: es lo primero que se ve al pausar (el HUD ya no lo muestra salvo que se pida en Opciones).
+            var box = UiFactory.Box(rt, "ObjectiveBox", new Color(0.02f, 0.03f, 0.02f, 0.66f));
+            UiFactory.Place(box.rectTransform, c, new Vector2(0f, 225f), new Vector2(900f, 220f)); // cabe una pista de 3 renglones
+            var edge = UiFactory.Box(box.rectTransform, "Edge", UiFactory.Accent);
+            edge.rectTransform.anchorMin = Vector2.zero;
+            edge.rectTransform.anchorMax = new Vector2(0f, 1f);
+            edge.rectTransform.offsetMin = Vector2.zero;
+            edge.rectTransform.offsetMax = new Vector2(5f, 0f);
+            objectiveText = UiFactory.Label(box.rectTransform, "Text", "", 30, TextAnchor.MiddleLeft, UiFactory.Ink, Face.Ui);
+            UiFactory.Fill(objectiveText.rectTransform);
+            objectiveText.rectTransform.offsetMin = new Vector2(30f, 8f);
+            objectiveText.rectTransform.offsetMax = new Vector2(-20f, -8f);
+
+            UiFactory.MakeButton(rt, "Reanudar", c, new Vector2(0f, 55f), new Vector2(560f, 64f), Resume);
+            UiFactory.MakeButton(rt, "Misión completa", c, new Vector2(0f, -20f), new Vector2(560f, 64f), () => Show(Page.Mission));
+            UiFactory.MakeButton(rt, "Instrucciones", c, new Vector2(0f, -95f), new Vector2(560f, 64f), () => { if (GameUI.Instance != null) GameUI.Instance.ShowBriefing(); });
+            UiFactory.MakeButton(rt, "Opciones", c, new Vector2(0f, -170f), new Vector2(560f, 64f), () => Show(Page.Options));
+            UiFactory.MakeButton(rt, "Salir al menú principal", c, new Vector2(0f, -245f), new Vector2(560f, 64f), () => { Resume(); LevelManager.LoadMainMenu(); });
+        }
+
+        /// <summary>Objetivo en curso con su progreso y pista, igual que el panel del HUD.</summary>
+        void RefreshObjective()
+        {
+            var mm = MissionManager.Instance;
+            var current = mm != null ? mm.CurrentObjective : null;
+            if (current == null)
+            {
+                objectiveText.text = mm != null && mm.Mission != null && mm.TotalCount > 0
+                    ? "<color=#C7D661><size=23>OBJETIVOS CUMPLIDOS</size></color>\nNo queda nada pendiente."
+                    : "<color=#C7D661><size=23>OBJETIVO</size></color>\nExplora.";
+                return;
+            }
+            string hint = string.IsNullOrEmpty(current.hint) ? "" : "\n<size=23><color=#E0E8D19E>" + current.hint + "</color></size>";
+            objectiveText.text = $"<color=#C7D661><size=23>OBJETIVO {mm.CompletedCount + 1} DE {mm.TotalCount}</size></color>\n"
+                                 + current.description + mm.ProgressSuffix(current.id) + hint;
         }
 
         void BuildMission()
@@ -100,6 +131,17 @@ namespace Aula0.UI
             GameState.SetPaused(false);
         }
 
+        /// <summary>
+        /// Oculta el menú sin cerrarlo (sigue en pausa) mientras otra pantalla lo tapa, p. ej. Instrucciones; al
+        /// destaparlo vuelve a la página principal.
+        /// </summary>
+        public void SetCovered(bool covered)
+        {
+            if (!IsOpen) return;
+            root.SetActive(!covered);
+            if (!covered) Show(Page.Main);
+        }
+
         void Show(Page next)
         {
             page = next;
@@ -107,7 +149,7 @@ namespace Aula0.UI
             missionPage.SetActive(next == Page.Mission);
             optionsPage.SetActive(next == Page.Options);
 
-            if (next == Page.Main) RefreshLevelInfo();
+            if (next == Page.Main) { RefreshLevelInfo(); RefreshObjective(); }
             if (next == Page.Mission) RefreshMission();
             if (next == Page.Options) options.Refresh();
             UiFactory.SelectFirst(next == Page.Main ? mainPage.transform : next == Page.Mission ? missionPage.transform : optionsPage.transform);

@@ -20,10 +20,15 @@ namespace Aula0.UI
         readonly Text[] keyCaps = new Text[KeyCount];
         readonly Text[] keyNames = new Text[KeyCount];
         Button startButton;
+        Text startLabel;
         bool pausedByBriefing;
         bool lastGamepad;
 
         public bool IsOpen { get; private set; }
+        /// <summary>Fotograma en que se abrió: la pulsación que la abrió no debe cerrarla en el mismo fotograma.</summary>
+        public int OpenedFrame { get; private set; } = -1;
+        /// <summary>Se lanza al cerrar (con el botón, E/A o desde código). <c>GameUI</c> lo usa para volver a la pausa.</summary>
+        public event System.Action Closed;
 
         public void Build(Transform canvas)
         {
@@ -66,6 +71,7 @@ namespace Aula0.UI
             }
 
             startButton = UiFactory.MakeButton(root, "Comenzar", new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(460f, 74f), Close, 36);
+            startLabel = startButton.GetComponentInChildren<Text>(true);
             startHint = UiFactory.Label(root, "StartHint", "", 22, TextAnchor.MiddleCenter, UiFactory.Dim, Face.Body);
             UiFactory.Place(startHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 52f), new Vector2(700f, 30f));
             startButton.transform.SetAsLastSibling();
@@ -74,9 +80,11 @@ namespace Aula0.UI
         }
 
         // ---------- Ciclo de vida ----------
-        public void Show()
+        /// <param name="fromPause">Abierta desde Pausa &gt; Instrucciones: el botón dice «Volver» en lugar de «Comenzar».</param>
+        public void Show(bool fromPause = false)
         {
             if (IsOpen) return;
+            if (startLabel != null) startLabel.text = fromPause ? "VOLVER" : "COMENZAR";
             var level = LevelManager.Instance != null ? LevelManager.Instance.Level : null;
             var mission = MissionManager.Instance != null ? MissionManager.Instance.Mission : null;
 
@@ -93,6 +101,7 @@ namespace Aula0.UI
 
             panel.SetActive(true);
             IsOpen = true;
+            OpenedFrame = Time.frameCount;
             pausedByBriefing = !GameState.Paused;
             if (pausedByBriefing) GameState.SetPaused(true);
             GameState.ApplyCursor();
@@ -148,6 +157,7 @@ namespace Aula0.UI
             IsOpen = false;
             if (pausedByBriefing) GameState.SetPaused(false);
             pausedByBriefing = false;
+            Closed?.Invoke();
         }
     }
 }
